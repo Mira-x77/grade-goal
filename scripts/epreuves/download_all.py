@@ -63,10 +63,21 @@ def human(n: float) -> str:
     return f"{n:.1f} GB"
 
 
+MAX_STEM = 110  # keep the full path well under the Windows 260-char limit
+
+
 def safe_slug(url: str) -> str:
     slug = url.rstrip("/").rsplit("/", 1)[-1]
-    slug = re.sub(r"[^A-Za-z0-9._-]+", "-", slug).strip("-")
-    return slug or "document"
+    slug = re.sub(r"[^A-Za-z0-9._-]+", "-", slug).strip("-") or "document"
+    if len(slug) <= MAX_STEM:
+        return slug
+    # Preserve the leading numeric document id so names stay unique.
+    m = re.match(r"^(\d+)-", slug)
+    if m:
+        head = m.group(1) + "-"
+        tail = slug[len(head):]
+        return head + tail[: MAX_STEM - len(head)].rstrip("-")
+    return slug[:MAX_STEM].rstrip("-")
 
 
 def build_folder_map() -> dict[str, str]:
