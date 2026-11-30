@@ -44,14 +44,33 @@ app.whenReady().then(async () => {
     fs.mkdirSync(previewDir, { recursive: true });
     const count = await win.webContents.executeJavaScript('document.querySelectorAll(".page").length');
     const report = await win.webContents.executeJavaScript(`
-      Array.from(document.querySelectorAll('.page')).map((el, i) => ({
-        page: i + 1,
-        clientHeight: el.clientHeight,
-        scrollHeight: el.scrollHeight,
-        overflow: el.scrollHeight - el.clientHeight,
-      }))
+      Array.from(document.querySelectorAll('.page')).map((el, i) => {
+        const box = el.getBoundingClientRect();
+        // Deepest ink on the page, ignoring the absolutely positioned page number.
+        let bottom = 0;
+        let right = 0;
+        for (const node of el.querySelectorAll('*')) {
+          const r = node.getBoundingClientRect();
+          if (r.height === 0 && r.width === 0) continue;
+          bottom = Math.max(bottom, r.bottom - box.top);
+          right = Math.max(right, r.right - box.left);
+        }
+        return {
+          page: i + 1,
+          clientHeight: el.clientHeight,
+          scrollHeight: el.scrollHeight,
+          overflow: el.scrollHeight - el.clientHeight,
+          bottom: Math.round(bottom),
+          right: Math.round(right),
+          width: Math.round(box.width),
+          // Distance from the deepest ink to the page edge, in mm.
+          bottomGapMm: Math.round(((el.clientHeight - bottom) / el.clientHeight) * 2970) / 10,
+        };
+      })
     `);
     console.log(`PAGE_FIT ${JSON.stringify(report.filter((r) => r.overflow > 1))}`);
+    console.log(`PAGE_TIGHT ${JSON.stringify(report.filter((r) => r.overflow <= 1 && r.bottomGapMm < 12))}`);
+    console.log(`PAGE_WIDE ${JSON.stringify(report.filter((r) => r.right > r.width + 1))}`);
     for (let i = 0; i < count; i += 1) {
       const block = process.argv.includes('--bottom') ? 'end' : 'start';
       const rect = await win.webContents.executeJavaScript(`

@@ -212,6 +212,9 @@
   .stat.dark { background: var(--ink); color: #fff; border-color: var(--ink); }
   .stat.dark span { color: #9fb3c8; }
 
+  /* Long numeric values (year ranges) must stay on one line. */
+  .stat b.fit { font-size: 16pt; white-space: nowrap; }
+
   /* ---------- cards / tables ---------- */
 
   .card {
@@ -443,7 +446,7 @@
     <div class="stat dark"><b>395</b><span>exam papers</span></div>
     <div class="stat"><b>415</b><span>books</span></div>
     <div class="stat"><b>2.03<span style="font-size:11pt"> GB</span></b><span>library</span></div>
-    <div class="stat"><b>2002–2027</b><span>years covered</span></div>
+    <div class="stat"><b class="fit">2002–2027</b><span>years covered</span></div>
   </div>
 
   <div class="card accent">
@@ -1478,6 +1481,46 @@
   </ul>
 </section>
 
+<!-- ============================== 05 SCREEN 15 ============================== -->
+<section class="page">
+  <div class="page-head">
+    <h2>Site and Platforms</h2>
+  </div>
+
+  <div class="screen-layout">
+    <div>
+      <div class="shot"><img src="screens/15-site-windows-android.jpeg" alt="GoStudy site and platforms"></div>
+      <div class="shot-cap">Site and available platforms</div>
+    </div>
+    <div class="screen-body">
+      <h3>The app, on the platforms it lives on</h3>
+      <div class="route">· Available everywhere</div>
+
+      <div class="label">What it is</div>
+      <p>
+        GoStudy runs on three platforms so students can use the device they already
+        have. The core experience — marks, average, simulator, library — is
+        identical on all three.
+      </p>
+
+      <div class="label">How it is used</div>
+      <ul>
+        <li><strong>Android</strong> — 13.8 MB install from Google Play. Full catalogue,
+        offline downloads, barcode import. The primary platform for daily use.</li>
+        <li><strong>Windows</strong> — Desktop installer (168.5 MB) or portable (137 MB).
+        Catalogue ships with the app; library available on first launch.</li>
+        <li><strong>Web</strong> — Browser-based version for computer rooms or students
+        who don't want another app. Interface adapts to phone and desktop widths.</li>
+      </ul>
+
+      <div class="note">
+        <b>Good to know.</b> The Android and Windows builds share the same codebase.
+        Offline behaviour is consistent: downloaded papers and books open without a
+        connection on any platform.
+      </div>
+    </div>
+  </div>
+</section>
 <!-- ============================== CLOSING ============================== -->
 <section class="page closing">
   <div style="max-width:150mm">

@@ -46,6 +46,9 @@ releases/desktop/
 # EduSocial bulk PDF downloads (large binaries)
 downloads/edusocial-books/
 
+# epreuvesetcorriges.com bulk PDF mirror (~8 GB, third-party content)
+downloads/epreuves-et-corriges/
+
 # Storage audit dumps (may list all object paths)
 scripts/output/
 scripts/r2/output/
