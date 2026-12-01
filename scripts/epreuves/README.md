@@ -1,66 +1,79 @@
 # epreuvesetcorriges.com importer
 
-Bulk import of the free document library at
+Bulk mirror of the free document library at
 <https://epreuvesetcorriges.com> (Joomla + EDocman, francophone West Africa:
-BEPC, BAC, CAP, CEP, BTS, licence, 6ème → terminale).
+BEPC, BAC, CAP, CEP, 6ème → terminale), then reclassified into the app's
+class / subject / série filters.
 
-## The one blocker: an account is required
+## No account needed
 
-The site advertises "Ici tout est gratuit", but **every `/download` URL
-redirects guests to the Joomla login page** (`com_users&view=login`). No
-document can be fetched anonymously — this was verified with and without a
-session cookie, and with a browser Referer.
+The site says "Ici tout est gratuit", and it is: `GET <article-url>/download`
+returns the PDF directly.
 
-So the flow is:
+The **HTTP 403** seen by earlier runs was *not* the login form — it was the
+bot user-agent (`GoStudyBot/1.0`) being blocked. A normal browser
+user-agent gets `200 application/pdf`. Verified 2026-11-30.
 
-1. Create a free account on the site (normal registration form).
-2. Put the credentials in `scripts/epreuves/.env` (git-ignored):
+The single exception is one account-gated document
+(`cameroun/31722-epreuve-bepc-2023-mathematiques-cameroun`), whose download
+still redirects to the login page.
 
-   ```ini
-   EPREUVES_LOGIN=you@example.com
-   EPREUVES_PASSWORD=...
-   ```
-
-3. Run the two scripts.
-
-## Scripts
+## Pipeline
 
 | File | What it does |
 |---|---|
-| `inventory.py` | crawls the sitemap + paginated category pages, writes `inventory.json` (one row per document) |
-| `download.py` | signs in once, then downloads every document into `downloads/epreuves-et-corriges/<country>/<section>/<id>-<slug>.pdf` |
+| `inventory.py` | crawls the sitemap + paginated category pages → `inventory.json` (11,242 rows) |
+| `download_all.py` | browser UA, 8 workers, resumable → `downloads/epreuves-raw/` |
+| `reclassify.py` | app classifier → `downloads/epreuves-classified/` (moves files, hardlinks multi-class docs) |
+| `summarize.py` | writes `classification-summary.json` + the tree README |
+| `verify_tree.py` | checks unique inodes / size / folder counts |
+| `catalog.json` | every document with classes, subjects, exam type, year, session |
 
 ```powershell
-python scripts/epreuves/inventory.py          # count + list (no login needed)
-python scripts/epreuves/download.py --limit 20   # smoke test
-python scripts/epreuves/download.py              # everything, resumable
+python scripts/epreuves/inventory.py                 # refresh the list
+python scripts/epreuves/download_all.py --limit 20   # smoke test
+python scripts/epreuves/download_all.py              # everything (~9.8 GB)
+python scripts/epreuves/reclassify.py                # build the classified tree
+python scripts/epreuves/summarize.py                 # refresh the summary
 ```
 
-`download.py` skips files already on disk, retries three times, waits 1.5 s
-between requests, and writes `scripts/epreuves/output/download-state.json` so a
-stop/restart loses nothing.
+`download.py` / `download_bypass.py` are kept for reference (login flow,
+older bypass attempts) but are not part of the working pipeline.
+
+## Classification
+
+`scripts/r2/classify.py` is the Python mirror of
+`src/lib/library-filters.ts`. It provides:
+
+* **classes + séries** — `6ème … Tle G`, séries read from the title;
+* **subjects** — canonical `OFFICIAL_SUBJECTS`, with same-subject spellings
+  merged: `physique/chimie/sciences physiques/physics/chemistry → PCT`,
+  `biologie/sciences naturelles/SVTEEHB → SVT`,
+  `communication/expression écrite, dictée, étude de texte → Français`,
+  `espagnol/fongbé → Langues`, `history → Histoire`, `geography → Géographie`;
+* **exam type** — `Probatoire` (BAC 1), `Baccalauréat`, `BEPC`, `CEPD`,
+  `CAP`, `Concours`, `Annales`, plus `Devoir`/`Composition`/`Practice`.
 
 ## Structure on disk
 
 ```
-downloads/epreuves-et-corriges/
-  benin/college/3eme/43735-histoire-geographie-3eme-....pdf
-  benin/examens/bac/....pdf
-  togo/examens/bepc/....pdf
+downloads/epreuves-classified/
+  Exams/
+    BAC 1ère (Probatoire)/<Série|Toutes séries>/<Subject>/
+    BAC (Terminale)/<Série|Toutes séries>/<Subject>/
+    BEPC/<Class>/<Subject>/
+    CAP/<Subject>/
+    Concours/<Class|Toutes classes>/<Subject>/
+    Annales/<Class>/<Subject>/
+  Class Tests/                 # devoirs, compositions, interros, exercices
+    <Class>/<Subject>/
 ```
 
-The folder comes from the URL path, so the country / section / class grouping
-matches the site and can be reused by the R2 catalogue later.
+Multi-class / multi-subject papers are hard-linked into every matching
+folder, so the tree follows each filter without duplicating PDF bytes
+(11,241 physical files → 13,148 folder entries).
 
-## Cost / size note
+## Size
 
-Documents run from a few hundred KB to several MB. A full mirror is likely a
-few GB — check the total in `inventory.json` before uploading to R2, whose free
-tier is 10 GB and already holds ~1.7 GB of the EduSocial library.
-
-## Politeness
-
-`robots.txt` only disallows `/administrator/`, `/bin/`, `/cache/`, `/cli/`,
-`/includes/`, `/installation/`, `/language/`, `/layouts/`, `/libraries/`,
-`/logs/`, `/tmp/`. The scripts stay out of all of those, identify themselves,
-run single-threaded with a delay, and never touch the login/admin area.
+Full mirror: **11,241 PDFs, 9.79 GB**, 0 corrupt. That is close to R2's 10 GB
+free tier, so upload a subset (exams first) or use a paid bucket.

@@ -46,13 +46,17 @@ releases/desktop/
 # EduSocial bulk PDF downloads (large binaries)
 downloads/edusocial-books/
 
-# epreuvesetcorriges.com bulk PDF mirror (~8 GB, third-party content)
-downloads/epreuves-et-corriges/
+# epreuvesetcorriges.com bulk PDF mirror (~9.8 GB, third-party content)
+downloads/epreuves-*/
 
 # Storage audit dumps (may list all object paths)
 scripts/output/
 scripts/r2/output/
 scripts/r2/.env
+
+# Python bytecode
+__pycache__/
+*.pyc
 
 # Editor directories and files
 .vscode/*

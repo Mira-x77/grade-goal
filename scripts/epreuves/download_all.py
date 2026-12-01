@@ -36,7 +36,7 @@ INVENTORY = HERE / "inventory.json"
 CLASSIFICATION = HERE / "classification.json"
 STATE = HERE / "output" / "download-all-state.json"
 ROOT = Path(__file__).resolve().parents[2]
-DEST = ROOT / "downloads" / "epreuves-et-corriges"
+DEST = ROOT / "downloads" / "epreuves-raw"
 
 UA = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "

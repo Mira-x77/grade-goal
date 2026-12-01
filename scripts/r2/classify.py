@@ -88,22 +88,34 @@ def detect_year(text: str) -> int:
 # Subjects (plural)
 # --------------------------------------------------------------------------- #
 
+# Same-subject spellings across Togo/Benin/Cameroon/Nigeria must collapse into
+# one bucket: PCT <- physique/chimie/sciences physiques/physics/chemistry/
+# technologie ; SVT <- biologie/sciences naturelles/SVTEEHB/anatomie ;
+# Français <- communication/expression écrite, dictée, étude de texte, ...
 _SUBJECT_RULES: list[tuple[str, tuple[str, ...]]] = [
-    (r"\bmaths?\b|\bmathematiques?\b|\bmath\b", ("Mathématiques",)),
-    (r"\bsvt\b|sciences? de la vie|sciences? naturelles?|biologie", ("SVT",)),
-    (r"\bpct\b|sciences? physiques?|\bphysique\b|\bchimie\b|\bpc\b", ("PCT",)),
+    (r"\bmaths?\b|\bmathematiques?\b|\bmath\b|\barithmetique\b|\balgebre\b|"
+     r"\bstatistiques?\b|\bcalcul\b", ("Mathématiques",)),
+    (r"\bsvt\b|\bsvteehb\b|sciences? de la vie|sciences? naturelles?|biologie|"
+     r"\banatomie\b|\bphysiologie\b", ("SVT",)),
+    (r"\bpct\b|sciences? physiques?|\bphysique\b|\bchimie\b|\bpc\b|\bphysics\b|"
+     r"\bchemistry\b|\btechnologie\b|\belectricite\b", ("PCT",)),
     (r"\bfrancais\b|\blitterature\b|\bpoesie\b|\bpoetique\b|\bgrammaire\b|"
-     r"\borthographe\b|\blecture\b", ("Français",)),
+     r"\borthographe\b|\blecture\b|\bcommunication ecrite\b|\bexpression ecrite\b|"
+     r"\bdictee\b|\btexte d etude\b|\betude de texte\b|\bredaction\b|"
+     r"\bconjugaison\b|\bvocabulaire\b", ("Français",)),
     (r"\banglais\b|\benglish\b|\bang\b|\bangl\b", ("Anglais",)),
-    (r"\ballemand\b|\ball\b", ("Allemand",)),
+    (r"\ballemand\b|\ball\b|\bgerman\b", ("Allemand",)),
     (r"\bphil(?:o(?:sophie)?)?\b", ("Philosophie",)),
-    (r"\bhistoire\b|\bhisto\b", ("Histoire",)),
-    (r"\bgeo(?:graphie)?\b", ("Géographie",)),
-    (r"\becm\b|\bedhc\b|civique|morale", ("ECM",)),
-    (r"\beconomie\b|\beco\b|\bcompta\b|\bcomptabilite\b|\bdroit\b|\bgestion\b",
-     ("Économie",)),
-    (r"\binformatique\b|\binfo\b|\btic\b", ("Informatique",)),
-    (r"\bewe\b|\bkabye\b|\barabe\b|\blangues?\b", ("Langues",)),
+    (r"\bhistoire\b|\bhisto\b|\bhistory\b", ("Histoire",)),
+    (r"\bgeo(?:graphie)?\b|\bgeography\b", ("Géographie",)),
+    (r"\becm\b|\bedhc\b|civique|morale|\breligion\b|\bformation humaine\b|"
+     r"\beducation a l affectivite\b|\befs\b", ("ECM",)),
+    (r"\beconomie\b|\beco\b|\bcompta\b|\bcomptabilite\b|\bdroit\b|\bgestion\b|"
+     r"\beconomics\b|\bcommerce\b", ("Économie",)),
+    (r"\binformatique\b|\binfo\b|\btic\b|\bcomputer\b|\bordinateur\b",
+     ("Informatique",)),
+    (r"\bewe\b|\bkabye\b|\barabe\b|\blangues?\b|\bespagnol\b|\bespagnole\b|"
+     r"\bfongbe\b|\byoruba\b", ("Langues",)),
     (r"\beps\b|\bsport\b", ("EPS",)),
     (r"\bmusique\b", ("Musique",)),
     (r"conduite", ("Conduite",)),
@@ -116,6 +128,8 @@ _HIST_GEO = re.compile(r"\bhg\b|\bh[\s./-]*g\b|\bhist(?:oire|o)?[\s./-]*geo\b")
 def detect_subjects(text: str) -> list[str]:
     """Every subject named in the text, in a stable order."""
     n = norm(text)
+    # "Éducation Physique" is EPS, not PCT (it contains "physique").
+    n = re.sub(r"\beducation physique(?: et sportive)?\b", " eps ", n)
     found = set()
     for pattern, subjects in _SUBJECT_RULES:
         if re.search(pattern, n):

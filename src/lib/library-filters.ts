@@ -290,21 +290,29 @@ export function uniqueClassLevelsFromPapers(papers: ClassTaggedPaper[]): string[
 
 const SUBJECT_SET = new Set<string>(OFFICIAL_SUBJECTS);
 
-/** Lower-case alias -> canonical subject. Mirrors scripts/r2/classify.py. */
+/** Lower-case alias -> canonical subject. Mirrors scripts/r2/classify.py.
+ *
+ * Several school subjects are written under different names across the
+ * corpus (Togo/Benin/Cameroon/Nigeria). They are the *same* subject and must
+ * land in one bucket:
+ *   PCT  <- physique, chimie, sciences physiques, physics, chemistry, techno
+ *   SVT  <- biologie, sciences naturelles, SVTEEHB, anatomie/physiologie
+ *   Français <- communication/expression écrite, dictée, étude de texte …
+ */
 const SUBJECT_ALIASES: Array<[RegExp, OfficialSubject]> = [
-  [/\bmaths?\b|\bmathematiques?\b|\bmath\b/, "Mathématiques"],
-  [/\bsvt\b|sciences? de la vie|sciences? naturelles?|biologie/, "SVT"],
-  [/\bpct\b|sciences? physiques?|\bphysique\b|\bchimie\b|\bpc\b/, "PCT"],
-  [/\bfrancais\b|\blitterature\b|\bpoesie\b|\bpoetique\b|\bgrammaire\b|\borthographe\b|\blecture\b/, "Français"],
+  [/\bmaths?\b|\bmathematiques?\b|\bmath\b|\barithmetique\b|\balgebre\b|\bstatistiques?\b|\bcalcul\b/, "Mathématiques"],
+  [/\bsvt\b|\bsvteehb\b|sciences? de la vie|sciences? naturelles?|biologie|\banatomie\b|\bphysiologie\b/, "SVT"],
+  [/\bpct\b|sciences? physiques?|\bphysique\b|\bchimie\b|\bpc\b|\bphysics\b|\bchemistry\b|\btechnologie\b|\belectricite\b/, "PCT"],
+  [/\bfrancais\b|\blitterature\b|\bpoesie\b|\bpoetique\b|\bgrammaire\b|\borthographe\b|\blecture\b|\bcommunication ecrite\b|\bexpression ecrite\b|\bdictee\b|\btexte d etude\b|\betude de texte\b|\bredaction\b|\bconjugaison\b|\bvocabulaire\b/, "Français"],
   [/\banglais\b|\benglish\b|\bang\b|\bangl\b/, "Anglais"],
-  [/\ballemand\b|\ball\b/, "Allemand"],
+  [/\ballemand\b|\ball\b|\bgerman\b/, "Allemand"],
   [/\bphil(?:o(?:sophie)?)?\b/, "Philosophie"],
-  [/\bhistoire\b|\bhisto\b/, "Histoire"],
-  [/\bgeo(?:graphie)?\b/, "Géographie"],
-  [/\becm\b|\bedhc\b|civique|morale/, "ECM"],
-  [/\beconomie\b|\beco\b|\bcompta\b|\bcomptabilite\b|\bdroit\b|\bgestion\b/, "Économie"],
-  [/\binformatique\b|\binfo\b|\btic\b/, "Informatique"],
-  [/\bewe\b|\bkabye\b|\barabe\b|\blangues?\b/, "Langues"],
+  [/\bhistoire\b|\bhisto\b|\bhistory\b/, "Histoire"],
+  [/\bgeo(?:graphie)?\b|\bgeography\b/, "Géographie"],
+  [/\becm\b|\bedhc\b|civique|morale|\breligion\b|\bformation humaine\b|\beducation a l affectivite\b|\befs\b/, "ECM"],
+  [/\beconomie\b|\beco\b|\bcompta\b|\bcomptabilite\b|\bdroit\b|\bgestion\b|\beconomics\b|\bcommerce\b/, "Économie"],
+  [/\binformatique\b|\binfo\b|\btic\b|\bcomputer\b|\bordinateur\b/, "Informatique"],
+  [/\bewe\b|\bkabye\b|\barabe\b|\blangues?\b|\bespagnol\b|\bespagnole\b|\bfongbe\b|\byoruba\b/, "Langues"],
   [/\beps\b|\bsport\b/, "EPS"],
   [/\bmusique\b/, "Musique"],
   [/conduite/, "Conduite"],
@@ -313,6 +321,8 @@ const SUBJECT_ALIASES: Array<[RegExp, OfficialSubject]> = [
 function normSubjectText(s: string): string {
   return stripAccents(s || "")
     .toLowerCase()
+    // "Éducation Physique" is EPS, not PCT (it contains "physique").
+    .replace(/\beducation physique(?: et sportive)?\b/g, " eps ")
     .replace(/\bserie[s]?\b/g, " ")
     .replace(/[^a-z0-9]+/g, " ")
     .replace(/\s+/g, " ")
