@@ -21,6 +21,10 @@ export const APP_FEATURES = {
   
   // Language support
   MULTI_LANGUAGE_SUPPORT: true,
+
+  // Grading systems offered in the UI. The Nigerian engine stays in the code
+  // so existing GPA data still renders, but the option is hidden for now.
+  NIGERIAN_SYSTEM_ENABLED: false,
   
   // Download features
   PDF_DOWNLOAD_ENABLED: true,
@@ -48,6 +52,15 @@ export type AppFeature = keyof typeof APP_FEATURES;
  */
 export function isFeatureEnabled(feature: AppFeature): boolean {
   return APP_FEATURES[feature];
+}
+
+/**
+ * Whether a grading system should be selectable in the UI. The engine for a
+ * hidden system still runs, so existing data keeps rendering.
+ */
+export function isGradingSystemEnabled(system: string): boolean {
+  if (system === "nigerian_university") return APP_FEATURES.NIGERIAN_SYSTEM_ENABLED;
+  return true;
 }
 
 /**

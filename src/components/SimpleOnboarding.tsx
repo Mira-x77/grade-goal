@@ -3,7 +3,7 @@
  *
  * Steps:
  *   1. Name
- *   2. Grading system (APC / Nigerian University)
+ *   2. Grading system (APC; Nigerian University is feature-flagged off for now)
  *   3. Class level  (varies by system)
  *   4. Target grade
  *   5. Add subjects
@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { DEFAULT_SETTINGS, GradingSystem, AppState, Subject } from "@/types/exam";
 import { loadState, saveState } from "@/lib/storage";
+import { isGradingSystemEnabled } from "@/config/app-features";
 import { CLASS_LEVELS, LYCEE_SERIES_BY_LEVEL } from "@/lib/subjects-data";
 import { useLanguage } from "@/contexts/LanguageContext";
 import SubjectsSetup from "@/components/SubjectsSetup";
@@ -436,7 +437,7 @@ export default function SimpleOnboarding() {
                     title: t("nigerianUniversity"),
                     sub: t("gpaCgpaCredit"),
                   },
-                ] as const).map(({ id, icon, title, sub }) => (
+                ] as const).filter(({ id }) => isGradingSystemEnabled(id)).map(({ id, icon, title, sub }) => (
                   <button
                     key={id}
                     onClick={() => setGradingSystem(id)}

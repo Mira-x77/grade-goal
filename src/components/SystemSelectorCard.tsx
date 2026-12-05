@@ -2,6 +2,7 @@ import { useState } from "react";
 import { BookOpen, GraduationCap } from "lucide-react";
 import { GradingSystem } from "@/types/exam";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { isGradingSystemEnabled } from "@/config/app-features";
 
 interface SystemSelectorCardProps {
   selected: GradingSystem;
@@ -45,7 +46,7 @@ const SystemSelectorCard = ({ selected, onChange, requireConfirmation = false }:
   return (
     <>
       <div className="w-full flex flex-col gap-3">
-        {SYSTEMS.map(({ id, icon: Icon, labelKey, descKey }) => (
+        {SYSTEMS.filter((s) => isGradingSystemEnabled(s.id)).map(({ id, icon: Icon, labelKey, descKey }) => (
           <button
             key={id}
             onClick={() => handleSelect(id)}

@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import { ArrowLeft, User, Target, BookOpen, Pencil, Check, Settings, Crown, ChevronRight, ChevronDown, Plus, Trash2, Search, X, GraduationCap, Sparkles, Archive } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { loadState, saveState } from "@/lib/storage";
+import { APP_FEATURES } from "@/config/app-features";
 import { AppState, Subject, ApcSemester } from "@/types/exam";
 import { calcYearlyAverage } from "@/lib/exam-logic";
 import { CLASS_LEVELS, LYCEE_SERIES, getSubjectsForLevel, translateSubject } from "@/lib/subjects-data";
@@ -589,12 +590,14 @@ const Profile = () => {
                 >
                   <span className="font-bold block">{t("apcTogolese")}</span>
                 </button>
+                {APP_FEATURES.NIGERIAN_SYSTEM_ENABLED && (
                 <button
                   onClick={() => updateSetting("gradingSystem", "nigerian_university")}
                   className={`rounded-xl px-4 py-3 text-left transition-all ${state.settings?.gradingSystem === "nigerian_university" ? "bg-primary/15 text-primary border-2 border-primary" : "bg-muted text-foreground border-2 border-transparent"}`}
                 >
                   <span className="font-bold block">Nigerian University</span>
                 </button>
+                )}
               </motion.div>
             ) : (
               <motion.div key="viewing" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>

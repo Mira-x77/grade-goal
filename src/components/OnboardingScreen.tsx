@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { BookOpen, GraduationCap, ChevronDown, Check } from "lucide-react";
+import { APP_FEATURES } from "@/config/app-features";
 import { GradingSystem } from "@/types/exam";
 import { CLASS_LEVELS, LYCEE_SERIES_BY_LEVEL } from "@/lib/subjects-data";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -233,6 +234,7 @@ const OnboardingScreen = ({
               </div>
             </button>
 
+            {APP_FEATURES.NIGERIAN_SYSTEM_ENABLED && (
             <button
               onClick={() => onGradingSystemChange("nigerian_university")}
               className={`rounded-2xl p-5 text-left transition-all active:scale-[0.98] border-2 border-foreground card-shadow ${
@@ -249,6 +251,7 @@ const OnboardingScreen = ({
                 </div>
               </div>
             </button>
+            )}
           </div>
 
           <FixedNextButton
