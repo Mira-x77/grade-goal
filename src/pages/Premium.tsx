@@ -202,7 +202,7 @@ export default function Premium() {
             premium={t("premiumUnlimitedShort")}
           />
           <CompareRow
-            label={t("subjects")}
+            label={t("premiumSubjectsLabel")}
             free={`${FREE_SUBJECT_LIMIT}`}
             premium={t("premiumAllSubjects")}
           />
