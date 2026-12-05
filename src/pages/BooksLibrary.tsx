@@ -473,7 +473,23 @@ export default function BooksLibrary() {
         />
       )}
 
-      <TaskBar showBack />
+      <TaskBar
+        showBack
+        action={
+          <button
+            onClick={() => navigate('/my-downloads')}
+            className="h-12 w-12 rounded-full bg-primary border-2 border-foreground card-shadow flex flex-col items-center justify-center active:scale-95 transition-transform"
+            aria-label={t("downloads")}
+          >
+            <Download className="h-4 w-4 text-primary-foreground" />
+            {downloadedBookIds.size > 0 && (
+              <span className="text-[9px] font-black text-primary-foreground leading-none mt-0.5">
+                {downloadedBookIds.size}
+              </span>
+            )}
+          </button>
+        }
+      />
     </div>
   );
 }

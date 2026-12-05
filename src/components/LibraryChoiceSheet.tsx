@@ -6,7 +6,7 @@
 
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { BookOpen, FileText, X } from 'lucide-react';
+import { BookOpen, ChevronRight, Download, FileText, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/contexts/LanguageContext';
 
@@ -162,6 +162,23 @@ export default function LibraryChoiceSheet({ open, onClose }: LibraryChoiceSheet
                 {t("booksSubtitle")}
               </p>
             </div>
+          </button>
+
+          {/* Downloads is always available: it also manages PDFs already on the phone */}
+          <button
+            onClick={() => handleChoice('/my-downloads')}
+            className="col-span-2 flex items-center gap-3 bg-card border-2 border-foreground rounded-2xl p-4 active:scale-95 transition-transform card-shadow text-left"
+          >
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/10 border-2 border-primary/20 shrink-0">
+              <Download className="h-5 w-5 text-primary" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="font-black text-foreground text-sm">{t("downloads")}</p>
+              <p className="text-[10px] font-semibold text-muted-foreground mt-0.5 leading-tight">
+                {t("readAnyPdfDevice")}
+              </p>
+            </div>
+            <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
           </button>
         </div>
 

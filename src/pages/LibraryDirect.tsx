@@ -866,17 +866,18 @@ export default function LibraryDirect() {
 
       <TaskBar
         action={
-          downloadedPaperIds.size > 0 ? (
-            <button
-              onClick={() => navigate("/my-downloads")}
-              className="h-12 w-12 rounded-full bg-primary border-2 border-foreground card-shadow flex flex-col items-center justify-center active:scale-95 transition-transform"
-            >
-              <Download className="h-4 w-4 text-primary-foreground" />
+          <button
+            onClick={() => navigate("/my-downloads")}
+            className="h-12 w-12 rounded-full bg-primary border-2 border-foreground card-shadow flex flex-col items-center justify-center active:scale-95 transition-transform"
+            aria-label={t("downloads")}
+          >
+            <Download className="h-4 w-4 text-primary-foreground" />
+            {downloadedPaperIds.size > 0 && (
               <span className="text-[9px] font-black text-primary-foreground leading-none mt-0.5">
                 {downloadedPaperIds.size}
               </span>
-            </button>
-          ) : undefined
+            )}
+          </button>
         }
       />
 
