@@ -142,57 +142,6 @@ export default function Courses() {
     return () => observer.disconnect();
   }, [showFilters]);
 
-const SAMPLE_COURSES: Course[] = [
-  {
-    id: "sample-course-1",
-    title: "Mastering Baccalauréat Mathematics & Analysis",
-    description: "Comprehensive step-by-step masterclass covering functions, probability, and complex numbers for Tle C & D.",
-    instructor: "Prof. Jean-Paul K.",
-    price: "Free",
-    duration: "12 Hours",
-    level: "Advanced",
-    category: "Math",
-    image_url: "https://images.unsplash.com/photo-1635070041078-e363dbe005cb?w=600&auto=format&fit=crop&q=80",
-    image_urls: ["https://images.unsplash.com/photo-1635070041078-e363dbe005cb?w=600&auto=format&fit=crop&q=80"],
-    post_type: "course",
-    link_url: "https://gostudy.app",
-    is_featured: true,
-    created_at: new Date().toISOString()
-  },
-  {
-    id: "sample-course-2",
-    title: "Physics & Chemistry Exam Prep Masterclass",
-    description: "Complete review of mechanics, electricity, and organic chemistry with past exam problem breakdowns.",
-    instructor: "Dr. Marc E.",
-    price: "Free",
-    duration: "8 Hours",
-    level: "Intermediate",
-    category: "Science",
-    image_url: "https://images.unsplash.com/photo-1532094349884-543bc11b234d?w=600&auto=format&fit=crop&q=80",
-    image_urls: ["https://images.unsplash.com/photo-1532094349884-543bc11b234d?w=600&auto=format&fit=crop&q=80"],
-    post_type: "course",
-    link_url: "https://gostudy.app",
-    is_featured: true,
-    created_at: new Date().toISOString()
-  },
-  {
-    id: "sample-course-3",
-    title: "BEPC & Probatoire English & Essay Writing",
-    description: "Master grammar, reading comprehension, and argumentative essays to score top points in English.",
-    instructor: "Sarah Jenkins, M.Ed.",
-    price: "Free",
-    duration: "6 Hours",
-    level: "Beginner",
-    category: "Languages",
-    image_url: "https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?w=600&auto=format&fit=crop&q=80",
-    image_urls: ["https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?w=600&auto=format&fit=crop&q=80"],
-    post_type: "course",
-    link_url: "https://gostudy.app",
-    is_featured: false,
-    created_at: new Date().toISOString()
-  }
-];
-
   const loadFeedRows = async () => {
     const withFeedCols = await supabase
       .from('course_posts')
@@ -244,15 +193,15 @@ const SAMPLE_COURSES: Course[] = [
       if (posts.length > 0) {
         setCourses(posts);
         writeFeedCache(posts);
-      } else if (!hadCache) {
-        setCourses(SAMPLE_COURSES);
+      } else {
+        setCourses([]);
+        writeFeedCache([]);
       }
       if (source === 'r2') {
         console.log('📰 Feed served from the R2 catalogue');
       }
     } catch (err) {
-      console.warn('Using sample courses fallback:', err);
-      if (!hadCache) setCourses(SAMPLE_COURSES);
+      console.warn('Feed unavailable:', err);
     } finally {
       setLoading(false);
     }
@@ -272,6 +221,7 @@ const SAMPLE_COURSES: Course[] = [
       } else {
         console.log('⚠️ No courses found after refresh');
         setCourses([]);
+        writeFeedCache([]);
         toast.success(t('coursesRefreshed'));
       }
       if (source === 'r2') {
