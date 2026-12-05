@@ -89,8 +89,8 @@ export const DownloadQuotaDisplay = forwardRef<DownloadQuotaDisplayRef, Download
             : 'bg-card border-border'
       } ${className}`}
     >
-      <div className="flex items-center gap-3">
-        <div className={`flex h-10 w-10 items-center justify-center rounded-xl border-2 ${
+      <div className="flex items-center gap-2.5 sm:gap-3">
+        <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 ${
           isAtLimit 
             ? 'border-danger bg-danger/10'
             : 'border-border bg-background'
@@ -102,15 +102,15 @@ export const DownloadQuotaDisplay = forwardRef<DownloadQuotaDisplayRef, Download
           )}
         </div>
 
-        <div className="flex-1">
-          <div className="flex items-center justify-between mb-1">
-            <p className={`font-black text-sm ${
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center justify-between gap-2 mb-1">
+            <p className={`min-w-0 truncate font-black text-sm ${
               isAtLimit ? 'text-danger' : 'text-foreground'
             }`}>
               {`${quota.downloadsUsed}/${quota.quotaLimit} ${t('downloads') || 'Downloads'}`}
             </p>
             
-            <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${
+            <span className={`shrink-0 whitespace-nowrap text-[11px] sm:text-xs font-bold px-1.5 sm:px-2 py-0.5 rounded-full ${
               isAtLimit 
                 ? 'bg-danger/10 text-danger border border-danger/20'
                 : isNearLimit 
@@ -121,7 +121,7 @@ export const DownloadQuotaDisplay = forwardRef<DownloadQuotaDisplayRef, Download
             </span>
           </div>
 
-          <p className={`text-xs font-semibold ${
+          <p className={`truncate text-xs font-semibold ${
             isAtLimit ? 'text-danger/70' : 'text-muted-foreground'
           }`}>
             {isAtLimit 

@@ -69,7 +69,7 @@ export function OpenLocalPdfButton({
       {variant === "card" ? (
         <button
           onClick={handleClick}
-          className={`flex items-center gap-3 p-3.5 rounded-2xl bg-card border-2 border-border hover:border-primary/50 transition-all active:scale-98 text-left ${className}`}
+          className={`flex min-w-0 max-w-full items-center gap-3 p-3.5 rounded-2xl bg-card border-2 border-border hover:border-primary/50 transition-all active:scale-98 text-left ${className}`}
         >
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary shrink-0">
             <FileText className="h-5 w-5" />

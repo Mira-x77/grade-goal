@@ -600,47 +600,47 @@ const MyDownloads = () => {
                     transition={{ duration: 0.2, delay: 0.1 }}
                     className="bg-card border-2 border-border rounded-2xl"
                   >
-                    <div className="flex items-center gap-3 px-4 pt-3 pb-2">
+                    <div className="flex items-center gap-2 sm:gap-3 px-3 sm:px-4 pt-3 pb-2">
                       <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 shrink-0">
                         <HardDrive className="h-5 w-5 text-primary" />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">
+                        <p className="truncate text-[9px] sm:text-[10px] font-black text-muted-foreground uppercase tracking-wide sm:tracking-widest">
                           {t("usedStorage")}
                         </p>
-                        <p className="text-base font-black text-foreground leading-tight">
+                        <p className="truncate text-sm sm:text-base font-black text-foreground leading-tight">
                           {formatBytes(storageInfo?.used ?? 0)}
                         </p>
                       </div>
-                      <div className="h-8 w-px bg-border mx-1" />
+                      <div className="h-8 w-px shrink-0 bg-border mx-0.5 sm:mx-1" />
                       <div className="flex-1 min-w-0 text-right">
-                        <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">
+                        <p className="truncate text-[9px] sm:text-[10px] font-black text-muted-foreground uppercase tracking-wide sm:tracking-widest">
                           {t("freeStorage")}
                         </p>
-                        <p className="text-base font-black text-foreground leading-tight">
+                        <p className="truncate text-sm sm:text-base font-black text-foreground leading-tight">
                           {storageInfo && storageInfo.available > 0
                             ? formatBytes(storageInfo.available)
                             : "—"}
                         </p>
                       </div>
-                      <div className="h-8 w-px bg-border mx-1" />
-                      <div className="text-center shrink-0 px-2">
-                        <p className="text-2xl font-black text-foreground leading-none">
+                      <div className="h-8 w-px shrink-0 bg-border mx-0.5 sm:mx-1" />
+                      <div className="text-center shrink-0 px-1 sm:px-2">
+                        <p className="text-xl sm:text-2xl font-black text-foreground leading-none">
                           {downloadedPapers.length + downloadedBooks.length}
                         </p>
-                        <p className="text-[10px] font-bold text-muted-foreground mt-0.5">
+                        <p className="text-[9px] sm:text-[10px] font-bold text-muted-foreground mt-0.5 whitespace-nowrap">
                           {t("items")}
                         </p>
                       </div>
                     </div>
-                    <div className="flex gap-2 px-4 pb-3">
+                    <div className="flex w-full min-w-0 gap-2 px-3 sm:px-4 pb-3">
                       <OpenLocalPdfButton variant="card" className="flex-1" />
                       {Capacitor.isNativePlatform() && (
                         <button
                           type="button"
                           onClick={handleBrowsePhonePDFs}
                           disabled={isBrowsingPhone}
-                          className="flex-1 rounded-xl bg-secondary/50 hover:bg-secondary/70 border-2 border-border px-4 py-3 text-sm font-black text-foreground active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                          className="flex min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-secondary/50 hover:bg-secondary/70 border-2 border-border px-3 py-3 text-sm font-black text-foreground active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                           <Download className="h-4 w-4" />
                           {isBrowsingPhone ? t("browsing") || "Browsing..." : t("browsePhone") || "Browse Phone"}
