@@ -2,10 +2,10 @@
  * dashboard.ts — System-agnostic dashboard data contract
  * 
  * CRITICAL: This is the ONLY data structure Home screen should consume.
- * NO direct access to APC/French/Nigerian raw structures allowed.
+ * NO direct access to APC/Nigerian raw structures allowed.
  */
 
-export type AcademicSystem = "APC" | "AEFE" | "FRENCH" | "NIGERIAN";
+export type AcademicSystem = "APC" | "NIGERIAN";
 
 /**
  * Unified performance metric (GPA or Average)
@@ -21,7 +21,7 @@ export interface PerformanceMetric {
 
 /**
  * A segment represents a grouping of academic items
- * - APC/French: Single segment with all subjects
+ * - APC: Single segment with all subjects
  * - Nigerian: Multiple segments (one per semester)
  */
 export interface DashboardSegment {

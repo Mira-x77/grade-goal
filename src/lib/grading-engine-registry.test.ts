@@ -12,9 +12,9 @@ describe("getEngine", () => {
     expect(engine.config.id).toBe("apc");
   });
 
-  it('returns the French engine for "french"', () => {
+  it('falls back to the APC engine for a legacy French system ID', () => {
     const engine = getEngine("french");
-    expect(engine.config.id).toBe("french");
+    expect(engine.config.id).toBe("apc");
   });
 
   it('falls back to the APC engine for an unknown system ID', () => {

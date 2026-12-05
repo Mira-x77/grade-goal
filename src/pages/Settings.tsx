@@ -27,9 +27,14 @@ const ACCENT_LABEL_KEYS: Record<AccentColor, "accentAmber" | "accentBlue" | "acc
 };
 
 function normalizeSettings(settings: AppSettings): AppSettings {
+  const rawSystem = String(settings.gradingSystem ?? "apc");
+  const gradingSystem = rawSystem === "french" || rawSystem === "aefe"
+    ? "apc"
+    : settings.gradingSystem;
   return {
     ...DEFAULT_SETTINGS,
     ...settings,
+    gradingSystem,
     weights: { ...DEFAULT_SETTINGS.weights, ...settings.weights },
     notifications: { ...DEFAULT_SETTINGS.notifications, ...settings.notifications },
     colorThresholds: { ...DEFAULT_SETTINGS.colorThresholds, ...settings.colorThresholds },
@@ -109,19 +114,6 @@ const Settings = () => {
 
   const updateSettings = (patch: Partial<AppSettings>) => {
     setState((s) => s ? { ...s, settings: { ...s.settings, ...patch } } : s);
-  };
-
-  const updateFrenchData = (id: string, field: string, value: number | null) => {
-    setState((s) =>
-      s ? {
-        ...s,
-        subjects: s.subjects.map((sub) =>
-          sub.id === id
-            ? { ...sub, french: { ...(sub.french || { classAverage: null, classMin: null, classMax: null, appreciation: null }), [field]: value } }
-            : sub
-        ),
-      } : s
-    );
   };
 
   const wipeAll = async () => {
@@ -297,7 +289,7 @@ const Settings = () => {
           </div>
         </Section>
 
-        {/* Assessment Weights — APC/French only */}
+        {/* Assessment Weights — APC only */}
         {settings.gradingSystem !== "nigerian_university" && (
         <Section title={t("assessmentWeights")} subtitle={t("editWeightsSubtitle")}>
           <div className="flex flex-col gap-3">
@@ -346,7 +338,7 @@ const Settings = () => {
         </Section>
         )}
 
-        {/* Rounding — APC/French only */}
+        {/* Rounding — APC only */}
         {settings.gradingSystem !== "nigerian_university" && (
         <Section title={t("roundingRulesTitle")}>
           <div className="flex flex-col gap-2">
@@ -371,62 +363,7 @@ const Settings = () => {
         </Section>
         )}
 
-        {/* French Class Data */}
-        {settings.gradingSystem === "french" && state.subjects.length > 0 && (
-          <Section title={t("classDataTitle")} subtitle={t("enterClassDataSubtitle")}>
-            <div className="flex flex-col gap-3">
-              {state.subjects.map((sub) => (
-                <div key={sub.id} className="rounded-xl bg-muted/50 p-3">
-                  <span className="text-sm font-bold text-foreground block mb-2">{sub.name}</span>
-                  <div className="grid grid-cols-3 gap-2">
-                    {([
-                      { field: "classAverage", label: t("classAvgLabel") },
-                      { field: "classMin", label: t("min") },
-                      { field: "classMax", label: t("max") },
-                    ] as const).map((f) => (
-                      <div key={f.field} className="flex flex-col items-center gap-1">
-                        <input
-                          type="number"
-                          min="0"
-                          max="20"
-                          step="0.5"
-                          placeholder="—"
-                          value={sub.french?.[f.field] ?? ""}
-                          onChange={(e) => {
-                            const v = e.target.value === "" ? null : parseFloat(e.target.value);
-                            updateFrenchData(sub.id, f.field, v !== null && !isNaN(v) ? Math.min(20, Math.max(0, v)) : null);
-                          }}
-                          className="w-full rounded-lg border-2 border-border bg-card px-2 py-1.5 text-center text-sm font-bold text-foreground focus:border-primary focus:outline-none transition-colors"
-                        />
-                        <span className="text-[10px] font-bold text-muted-foreground">{f.label}</span>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="mt-2">
-                    <span className="text-[10px] font-bold text-muted-foreground">{t("appreciationLabel")}</span>
-                    <div className="flex gap-1 mt-1">
-                      {[1, 2, 3, 4, 5].map((val) => (
-                        <button
-                          key={val}
-                          onClick={() => updateFrenchData(sub.id, "appreciation", sub.french?.appreciation === val ? null : val)}
-                          className={`flex-1 h-7 rounded-lg text-xs font-bold transition-all ${
-                            sub.french?.appreciation === val
-                              ? "bg-accent text-accent-foreground"
-                              : "bg-muted text-muted-foreground"
-                          }`}
-                        >
-                          {val}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </Section>
-        )}
-
-        {/* Notifications — APC/French only */}
+        {/* Notifications — APC only */}
         {settings.gradingSystem !== "nigerian_university" && (
         <Section title={t("notificationsTitle")}>
           <div className="flex flex-col gap-3">

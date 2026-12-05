@@ -4,18 +4,12 @@ export type MarkType = "interro" | "dev" | "compo";
 
 export type MarkStatus = "done" | "not_done" | "unknown";
 
-export type GradingSystem = "apc" | "french" | "aefe" | "nigerian_university";
+/** Supported grading systems. Legacy "french"/"aefe" values are migrated to "apc" on load. */
+export type GradingSystem = "apc" | "nigerian_university";
 
 export interface Mark {
   type: MarkType;
   value: number | null;
-}
-
-export interface FrenchSubjectData {
-  classAverage: number | null;
-  classMin: number | null;
-  classMax: number | null;
-  appreciation: number | null; // 1-5 sentiment scale
 }
 
 export interface CustomAssessment {
@@ -43,7 +37,6 @@ export interface Subject {
     dev: MarkStatus;
     compo: MarkStatus;
   };
-  french?: FrenchSubjectData;
 }
 
 export interface GradingWeights {
@@ -112,7 +105,7 @@ export interface AppState {
   universityLevel?: string; // Nigerian: 100/200/300/400/500
   savedStrategy?: SavedStrategy;
   nigerianState?: NigerianState; // only populated when gradingSystem === "nigerian_university"
-  // Multi-semester history for APC/French
+  // Multi-semester history for APC
   apcSemesters?: ApcSemester[];
   activeApcSemesterId?: string;
   // Saved/bookmarked online courses
@@ -129,7 +122,7 @@ export interface AppState {
   last_synced_at?: string;             // ISO timestamp of last successful cloud sync
 }
 
-/** A single archived or active APC/French semester snapshot */
+/** A single archived or active APC semester snapshot */
 export interface ApcSemester {
   id: string;
   label: string;           // e.g. "1st Semester"

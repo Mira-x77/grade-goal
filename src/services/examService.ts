@@ -124,25 +124,6 @@ const SAMPLE_PAPERS: ExamPaper[] = [
     description: "Sujets de dissertation et étude de texte Philosophie."
   },
   {
-    id: "sample-dnb-maths-2024",
-    title: "Diplôme National du Brevet (DNB) Mathématiques 2024",
-    subject: "Mathématiques",
-    classLevel: "3ème",
-    year: 2024,
-    examType: "Brevet",
-    session: "Annuel",
-    system: "french",
-    fileUrl: "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
-    fileName: "DNB_Maths_2024.pdf",
-    fileSize: 1900000,
-    fileSizeFormatted: "1.90 MB",
-    contentHash: "hash_dnb_maths",
-    uploadDate: { seconds: Math.floor(Date.now()/1000), nanoseconds: 0, toDate: () => new Date() } as any,
-    downloads: 310,
-    tags: ["DNB", "Brevet", "AEFE"],
-    description: "Sujet métropole DNB Mathématiques."
-  },
-  {
     id: "sample-gst-101-2024",
     title: "GST 101: Use of English & Communication Skills 2024",
     subject: "English",

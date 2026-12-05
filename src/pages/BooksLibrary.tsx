@@ -86,7 +86,6 @@ export default function BooksLibrary() {
       const state = loadState();
       const gradingSystem = state?.settings?.gradingSystem ?? 'apc';
       let mappedSystem = 'apc';
-      if (gradingSystem === 'french' || gradingSystem === 'aefe') mappedSystem = 'french';
       if (gradingSystem === 'nigerian_university') mappedSystem = 'english';
 
       // Prefer user's system + universal books; fall back to full library

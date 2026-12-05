@@ -12,7 +12,6 @@ import { calcAPCYearlyAverage, getPerformanceAlerts } from "@/lib/grading-apc";
 import { getAdapter } from "@/adapters/AdapterFactory";
 import { DashboardData } from "@/types/dashboard";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import FrenchClassView from "@/components/FrenchClassView";
 import TaskBar from "@/components/TaskBar";
 import Mascot from "@/components/Mascot";
 import ProductTour from "@/components/ProductTour";
@@ -462,7 +461,7 @@ const Home = () => {
     if (isNigerian || !hasData || heroValue === null || heroTarget === null) return;
     const gap = heroTarget - heroValue;
     // Only nudge if behind by 0.5–4 points (still recoverable, not hopeless)
-    // Scale the gap check based on the max value (5 for Nigerian, 20 for APC/French)
+    // Scale the gap check based on the max value (5 for Nigerian, 20 for APC)
     const minGap = heroMax === 5 ? 0.1 : 0.4;
     const maxGap = heroMax === 5 ? 1.0 : 4.0;
     if (gap > minGap && gap <= maxGap) {
@@ -741,7 +740,7 @@ const Home = () => {
           <TodayScheduleCard />
         </motion.div>
 
-        {/* Performance Alerts — APC/French only */}
+        {/* Performance Alerts — APC only */}
         {!isNigerian && alerts.length > 0 && (
           <motion.div
             initial={{ scale: 0.95, opacity: 0 }}
@@ -791,7 +790,7 @@ const Home = () => {
           </div>
         )}
 
-        {/* Onboarding checklist — APC/French */}
+        {/* Onboarding checklist — APC */}
         {!isNigerian && appState && (
           <div className="tour-checklist">
           <OnboardingChecklist
@@ -837,7 +836,7 @@ const Home = () => {
         )}
 
 
-        {/* Saved Strategy — APC/French only */}
+        {/* Saved Strategy — APC only */}
         {!isNigerian && appState && savedStrategy && savedStrategy.marks.length > 0 && (
           <motion.div
             initial={{ y: 15, opacity: 0 }}
@@ -986,16 +985,9 @@ const Home = () => {
           );
         })()}
 
-        {/* Subjects at a glance + Class ranking — APC/French */}
+        {/* Subjects at a glance — APC */}
         {!isNigerian && appState && (
-          <div className="tour-subjects-carousel overflow-x-auto -mx-4 px-4 pb-2 hide-scrollbar">
-            <div className="flex gap-3 items-start" style={{ width: "max-content" }}>
-              <SubjectsGlanceCard subjects={appState.subjects ?? []} title={t("subjectsGlance")} />
-              <div className="carousel-card flex-shrink-0">
-                <FrenchClassView subjects={appState.subjects ?? []} />
-              </div>
-            </div>
-          </div>
+          <SubjectsGlanceCard subjects={appState.subjects ?? []} title={t("subjectsGlance")} />
         )}
 
         {/* Recent Activity — both systems */}
@@ -1035,7 +1027,7 @@ const Home = () => {
           </motion.div>
         )}
 
-        {/* Downloaded Papers — APC/French only (library feature) */}
+        {/* Downloaded Papers — APC only (library feature) */}
         {!isNigerian && downloadedCount > 0 && (
           <motion.div initial={{ y: 12, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.4 }}>
             <Link to="/my-downloads" className="flex items-center justify-between rounded-2xl bg-card border-2 border-border p-4 active:scale-[0.98] transition-transform">
@@ -1083,7 +1075,7 @@ const Home = () => {
       <TaskBar
         action={appState ? (
           <div className="relative">
-            {/* Strategizer — APC/French only */}
+            {/* Strategizer — APC only */}
             {!isNigerian && (
               <div className="absolute bottom-full mb-3 left-0">
                 <button
@@ -1233,7 +1225,7 @@ const Home = () => {
                       onClose={() => setShowMarkSheet(false)}
                     />
                   ) : (
-                    /* ── APC/French: interro / dev / compo type selector ── */
+                    /* ── APC: interro / dev / compo type selector ── */
                     <>
                       {/* Live subject average preview */}
                       {(() => {
@@ -1490,7 +1482,7 @@ const Home = () => {
                     />
                   )
                 ) : (
-                  /* ── APC/French results view ── */
+                  /* ── APC results view ── */
                   appState && (
                     <ResultsScreen
                       subjects={appState.subjects}

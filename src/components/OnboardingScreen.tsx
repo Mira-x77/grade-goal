@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { Target, BookOpen, GraduationCap, ChevronDown, Check } from "lucide-react";
+import { BookOpen, GraduationCap, ChevronDown, Check } from "lucide-react";
 import { GradingSystem } from "@/types/exam";
 import { CLASS_LEVELS, LYCEE_SERIES_BY_LEVEL } from "@/lib/subjects-data";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -234,31 +234,6 @@ const OnboardingScreen = ({
             </button>
 
             <button
-              onClick={() => onGradingSystemChange("french")}
-              className={`rounded-2xl p-5 text-left transition-all active:scale-[0.98] border-2 border-foreground card-shadow ${
-                gradingSystem === "french" ? "bg-secondary border-secondary" : "bg-card border-border hover:border-foreground/50"
-              }`}
-            >
-              <div className="flex items-center gap-3">
-                <div className={`flex h-10 w-10 items-center justify-center rounded-xl border-2 ${
-                  gradingSystem === "french" ? "border-secondary-foreground bg-secondary-foreground/10" : "border-border bg-background"
-                }`}>
-                  <Target className={`h-5 w-5 ${
-                    gradingSystem === "french" ? "text-secondary-foreground" : "text-muted-foreground"
-                  }`} />
-                </div>
-                <div>
-                  <p className={`font-black ${
-                    gradingSystem === "french" ? "text-secondary-foreground" : "text-foreground"
-                  }`}>{t("frenchTraditional")}</p>
-                  <p className={`text-xs font-semibold ${
-                    gradingSystem === "french" ? "text-secondary-foreground/70" : "text-muted-foreground"
-                  }`}>{t("comparativeRanking")}</p>
-                </div>
-              </div>
-            </button>
-
-            <button
               onClick={() => onGradingSystemChange("nigerian_university")}
               className={`rounded-2xl p-5 text-left transition-all active:scale-[0.98] border-2 border-foreground card-shadow ${
                 gradingSystem === "nigerian_university" ? "bg-secondary" : "bg-card"
@@ -346,7 +321,7 @@ const OnboardingScreen = ({
               </>
             )}
 
-            {/* Class / serie / semester — APC and French only */}
+            {/* Class / serie / semester — APC only */}
             {!isNigerian && (
               <>
                   <div>

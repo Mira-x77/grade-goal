@@ -60,7 +60,7 @@ const TaskBar = ({ action, backAction, showBack }: TaskBarProps) => {
     </motion.button>
   ) : null);
 
-  // Nigerian: same pill nav as APC/French — include Home + Library + Courses tabs
+  // Nigerian: same pill nav as APC — include Home + Library + Courses tabs
   if (isNigerian) {
     const tabs = [
       { path: "/",        icon: Home,          label: t("home") },
@@ -137,7 +137,7 @@ const TaskBar = ({ action, backAction, showBack }: TaskBarProps) => {
     );
   }
 
-  // APC/French: pill with Home + Library + Courses tabs, action floats right
+  // APC: pill with Home + Library + Courses tabs, action floats right
   const tabs = [
     { path: "/",        icon: Home,          label: t("home") },
     { path: "/library", icon: BookOpen,      label: t("library") },

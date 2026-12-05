@@ -11,7 +11,6 @@ import { useLanguage } from "@/contexts/LanguageContext";
 
 const SYSTEM_LABELS: Record<GradingSystem, string> = {
   apc: "APC (Togolese Standard)",
-  french: "French Traditional",
   nigerian_university: "Nigerian University",
 };
 

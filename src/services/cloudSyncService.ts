@@ -8,11 +8,10 @@ import { supabase } from '@/integrations/supabase/client';
 import { AppState, GradingSystem } from '@/types/exam';
 import { HistoryEntry, StreakData } from '@/lib/storage';
 
-type AcademicSystem = 'APC' | 'FRENCH' | 'NIGERIAN';
+type AcademicSystem = 'APC' | 'NIGERIAN';
 
 function toAcademicSystem(gradingSystem?: GradingSystem): AcademicSystem {
   if (gradingSystem === 'nigerian_university') return 'NIGERIAN';
-  if (gradingSystem === 'french' || gradingSystem === 'aefe') return 'FRENCH';
   return 'APC';
 }
 

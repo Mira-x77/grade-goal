@@ -17,6 +17,7 @@ import { getAdapter } from '@/adapters/AdapterFactory';
 interface NormalizedProfile {
   id: string;
   user_id: string;
+  /** FRENCH is kept only for legacy rows and is read back as APC. */
   academic_system: 'APC' | 'FRENCH' | 'NIGERIAN';
   student_name: string | null;
   metadata: Record<string, any>;
@@ -80,9 +81,7 @@ export async function saveAppStateNormalized(userId: string, state: AppState): P
     .from('user_profile')
     .upsert({
       user_id: userId,
-      academic_system: gradingSystem === 'nigerian_university' ? 'NIGERIAN' 
-                     : gradingSystem === 'french' ? 'FRENCH' 
-                     : 'APC',
+      academic_system: gradingSystem === 'nigerian_university' ? 'NIGERIAN' : 'APC',
       student_name: state.studentName ?? null,
       metadata: {
         classLevel: state.classLevel,
@@ -178,7 +177,7 @@ export async function saveAppStateNormalized(userId: string, state: AppState): P
         );
       }
     } else {
-      // APC/French: fixed assessments
+      // APC: fixed assessments
       const assessments = [
         {
           user_id: userId,
@@ -293,9 +292,8 @@ export async function loadAppStateNormalized(userId: string): Promise<AppState |
   });
 
   // 3. Determine grading system
-  const gradingSystem = profile.academic_system === 'NIGERIAN' ? 'nigerian_university'
-                      : profile.academic_system === 'FRENCH' ? 'french'
-                      : 'apc';
+  // Legacy FRENCH rows are migrated to APC; the French system is no longer offered.
+  const gradingSystem = profile.academic_system === 'NIGERIAN' ? 'nigerian_university' : 'apc';
   const isNigerian = gradingSystem === 'nigerian_university';
 
   // 4. Transform subjects
@@ -320,7 +318,7 @@ export async function loadAppStateNormalized(userId: string): Promise<AppState |
         marks: { interro: null, dev: null, compo: null },
       };
     } else {
-      // APC/French: marks
+      // APC: marks
       const marks = {
         interro: subjectAssessments.find(a => a.label === 'Interro')?.value ?? null,
         dev: subjectAssessments.find(a => a.label === 'Devoir')?.value ?? null,

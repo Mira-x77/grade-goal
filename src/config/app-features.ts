@@ -20,7 +20,6 @@ export const APP_FEATURES = {
   FORCE_TUTORIAL: false,
   
   // Language support
-  FRENCH_SYSTEM_ENABLED: true,
   MULTI_LANGUAGE_SUPPORT: true,
   
   // Download features

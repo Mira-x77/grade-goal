@@ -11,7 +11,6 @@ export const translations = {
     currentAverage: "Current Average",
     target: "Target",
     apcWeighted: "APC Weighted",
-    frenchSystem: "French",
     bestPossibleFinal: "Best possible final",
     setYourTarget: "Set your target",
     startPlanning: "Start planning your exam strategy",
@@ -120,16 +119,12 @@ export const translations = {
     schoolRoundingLabel: "School-style (nearest 0.25)",
     classAvgLabel: "Class Avg",
     appreciationLabel: "Appreciation (1-5)",
-    classDataTitle: "Class Data (French System)",
-    enterClassDataSubtitle: "Enter class averages and extremes per subject",
     distanceFromTargetSubtitle: "Distance from target for each color zone",
     editWeightsSubtitle: "Edit mark type weights",
     gradingSystem: "Grading System",
     chooseSystem: "Choose your school's system",
     apcSystem: "APC System",
     togoleseStandard: "Togolese standard · Weighted competency",
-    frenchTraditional: "French Traditional",
-    comparativeRanking: "Comparative · Class ranking view",
     weightedSplit: "40/60 Classwork/Exam Split",
     weightedSplitDesc: "40% interro+devoir, 60% compo",
     targetAverage: "Target Average",
@@ -146,7 +141,6 @@ export const translations = {
     standardRounding: "Standard (2 decimals)",
     schoolRounding: "School-style (nearest 0.25)",
     subjectCoefficients: "Subject Coefficients",
-    classData: "Class Data (French System)",
     enterClassData: "Enter class averages and extremes per subject",
     classAvg: "Class Avg",
     min: "Min",
@@ -477,7 +471,6 @@ export const translations = {
     minimumTarget: "Minimum target · Max stays at 20",
     gradingSystemLabel: "Grading System",
     apcTogolese: "APC (Togolese Standard)",
-    frenchTrad: "French Traditional",
 
     // New semester
     newSemesterTitle: "New Semester?",
@@ -1025,7 +1018,6 @@ export const translations = {
     encourageTough4: "You can turn this around!",
     marksTracked: "{count} mark{plural} tracked",
     bestStreakDays: "Best streak: {days} days",
-    // French class view
     sentimentVeryPoor: "Very poor",
     sentimentPoor: "Poor",
     sentimentAverage: "Average",
@@ -1128,7 +1120,6 @@ export const translations = {
     booksSearchPlaceholder: "Search books, authors...",
     booksRefreshed: "Books refreshed",
     booksRefreshTitle: "Refresh books",
-    frenchSystemBadge: "French System",
     nigerianSystemBadge: "Nigerian System",
     courseSaved: "Saved",
     courseRemoved: "Removed from saved",
@@ -1188,7 +1179,6 @@ export const translations = {
     currentAverage: "Moyenne Actuelle",
     target: "Objectif",
     apcWeighted: "APC Pondéré",
-    frenchSystem: "Français",
     bestPossibleFinal: "Meilleur final possible",
     setYourTarget: "Définissez votre objectif",
     startPlanning: "Commencez à planifier votre stratégie d'examen",
@@ -1303,16 +1293,12 @@ export const translations = {
     schoolRoundingLabel: "Style scolaire (au 0,25 près)",
     classAvgLabel: "Moy. Classe",
     appreciationLabel: "Appréciation (1-5)",
-    classDataTitle: "Données de classe (Système français)",
-    enterClassDataSubtitle: "Entrez les moyennes et extrêmes de classe par matière",
     distanceFromTargetSubtitle: "Distance de l'objectif pour chaque zone de couleur",
     editWeightsSubtitle: "Modifier les poids des types de notes",
     gradingSystem: "Système de Notation",
     chooseSystem: "Choisissez le système de votre école",
     apcSystem: "Système APC",
     togoleseStandard: "Standard togolais · Compétence pondérée",
-    frenchTraditional: "Traditionnel Français",
-    comparativeRanking: "Comparatif · Vue de classement",
     weightedSplit: "Répartition 40/60 Contrôle/Examen",
     weightedSplitDesc: "40% interro+devoir, 60% compo",
     targetAverage: "Moyenne Cible",
@@ -1329,7 +1315,6 @@ export const translations = {
     standardRounding: "Standard (2 décimales)",
     schoolRounding: "Style scolaire (au 0,25 près)",
     subjectCoefficients: "Coefficients des Matières",
-    classData: "Données de Classe (Système Français)",
     enterClassData: "Entrez les moyennes et extrêmes de classe par matière",
     classAvg: "Moy. Classe",
     min: "Min",
@@ -1660,7 +1645,6 @@ export const translations = {
     minimumTarget: "Objectif minimum · Le max reste à 20",
     gradingSystemLabel: "Système de Notation",
     apcTogolese: "APC (Standard Togolais)",
-    frenchTrad: "Traditionnel Français",
 
     // New semester
     newSemesterTitle: "Nouveau Semestre ?",
@@ -2283,7 +2267,6 @@ export const translations = {
     booksSearchPlaceholder: "Rechercher livres, auteurs...",
     booksRefreshed: "Livres actualisés",
     booksRefreshTitle: "Actualiser les livres",
-    frenchSystemBadge: "Système français",
     nigerianSystemBadge: "Système nigérian",
     courseSaved: "Enregistré",
     courseRemoved: "Retiré des favoris",
@@ -2356,13 +2339,10 @@ export function t(key: keyof typeof translations.en): string {
  * Translates a stored semester key (e.g. "1st Semester") to the current language display string.
  * Safe to call with any string — falls back to the raw value if no mapping exists.
  */
-/** Badge label for the user's grading system (APC / French / Nigerian). */
+/** Badge label for the user's grading system (APC / Nigerian). */
 export function gradingSystemBadgeLabel(system: string, lang: Language): string {
   const tr = translations[lang];
   const normalized = String(system || "apc").toLowerCase();
-  if (normalized === "french" || normalized === "aefe") {
-    return tr.frenchSystemBadge || translations.en.frenchSystemBadge;
-  }
   if (normalized === "nigerian_university" || normalized === "nigerian") {
     return tr.nigerianSystemBadge || translations.en.nigerianSystemBadge;
   }

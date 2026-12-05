@@ -156,7 +156,6 @@ export default function LibraryDirect() {
       setError("");
 
       let mappedSystem = "apc";
-      if (gradingSystem === "french" || gradingSystem === "aefe") mappedSystem = "french";
       if (gradingSystem === "nigerian_university") mappedSystem = "english";
 
       // 1. Try fetching from Supabase first
@@ -248,12 +247,6 @@ export default function LibraryDirect() {
                     <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-500/15 border border-blue-500/30">
                       <div className="w-1.5 h-1.5 rounded-full bg-blue-500"></div>
                       <span className="text-xs font-bold text-blue-400">{gradingSystemBadgeLabel("apc", language)}</span>
-                    </div>
-                  )}
-                  {gradingSystem === "french" && (
-                    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-purple-500/15 border border-purple-500/30">
-                      <div className="w-1.5 h-1.5 rounded-full bg-purple-500"></div>
-                      <span className="text-xs font-bold text-purple-400">{gradingSystemBadgeLabel("french", language)}</span>
                     </div>
                   )}
                   {gradingSystem === "nigerian_university" && (

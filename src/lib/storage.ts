@@ -86,6 +86,17 @@ export function loadState(): AppState | null {
       parsed.step = "marks";
       migrated = true;
     }
+    // Migration: French/AEFE grading is no longer supported → APC
+    const rawSystem = String(parsed.settings?.gradingSystem ?? "");
+    if (rawSystem === "french" || rawSystem === "aefe") {
+      parsed.settings = { ...parsed.settings, gradingSystem: "apc" };
+      migrated = true;
+    }
+    // Migration: drop per-subject French class data (class average/min/max, appreciation)
+    if (parsed.subjects?.some((subject) => "french" in subject)) {
+      parsed.subjects = parsed.subjects.map(({ french: _french, ...rest }) => rest);
+      migrated = true;
+    }
     // Migration: targetMin from old targetAverage
     if (parsed.targetMin === undefined || parsed.targetMin === null) {
       parsed.targetMin = parsed.targetAverage ?? 16;

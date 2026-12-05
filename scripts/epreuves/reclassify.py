@@ -11,17 +11,23 @@ Taxonomy comes from ``scripts/r2/classify.py`` (the Python mirror of
 
 Layout produced under ``downloads/epreuves-classified``::
 
-    Exams/
-      BAC 1ère (Probatoire)/<Série|Toutes séries>/<Subject>/
-      BAC (Terminale)/<Série|Toutes séries>/<Subject>/
-      BEPC/<Class>/<Subject>/
-      CAP|CEPD|Concours|Annales/<Class|Toutes classes>/<Subject>/
-    Class Tests/                 # devoirs, compositions, interros, exercices
-      <Class>/<Subject>/
+    <Country>/
+      Exams/
+        BAC 1ère (Probatoire)/<Série|Toutes séries>/<Subject>/<Year>/
+        BAC (Terminale)/<Série|Toutes séries>/<Subject>/<Year>/
+        BEPC/<Class>/<Subject>/<Year>/
+        CAP|CEPD|Concours|Annales/<Class|Toutes classes>/<Subject>/<Year>/
+      Class Tests/               # devoirs, compositions, interros, exercices
+        <Class>/<Subject>/<Year>/
+
+Country normally comes from the source URL (``/categories/<country>/...``), but
+a cross-posted paper whose slug names a different country is filed under that
+country instead (see ``geo.py``). Year is the explicit school-year range in the
+title (``2025-2026``), else a single ``20xx``, else ``Année inconnue``.
 
 A paper that belongs to several classes or subjects is *hard-linked* into each
 matching folder, so the tree shows every filter combination without copying
-the PDF bytes. Files are moved out of the old country/section tree.
+the PDF bytes. Files are moved out of the raw download tree.
 """
 
 from __future__ import annotations
@@ -30,6 +36,7 @@ import argparse
 import importlib.util
 import json
 import os
+import re
 import sys
 from collections import Counter
 from pathlib import Path
@@ -38,6 +45,9 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import geo  # noqa: E402
+
 ROOT = HERE.parents[1]
 INVENTORY = HERE / "inventory.json"
 NEW_ROOT = ROOT / "downloads" / "epreuves-classified"
@@ -64,6 +74,20 @@ EXAM_LABELS = {
     "Annales": "Annales",
 }
 
+COUNTRY_LABELS = geo.COUNTRY_LABELS
+
+
+def country_from_url(url: str) -> str:
+    return geo.country_for_doc(url)
+
+
+def year_label(text: str) -> str:
+    m = re.search(r"\b(20\d{2})\s*[-/]\s*(20\d{2})\b", text)
+    if m:
+        return f"{m.group(1)}-{m.group(2)}"
+    years = [int(y) for y in re.findall(r"\b(20\d{2})\b", text)]
+    return str(max(years)) if years else "Année inconnue"
+
 
 def series_for_cycle(classes: list[str], cycle: str) -> list[str]:
     out: list[str] = []
@@ -73,24 +97,27 @@ def series_for_cycle(classes: list[str], cycle: str) -> list[str]:
     return sorted(set(out))
 
 
-def exam_dirs(label: str, classes: list[str], subjects: list[str]) -> list[Path]:
-    base = NEW_ROOT / "Exams" / label
+def exam_dirs(label: str, classes: list[str], subjects: list[str],
+              country: str, year: str) -> list[Path]:
+    base = NEW_ROOT / country / "Exams" / label
     if label.startswith("BAC"):
         cycle = "1ère" if "1ère" in label else "Tle"
         series = series_for_cycle(classes, cycle)
         if not series:
             series = ["Toutes séries"]
-        return [base / s / subj for s in series for subj in subjects]
+        return [base / s / subj / year for s in series for subj in subjects]
     cls_name = classes[0] if classes and classes[0] != "All" else "Toutes classes"
     # CAP/CEPD are already the exam name; don't repeat them as a class folder.
     if cls_name == label:
-        return [base / subj for subj in subjects]
-    return [base / cls_name / subj for subj in subjects]
+        return [base / subj / year for subj in subjects]
+    return [base / cls_name / subj / year for subj in subjects]
 
 
-def class_test_dirs(classes: list[str], subjects: list[str]) -> list[Path]:
+def class_test_dirs(classes: list[str], subjects: list[str],
+                    country: str, year: str) -> list[Path]:
     levels = [c for c in classes if c != "All"] or ["Autre"]
-    return [NEW_ROOT / "Class Tests" / lvl / subj for lvl in levels for subj in subjects]
+    return [NEW_ROOT / country / "Class Tests" / lvl / subj / year
+            for lvl in levels for subj in subjects]
 
 
 def main() -> int:
@@ -129,14 +156,23 @@ def main() -> int:
         if "concours" in cls.norm(blob):
             exam = "Concours"
         kind = cls.detect_kind(title, slug)[0]
-        year = cls.detect_year(blob)
+        ylabel = year_label(blob)
+        ystart = yend = None
+        m = re.search(r"\b(20\d{2})\s*[-/]\s*(20\d{2})\b", blob)
+        if m:
+            ystart, yend = int(m.group(1)), int(m.group(2))
+        else:
+            years = [int(y) for y in re.findall(r"\b(20\d{2})\b", blob)]
+            if years:
+                ystart = yend = max(years)
+        country = country_from_url(url)
         session = cls.detect_session(blob)
 
         if exam in EXAM_LABELS and kind != "book":
-            dests = exam_dirs(EXAM_LABELS[exam], classes, subjects)
+            dests = exam_dirs(EXAM_LABELS[exam], classes, subjects, country, ylabel)
             exam_counter[EXAM_LABELS[exam]] += 1
         else:
-            dests = class_test_dirs(classes, subjects)
+            dests = class_test_dirs(classes, subjects, country, ylabel)
             exam_counter["Class Tests"] += 1
 
         for level in classes:
@@ -153,17 +189,22 @@ def main() -> int:
                 local_seen.add(key)
                 uniq.append(d)
         if not uniq:
-            uniq = [NEW_ROOT / "Class Tests" / "Autre" / "Général"]
+            uniq = [NEW_ROOT / country / "Class Tests" / "Autre" / "Général" / ylabel]
 
         primary = uniq[0] / cur.name
         entry = {
             "file": str(primary.relative_to(NEW_ROOT)).replace("\\", "/"),
             "title": title,
+            "country": country,
+            "url": url,
             "classes": classes,
             "subjects": subjects,
             "exam_type": exam,
             "kind": kind,
-            "year": year,
+            "year": yend,
+            "year_start": ystart,
+            "year_end": yend,
+            "year_label": ylabel,
             "session": session,
             "bytes": cur.stat().st_size,
             "paths": [str((d / cur.name).relative_to(NEW_ROOT)).replace("\\", "/") for d in uniq],
@@ -216,6 +257,9 @@ def main() -> int:
         "source": "https://epreuvesetcorriges.com",
         "generated_at": "2026-12-01",
         "taxonomy": "scripts/r2/classify.py (mirror of src/lib/library-filters.ts)",
+        "layout": "<Country>/{Exams|Class Tests}/.../<Subject>/<Year>/<file>.pdf",
+        "country": "URL category, overridden when the slug names another country (geo.py)",
+        "year": "explicit school year range, else single 20xx, else 'Année inconnue'",
         "count": len(catalog),
         "documents": catalog,
     }, ensure_ascii=False, indent=1), encoding="utf-8")

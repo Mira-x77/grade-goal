@@ -489,7 +489,7 @@ const SubjectBreakdownItem = ({ data, targetAverage, t, markLabel, isNigerian }:
     );
   }
 
-  // APC/French breakdown
+  // APC breakdown
   const { sub, currentSubAvg, bestSubAvg, needed, primaryMissing, status } = data;
   const neededClamped = needed !== null ? Math.min(20, Math.max(0, needed)) : null;
   const ml = markLabel(primaryMissing);

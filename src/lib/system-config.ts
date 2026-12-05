@@ -36,7 +36,6 @@ export interface SystemSchema {
   features: {
     library: boolean;
     simulator: boolean;
-    frenchClassView: boolean;
     performanceAlerts: boolean;
   };
   computeSubjectScore: (subject: SubjectData) => number | null;
@@ -134,18 +133,9 @@ const apcConfig: SystemSchema = {
   targetLabel: "Target Average",
   targetMax: 20,
   targetStep: 0.5,
-  features: { library: true, simulator: true, frenchClassView: false, performanceAlerts: true },
+  features: { library: true, simulator: true, performanceAlerts: true },
   computeSubjectScore: apcSubjectScore,
   computeOverallScore: apcOverallScore,
-};
-
-// ── French config ─────────────────────────────────────────────────────────────
-
-const frenchConfig: SystemSchema = {
-  ...apcConfig,
-  id: "french",
-  label: "French System",
-  features: { ...apcConfig.features, frenchClassView: true },
 };
 
 // ── Nigerian Integrated config ────────────────────────────────────────────────
@@ -167,7 +157,7 @@ const nigerianIntegratedConfig: SystemSchema = {
   targetLabel: "Target GPA",
   targetMax: 5,
   targetStep: 0.05,
-  features: { library: false, simulator: false, frenchClassView: false, performanceAlerts: false },
+  features: { library: false, simulator: false, performanceAlerts: false },
   computeSubjectScore: nigerianSubjectScore,
   computeOverallScore: nigerianOverallScore,
 };
@@ -176,7 +166,6 @@ const nigerianIntegratedConfig: SystemSchema = {
 
 export const SYSTEM_CONFIGS: Record<string, SystemSchema> = {
   apc: apcConfig,
-  french: frenchConfig,
   nigerian_integrated: nigerianIntegratedConfig,
 };
 

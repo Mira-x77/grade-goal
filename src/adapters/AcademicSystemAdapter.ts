@@ -22,5 +22,5 @@ export interface AcademicSystemAdapter {
   /**
    * System identifier
    */
-  readonly systemId: "APC" | "AEFE" | "FRENCH" | "NIGERIAN";
+  readonly systemId: "APC" | "NIGERIAN";
 }

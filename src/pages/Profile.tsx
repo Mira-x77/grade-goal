@@ -590,12 +590,6 @@ const Profile = () => {
                   <span className="font-bold block">{t("apcTogolese")}</span>
                 </button>
                 <button
-                  onClick={() => updateSetting("gradingSystem", "french")}
-                  className={`rounded-xl px-4 py-3 text-left transition-all ${state.settings?.gradingSystem === "french" ? "bg-secondary/15 text-secondary border-2 border-secondary" : "bg-muted text-foreground border-2 border-transparent"}`}
-                >
-                  <span className="font-bold block">{t("frenchTrad")}</span>
-                </button>
-                <button
                   onClick={() => updateSetting("gradingSystem", "nigerian_university")}
                   className={`rounded-xl px-4 py-3 text-left transition-all ${state.settings?.gradingSystem === "nigerian_university" ? "bg-primary/15 text-primary border-2 border-primary" : "bg-muted text-foreground border-2 border-transparent"}`}
                 >
@@ -606,7 +600,6 @@ const Profile = () => {
               <motion.div key="viewing" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
                 <InfoRow label={t("gradingSystemLabel")} value={
                   state.settings?.gradingSystem === "apc" ? t("apcTogolese")
-                  : state.settings?.gradingSystem === "french" ? t("frenchTrad")
                   : t("nigerianUniversity")
                 } />
               </motion.div>
@@ -1069,7 +1062,7 @@ const Profile = () => {
         );
       })()}
 
-      {/* Semesters — APC/French */}
+      {/* Semesters — APC */}
       {state?.settings?.gradingSystem !== "nigerian_university" && (() => {
         const apcSemesters: ApcSemester[] = state.apcSemesters ?? [];
         const activeId = state.activeApcSemesterId

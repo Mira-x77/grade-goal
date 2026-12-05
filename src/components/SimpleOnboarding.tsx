@@ -3,7 +3,7 @@
  *
  * Steps:
  *   1. Name
- *   2. Grading system (APC / French / Nigerian University)
+ *   2. Grading system (APC / Nigerian University)
  *   3. Class level  (varies by system)
  *   4. Target grade
  *   5. Add subjects
@@ -18,7 +18,7 @@ import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import {
-  BookOpen, Target, GraduationCap,
+  BookOpen, GraduationCap,
   ChevronDown, Check, ArrowLeft,
 } from "lucide-react";
 import { DEFAULT_SETTINGS, GradingSystem, AppState, Subject } from "@/types/exam";
@@ -431,12 +431,6 @@ export default function SimpleOnboarding() {
                     sub: t("togoleseStandard"),
                   },
                   {
-                    id: "french" as GradingSystem,
-                    icon: <Target className="h-5 w-5 text-foreground" />,
-                    title: t("frenchTraditional"),
-                    sub: t("comparativeRanking"),
-                  },
-                  {
                     id: "nigerian_university" as GradingSystem,
                     icon: <GraduationCap className="h-5 w-5 text-foreground" />,
                     title: t("nigerianUniversity"),
@@ -548,7 +542,7 @@ export default function SimpleOnboarding() {
                   </>
                 )}
 
-                {/* ── APC / French ── */}
+                {/* ── APC ── */}
                 {!isNigerian && (
                   <>
                     <div>

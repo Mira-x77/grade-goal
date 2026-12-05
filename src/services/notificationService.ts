@@ -39,7 +39,6 @@ export async function fetchNotifications(
     // Map grading system to notification target
     const systemTarget =
       gradingSystem === 'nigerian_university' ? 'nigerian'
-      : gradingSystem === 'french' ? 'french'
       : 'apc';
 
     const { data: notifications, error } = await withTimeout(

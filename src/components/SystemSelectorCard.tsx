@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { BookOpen, Target, GraduationCap } from "lucide-react";
+import { BookOpen, GraduationCap } from "lucide-react";
 import { GradingSystem } from "@/types/exam";
 import { useLanguage } from "@/contexts/LanguageContext";
 
@@ -13,11 +13,10 @@ interface SystemSelectorCardProps {
 const SYSTEMS: {
   id: GradingSystem;
   icon: React.ElementType;
-  labelKey: "apcSystem" | "frenchTraditional" | "nigerianUniversitySystem";
-  descKey: "togoleseStandard" | "comparativeRanking" | "nigerianUniversityDesc";
+  labelKey: "apcSystem" | "nigerianUniversitySystem";
+  descKey: "togoleseStandard" | "nigerianUniversityDesc";
 }[] = [
   { id: "apc", icon: BookOpen, labelKey: "apcSystem", descKey: "togoleseStandard" },
-  { id: "french", icon: Target, labelKey: "frenchTraditional", descKey: "comparativeRanking" },
   { id: "nigerian_university", icon: GraduationCap, labelKey: "nigerianUniversitySystem", descKey: "nigerianUniversityDesc" },
 ];
 
