@@ -1,6 +1,6 @@
 ﻿import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Target, Flame, AlertTriangle, ChevronRight, ChevronDown, BookOpen, BarChart3, TrendingUp, Settings as SettingsIcon, User, Trophy, FileDown, PenLine, Zap, Plus, X, Check, Clock, ArrowUpRight, Trash2, Pencil, Crown, Bell, ArrowLeft, Lightbulb, GraduationCap, Sparkles } from "lucide-react";
+import { Target, Flame, AlertTriangle, ChevronRight, ChevronDown, CalendarDays, TrendingUp, Settings as SettingsIcon, User, Trophy, FileDown, PenLine, Zap, Plus, X, Check, Clock, ArrowUpRight, Trash2, Pencil, Crown, Bell, ArrowLeft, Lightbulb, GraduationCap, Sparkles } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { loadState, saveState, getStreak, getHistory, addHistoryEntry, HistoryEntry } from "@/lib/storage";
 import { fetchNotifications, markNotificationRead, markAllNotificationsRead, AppNotification } from "@/services/notificationService";
@@ -36,7 +36,6 @@ import { useAppConfig } from "@/contexts/AppConfigContext";
 import { usePremium } from "@/hooks/usePremium";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { TodayScheduleCard } from "@/components/TodayScheduleCard";
 import { ScheduleSetupCard } from "@/components/ScheduleSetupCard";
 import { loadScheduleState } from "@/lib/schedule-storage";
 import {
@@ -602,6 +601,13 @@ const Home = () => {
             )}
           </div>
           <div className="flex items-center gap-2 shrink-0">
+            <Link
+              to="/schedule"
+              className="flex h-9 w-9 items-center justify-center rounded-xl border-2 border-foreground bg-card text-foreground active:scale-95 transition-all card-shadow"
+              title={t("mySchoolProgram")}
+            >
+              <CalendarDays className="h-5 w-5" />
+            </Link>
             {!isNigerian && !isPremium && (
               <button
                 onClick={() => openPremiumGate()}
@@ -710,23 +716,6 @@ const Home = () => {
           />
         )}
 
-        {/* ══════════ MY GRADES CARD ══════════ */}
-        <motion.button
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.05 }}
-          onClick={() => navigate("/simulator")}
-          className="w-full flex items-center gap-4 rounded-2xl bg-card border-2 border-foreground p-4 card-shadow active:scale-[0.97] transition-transform text-left"
-        >
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-secondary border-2 border-foreground shrink-0">
-            <BarChart3 className="h-6 w-6 text-foreground" />
-          </div>
-          <div>
-            <p className="text-base font-black text-foreground leading-tight">{t("myGrades")}</p>
-            <p className="text-[12px] font-semibold text-muted-foreground mt-0.5 leading-tight">{t("simulateTrackGrades")}</p>
-          </div>
-        </motion.button>
-
         {/* ══════════ SCHOOL SCHEDULE ══════════ */}
         {schedulePrompt && (
           <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.06 }}>
@@ -736,9 +725,6 @@ const Home = () => {
             />
           </motion.div>
         )}
-        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.07 }}>
-          <TodayScheduleCard />
-        </motion.div>
 
         {/* Performance Alerts — APC only */}
         {!isNigerian && alerts.length > 0 && (

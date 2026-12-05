@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Sparkles, CheckCircle2, AlertTriangle, TrendingUp, Target, ArrowUpRight } from "lucide-react";
+import { Sparkles, CheckCircle2, AlertTriangle, TrendingUp, ArrowUpRight } from "lucide-react";
 import { Subject, GradingSystem } from "@/types/exam";
 import { analyzeTargetProgress } from "@/lib/target-advisor";
 
@@ -19,23 +19,8 @@ export default function TargetProgressCard({
   const analysis = analyzeTargetProgress(subjects, targetMin, gradingSystem, weightedSplit);
 
   if (analysis.status === "no_data") {
-    return (
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="rounded-2xl bg-card border-2 border-foreground p-4 card-shadow"
-      >
-        <div className="flex items-center gap-3">
-          <div className="h-10 w-10 rounded-xl bg-muted flex items-center justify-center border border-foreground/20">
-            <Target className="h-5 w-5 text-muted-foreground" />
-          </div>
-          <div>
-            <p className="font-black text-foreground text-sm">{analysis.headline}</p>
-            <p className="text-xs font-semibold text-muted-foreground mt-0.5">{analysis.summary}</p>
-          </div>
-        </div>
-      </motion.div>
-    );
+    // Empty-state prompt removed — it duplicated the onboarding checklist.
+    return null;
   }
 
   const isSurpassing = analysis.status === "surpassing";
