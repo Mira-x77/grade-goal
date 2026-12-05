@@ -326,7 +326,7 @@ const Profile = () => {
         <motion.div
           initial={{ y: 10, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          onClick={() => openPremiumGate()}
+          onClick={() => navigate("/premium")}
           className="w-full rounded-2xl bg-premium border-2 border-premium p-4 flex items-center gap-4 card-shadow cursor-pointer active:translate-y-0.5 active:shadow-none transition-all"
         >
           <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white/10 border-2 border-white/20 shrink-0">

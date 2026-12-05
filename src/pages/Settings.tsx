@@ -422,6 +422,16 @@ const Settings = () => {
               </div>
             )}
             <Link
+              to="/premium"
+              className="flex items-center justify-between rounded-xl bg-premium/10 border border-premium/30 px-4 py-3 font-bold text-foreground active:scale-[0.98] transition-transform text-sm"
+            >
+              <span className="flex items-center gap-3">
+                <Crown className="h-4 w-4 text-premium shrink-0" />
+                {t("premiumHubTitle")}
+              </span>
+              <span className="text-muted-foreground">›</span>
+            </Link>
+            <Link
               to="/premium/how-to-get-code"
               className="flex items-center justify-between rounded-xl bg-muted/50 px-4 py-3 font-bold text-foreground active:scale-[0.98] transition-transform text-sm"
             >

@@ -42,6 +42,7 @@ import Debug from "./pages/Debug";
 import FixState from "./pages/FixState";
 import Courses from "./pages/Courses";
 import HowToGetCode from "./pages/HowToGetCode";
+import Premium from "./pages/Premium";
 import ScheduleManager from "./pages/ScheduleManager";
 
 const queryClient = new QueryClient();
@@ -183,6 +184,7 @@ function AppInner() {
             {/* Public legal pages */}
             <Route path="/privacy" element={<PrivacyPolicy />} />
             <Route path="/terms" element={<TermsAndConditions />} />
+            <Route path="/premium" element={<ProtectedRoute requireOnboarding><Premium /></ProtectedRoute>} />
             <Route path="/premium/how-to-get-code" element={<HowToGetCode />} />
             {/* Debug page */}
             <Route path="/debug" element={<Debug />} />
