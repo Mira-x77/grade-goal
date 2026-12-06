@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The timetable alarm is played by file name at runtime, so the resource
+     shrinker cannot see the reference and would otherwise remove it. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@raw/timetable_alarm" />

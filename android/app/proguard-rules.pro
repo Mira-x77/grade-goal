@@ -1,21 +1,23 @@
-# Add project specific ProGuard rules here.
-# You can control the set of applied configuration files using the
-# proguardFiles setting in build.gradle.
+# Project-specific R8 / ProGuard rules.
 #
-# For more details, see
-#   http://developer.android.com/guide/developing/tools/proguard.html
+# The web app lives in assets/public and is untouched by R8. These rules only
+# protect the native Capacitor bridge and plugin code, which is reached via
+# reflection from the WebView.
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+# Keep line numbers so Play Console crash reports stay readable.
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile
 
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
-#-keepattributes SourceFile,LineNumberTable
+# Capacitor reads annotations at runtime when registering plugins.
+-keepattributes *Annotation*
 
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
-#-renamesourcefileattribute SourceFile
+# Capacitor ships consumer rules for @CapacitorPlugin / Plugin subclasses and
+# plugin callbacks. Keep the WebView <-> native bridge entry points as well.
+-keepclassmembers class * {
+    @android.webkit.JavascriptInterface <methods>;
+}
+
+# Keep the Capacitor runtime and bridge; plugin discovery and the JS bridge
+# resolve classes and methods by name at runtime.
+-keep class com.getcapacitor.** { *; }
+-dontwarn com.getcapacitor.**
