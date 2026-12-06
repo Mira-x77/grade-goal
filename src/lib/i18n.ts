@@ -382,6 +382,10 @@ export const translations = {
     streakDays: "day streak",
     totalEntriesLogged: "entries logged",
     bestStreak: "Best streak",
+    streakTitle: "Study streak",
+    daysStudied: "Days studied",
+    streakHowTo:
+      "Record at least one mark on a day to keep the streak going. Saved on your phone — works offline.",
     recentActivity: "Recent Activity",
     myGrades: "My Grades",
     simulateTrackGrades: "Simulate & track your grades",
@@ -1585,7 +1589,11 @@ export const translations = {
     worstCase: "Pire cas",
     streakDays: "jours consécutifs",
     totalEntriesLogged: "notes saisies",
-    bestStreak: "Meilleur série",
+    bestStreak: "Meilleure série",
+    streakTitle: "Série d'étude",
+    daysStudied: "Jours étudiés",
+    streakHowTo:
+      "Ajoutez au moins une note dans la journée pour faire vivre la série. Enregistrée sur votre téléphone — fonctionne hors ligne.",
     recentActivity: "Activité Récente",
     myGrades: "Mes Notes",
     simulateTrackGrades: "Simuler et suivre vos notes",

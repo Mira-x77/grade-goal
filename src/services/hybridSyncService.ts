@@ -26,6 +26,7 @@ import {
   migrateUserToNormalized,
   isUserMigrated,
 } from './normalizedSyncService';
+import { mergeStreaks, withEffectiveStreak } from '@/lib/streak';
 
 // ─── Feature Flag ─────────────────────────────────────────────────────────────
 
@@ -113,6 +114,17 @@ export interface CloudUserData {
   streak: StreakData;
 }
 
+/** Read the device copy of the streak, if any. Never hits the network. */
+function readLocalStreak(): StreakData | null {
+  const raw = localStorage.getItem('scoretarget_streak');
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw) as StreakData;
+  } catch {
+    return null;
+  }
+}
+
 export async function restoreUserData(userId: string): Promise<CloudUserData> {
   try {
     // Add a hard timeout of 3 seconds for the entire restore operation
@@ -126,7 +138,7 @@ export async function restoreUserData(userId: string): Promise<CloudUserData> {
       setTimeout(() => reject(new Error('Restore timeout')), 3000)
     );
 
-    const [appState, history, streak] = await Promise.race([restorePromise, timeoutPromise]);
+    const [appState, history, cloudStreak] = await Promise.race([restorePromise, timeoutPromise]);
 
     // Hydrate localStorage cache
     if (appState) {
@@ -146,16 +158,37 @@ export async function restoreUserData(userId: string): Promise<CloudUserData> {
     if (history.length > 0) {
       localStorage.setItem('scoretarget_history', JSON.stringify(history));
     }
+
+    // Streak stays local-first: keep the furthest record of the two copies
+    // so signing in (or being offline) can never reset a real streak.
+    const localStreak = readLocalStreak();
+    const streak = localStreak
+      ? mergeStreaks(withEffectiveStreak(localStreak), cloudStreak)
+      : cloudStreak;
     localStorage.setItem('scoretarget_streak', JSON.stringify(streak));
+
+    const cloudIsBehind =
+      streak.currentStreak !== cloudStreak.currentStreak ||
+      streak.bestStreak !== cloudStreak.bestStreak ||
+      streak.totalEntries !== cloudStreak.totalEntries ||
+      streak.lastEntryDate !== cloudStreak.lastEntryDate;
+    if (cloudIsBehind) {
+      void saveStreakToCloud(userId, streak).catch((err) =>
+        console.warn('Failed to sync merged streak:', err)
+      );
+    }
 
     return { appState, history, streak };
   } catch (error) {
-    console.warn('Restore failed or timed out, returning empty data:', error);
-    // Return empty data on timeout or error
+    console.warn('Restore failed or timed out, returning local data:', error);
+    // Keep whatever the device already has — no server needed for the streak.
+    const localStreak = readLocalStreak();
     return {
       appState: null,
       history: [],
-      streak: { currentStreak: 0, longestStreak: 0, lastEntryDate: null },
+      streak: localStreak
+        ? withEffectiveStreak(localStreak)
+        : { currentStreak: 0, lastEntryDate: null, totalEntries: 0, bestStreak: 0 },
     };
   }
 }
@@ -180,7 +213,7 @@ export async function pushLocalData(userId: string): Promise<void> {
 
   if (rawStreak) {
     try {
-      const streak = JSON.parse(rawStreak) as StreakData;
+      const streak = withEffectiveStreak(JSON.parse(rawStreak) as StreakData);
       promises.push(saveStreakToCloud(userId, streak).catch(err => {
         console.warn('Failed to save streak:', err);
       }));

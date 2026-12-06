@@ -6,6 +6,7 @@ import {
   saveStreakToCloud,
 } from "@/services/hybridSyncService";
 import { ensureNigerianAssessments } from "@/lib/nigerian-defaults";
+import { localDayKey, withEffectiveStreak } from "@/lib/streak";
 import { mirrorToNative } from "@/lib/nativeStorage";
 
 const STORAGE_KEY = "scoretarget_state";
@@ -175,11 +176,11 @@ export function getHistory(): HistoryEntry[] {
 
 function updateStreak() {
   const streak = getStreak();
-  const today = new Date().toISOString().split("T")[0];
+  const today = localDayKey();
 
   if (streak.lastEntryDate === today) return;
 
-  const yesterday = new Date(Date.now() - 86400000).toISOString().split("T")[0];
+  const yesterday = localDayKey(new Date(Date.now() - 86400000));
 
   if (streak.lastEntryDate === yesterday) {
     streak.currentStreak += 1;
@@ -195,7 +196,7 @@ function updateStreak() {
   localStorage.setItem(STREAK_KEY, streakJson);
   void mirrorToNative(STREAK_KEY, streakJson);
 
-  // Fire-and-forget cloud write
+  // Fire-and-forget cloud write — the local copy above is the source of truth.
   const userId = getCurrentUserId();
   if (userId) {
     saveStreakToCloud(userId, streak).catch((err) =>
@@ -206,10 +207,21 @@ function updateStreak() {
 
 export function getStreak(): StreakData {
   const raw = localStorage.getItem(STREAK_KEY);
-  if (!raw) return { currentStreak: 0, lastEntryDate: null, totalEntries: 0, bestStreak: 0 };
+  if (!raw)
+    return withEffectiveStreak({
+      currentStreak: 0,
+      lastEntryDate: null,
+      totalEntries: 0,
+      bestStreak: 0,
+    });
   try {
-    return JSON.parse(raw) as StreakData;
+    return withEffectiveStreak(JSON.parse(raw) as StreakData);
   } catch {
-    return { currentStreak: 0, lastEntryDate: null, totalEntries: 0, bestStreak: 0 };
+    return {
+      currentStreak: 0,
+      lastEntryDate: null,
+      totalEntries: 0,
+      bestStreak: 0,
+    };
   }
 }

@@ -12,6 +12,7 @@ import { calcAPCYearlyAverage, getPerformanceAlerts } from "@/lib/grading-apc";
 import { getAdapter } from "@/adapters/AdapterFactory";
 import { DashboardData } from "@/types/dashboard";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import TaskBar from "@/components/TaskBar";
 import Mascot from "@/components/Mascot";
 import ProductTour from "@/components/ProductTour";
@@ -627,6 +628,66 @@ const Home = () => {
             )}
           </div>
           <div className="flex items-center gap-2 shrink-0">
+            <Popover>
+              <PopoverTrigger asChild>
+                <button
+                  type="button"
+                  className="flex h-9 items-center gap-1 rounded-xl border-2 border-foreground bg-card px-2.5 text-foreground active:scale-95 transition-all card-shadow"
+                  title={t("streakTitle")}
+                  aria-label={`${streak.currentStreak} ${t("streakDays")}`}
+                >
+                  <Flame
+                    className={`h-4 w-4 ${
+                      streak.currentStreak > 0 ? "text-accent" : "text-muted-foreground"
+                    }`}
+                  />
+                  <span className="text-sm font-black leading-none">
+                    {streak.currentStreak}
+                  </span>
+                </button>
+              </PopoverTrigger>
+              <PopoverContent
+                align="end"
+                sideOffset={8}
+                collisionPadding={12}
+                className="w-60 rounded-2xl border-2 border-foreground bg-card p-4 text-foreground card-shadow"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent/15">
+                    <Flame className="h-6 w-6 text-accent" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-lg font-black leading-tight text-foreground">
+                      {streak.currentStreak} {t("streakDays")}
+                    </p>
+                    <p className="text-xs font-bold text-muted-foreground">
+                      {t("streakTitle")}
+                    </p>
+                  </div>
+                </div>
+                <div className="mt-3 space-y-1.5">
+                  <div className="flex items-center justify-between gap-2 rounded-xl bg-muted/60 px-3 py-2">
+                    <span className="text-[10px] font-black uppercase tracking-wide text-muted-foreground">
+                      {t("bestStreak")}
+                    </span>
+                    <span className="text-sm font-black text-foreground">
+                      {streak.bestStreak}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2 rounded-xl bg-muted/60 px-3 py-2">
+                    <span className="text-[10px] font-black uppercase tracking-wide text-muted-foreground">
+                      {t("daysStudied")}
+                    </span>
+                    <span className="text-sm font-black text-foreground">
+                      {streak.totalEntries}
+                    </span>
+                  </div>
+                </div>
+                <p className="mt-3 text-[11px] font-semibold leading-snug text-muted-foreground">
+                  {t("streakHowTo")}
+                </p>
+              </PopoverContent>
+            </Popover>
             <Link
               to="/schedule"
               className="flex h-9 w-9 items-center justify-center rounded-xl border-2 border-foreground bg-card text-foreground active:scale-95 transition-all card-shadow"

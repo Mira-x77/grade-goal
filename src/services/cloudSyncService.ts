@@ -7,6 +7,7 @@
 import { supabase } from '@/integrations/supabase/client';
 import { AppState, GradingSystem } from '@/types/exam';
 import { HistoryEntry, StreakData } from '@/lib/storage';
+import { mergeStreaks, withEffectiveStreak } from '@/lib/streak';
 
 type AcademicSystem = 'APC' | 'NIGERIAN';
 
@@ -198,7 +199,7 @@ export async function loadStreakFromCloud(userId: string): Promise<StreakData> {
  * Returns the full cloud data so callers can update React state.
  */
 export async function restoreUserDataFromCloud(userId: string): Promise<CloudUserData> {
-  const [appState, history, streak] = await Promise.all([
+  const [appState, history, cloudStreak] = await Promise.all([
     loadAppStateFromCloud(userId),
     loadHistoryFromCloud(userId),
     loadStreakFromCloud(userId),
@@ -211,6 +212,18 @@ export async function restoreUserDataFromCloud(userId: string): Promise<CloudUse
   if (history.length > 0) {
     localStorage.setItem('scoretarget_history', JSON.stringify(history));
   }
+
+  // Never let a cloud copy (possibly empty) erase a local streak.
+  let localStreak: StreakData | null = null;
+  const rawStreak = localStorage.getItem('scoretarget_streak');
+  if (rawStreak) {
+    try {
+      localStreak = JSON.parse(rawStreak) as StreakData;
+    } catch { /* ignore parse errors */ }
+  }
+  const streak = localStreak
+    ? mergeStreaks(withEffectiveStreak(localStreak), cloudStreak)
+    : cloudStreak;
   localStorage.setItem('scoretarget_streak', JSON.stringify(streak));
 
   return { appState, history, streak };
