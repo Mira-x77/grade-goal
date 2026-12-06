@@ -3,7 +3,7 @@
  *
  * Steps:
  *   1. Name
- *   2. Grading system (APC active; Nigerian University shown as coming soon)
+ *   2. Grading system (APC active; JAMB/WAEC shown as coming soon)
  *   3. Class level  (varies by system)
  *   4. Target grade
  *   5. Add subjects
@@ -19,7 +19,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import {
   BookOpen, GraduationCap,
-  ChevronDown, Check, ArrowLeft, Lock,
+  ChevronDown, Check, ArrowLeft,
 } from "lucide-react";
 import { DEFAULT_SETTINGS, GradingSystem, AppState, Subject } from "@/types/exam";
 import { loadState, saveState } from "@/lib/storage";
@@ -426,37 +426,34 @@ export default function SimpleOnboarding() {
               <div className="w-full flex flex-col gap-3">
                 {([
                   {
-                    id: "apc" as GradingSystem,
+                    id: "apc" as GradingSystem | null,
                     icon: <BookOpen className="h-5 w-5 text-foreground" />,
                     title: t("apcSystem"),
                     sub: t("togoleseStandard"),
                   },
                   {
-                    id: "nigerian_university" as GradingSystem,
+                    // Display-only teaser: no grading engine for JAMB/WAEC yet.
+                    id: null,
                     icon: <GraduationCap className="h-5 w-5 text-foreground" />,
-                    title: t("nigerianUniversity"),
-                    sub: t("gpaCgpaCredit"),
+                    title: t("jambWaecSystem"),
+                    sub: t("nigerianSecondary"),
                   },
                 ] as const).map(({ id, icon, title, sub }) => {
-                  const enabled = isGradingSystemEnabled(id);
+                  const enabled = id ? isGradingSystemEnabled(id) : false;
                   return (
                     <button
-                      key={id}
+                      key={title}
                       type="button"
                       disabled={!enabled}
                       aria-disabled={!enabled}
-                      onClick={() => enabled && setGradingSystem(id)}
-                      className={`relative overflow-hidden rounded-2xl p-5 text-left border-2 border-foreground card-shadow ${
+                      onClick={() => enabled && id && setGradingSystem(id)}
+                      className={`relative rounded-2xl p-5 text-left border-2 border-foreground card-shadow ${
                         enabled
                           ? "transition-all active:scale-[0.98]"
                           : "cursor-not-allowed"
-                      } ${gradingSystem === id && enabled ? "bg-secondary" : "bg-card"}`}
+                      } ${id && gradingSystem === id && enabled ? "bg-secondary" : "bg-card"}`}
                     >
-                      <div
-                        className={`flex items-center gap-3 ${
-                          enabled ? "" : "select-none opacity-60 blur-[2px]"
-                        }`}
-                      >
+                      <div className="flex items-center gap-3">
                         <div className="flex h-10 w-10 items-center justify-center rounded-xl border-2 border-foreground bg-background">
                           {icon}
                         </div>
@@ -467,11 +464,8 @@ export default function SimpleOnboarding() {
                       </div>
 
                       {!enabled && (
-                        <span className="absolute inset-0 flex items-center justify-center">
-                          <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-foreground bg-card px-3 py-1.5 text-xs font-black text-foreground card-shadow">
-                            <Lock className="h-3 w-3" />
-                            {t("comingSoon")}
-                          </span>
+                        <span className="absolute bottom-1.5 right-3 text-[11px] font-black text-danger">
+                          {t("comingSoon")}
                         </span>
                       )}
                     </button>
