@@ -2,7 +2,7 @@
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, HashRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, HashRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { AppThemeProvider } from "@/contexts/ThemeContext";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
@@ -128,6 +128,31 @@ function LandingRoute() {
   );
 }
 
+/**
+ * Toggles `at-top` on <html> so fixed top bars can hide their bottom
+ * divider at the very top of the page (and show it once scrolled).
+ */
+function ScrollEdgeWatcher() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    const update = () => {
+      document.documentElement.classList.toggle("at-top", window.scrollY <= 2);
+    };
+    update();
+    const raf = requestAnimationFrame(update);
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, [pathname]);
+
+  return null;
+}
+
 // Runs inside router so hooks have full context
 function AppInner() {
   useServiceWorkerUpdate();
@@ -144,6 +169,7 @@ function AppInner() {
   return (
     <>
       <AuthProvider>
+        <ScrollEdgeWatcher />
         <AnalyticsInitializer />
         <ReminderRefreshInitializer />
         <AppConfigProvider>

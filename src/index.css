@@ -383,6 +383,18 @@ html, body, #root {
   }
 }
 
+/* ── Header divider ──────────────────────────────────────────
+   Fixed top bars get a hairline border. Hide it while the page
+   is scrolled all the way to the top so the bar blends into the
+   page; `at-top` is toggled on <html> from App.tsx.
+   ─────────────────────────────────────────────────────────── */
+.fixed.top-0.border-b {
+  transition: border-bottom-color 150ms ease;
+}
+html.at-top .fixed.top-0.border-b {
+  border-bottom-color: transparent;
+}
+
 /* ── Carousel cards ──────────────────────────────────────────
    Mobile  : nearly full viewport width
    Tablet+ : fixed comfortable card width
