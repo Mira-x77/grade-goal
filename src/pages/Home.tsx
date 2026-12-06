@@ -220,6 +220,31 @@ const Home = () => {
   const [avgCardVisible, setAvgCardVisible] = useState(true);
   const avgCardRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
+  const headerRowRef = useRef<HTMLDivElement>(null);
+  const [headerOffset, setHeaderOffset] = useState(0);
+
+  // Measure the fixed header (without the scroll-away mini bar) so the
+  // first card always starts below it, on every safe-area / font size.
+  useEffect(() => {
+    const header = headerRef.current;
+    const row = headerRowRef.current;
+    if (!header || !row) return;
+    const update = () => {
+      const styles = getComputedStyle(header);
+      const padTop = parseFloat(styles.paddingTop) || 0;
+      const padBottom = parseFloat(styles.paddingBottom) || 0;
+      setHeaderOffset(Math.ceil(row.getBoundingClientRect().height + padTop + padBottom));
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(row);
+    observer.observe(header);
+    window.addEventListener("resize", update);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", update);
+    };
+  }, []);
 
   // Analytics: Track page view (lazy loaded to not block render)
   useEffect(() => {
@@ -586,6 +611,7 @@ const Home = () => {
       <div ref={headerRef} className="fixed top-0 left-0 right-0 z-30 bg-background/80 backdrop-blur-lg border-b border-border safe-area-top pb-4">
         <div className="header-inner">
         <motion.div
+          ref={headerRowRef}
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
           className="flex items-center justify-between pt-2 gap-3"
@@ -671,7 +697,10 @@ const Home = () => {
         </div>{/* /header-inner */}
       </div>
 
-      <div className="content-col flex flex-col gap-4 pb-8 pt-[calc(7rem+env(safe-area-inset-top))]">
+      <div
+        className="content-col flex flex-col gap-4 pb-8"
+        style={{ paddingTop: headerOffset > 0 ? `${headerOffset + 12}px` : "calc(7rem + env(safe-area-inset-top))" }}
+      >
 
         {/* ══════════ HERO CARD ══════════ */}
         <HeroCard
