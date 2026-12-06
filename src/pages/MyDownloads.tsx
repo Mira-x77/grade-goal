@@ -15,6 +15,8 @@ import {
   Download,
   Check,
   Eye,
+  ChevronUp,
+  ChevronDown,
 } from "lucide-react";
 import {
   motion,
@@ -104,10 +106,29 @@ const MyDownloads = () => {
   const [headerHeight, setHeaderHeight] = useState(80);
 
   const [isMultiSelectMode, setIsMultiSelectMode] = useState(false);
+  const [headerCollapsed, setHeaderCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem("gostudy_downloads_header_collapsed") === "1";
+    } catch {
+      return false;
+    }
+  });
   const [selectedPapers, setSelectedPapers] = useState<Set<string>>(new Set());
   const [selectedBooks, setSelectedBooks] = useState<Set<string>>(new Set());
   const [isSheetExpanded, setIsSheetExpanded] = useState(false);
   const [isBrowsingPhone, setIsBrowsingPhone] = useState(false);
+
+  const toggleHeader = () => {
+    setHeaderCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem("gostudy_downloads_header_collapsed", next ? "1" : "0");
+      } catch {
+        // storage unavailable — collapse still works for this session
+      }
+      return next;
+    });
+  };
 
   const [tempFilters, setTempFilters] = useState({ examType: "" });
   const [appliedFilters, setAppliedFilters] = useState({ examType: "" });
@@ -571,7 +592,40 @@ const MyDownloads = () => {
         className="fixed top-0 left-0 right-0 z-20 bg-background/90 backdrop-blur-lg border-b border-border pb-3 safe-area-top"
       >
         <div className="header-inner">
+          {!isMultiSelectMode && (
+            <div className="flex items-center justify-between gap-3 pt-3">
+              <div className="min-w-0">
+                <h1 className="truncate text-xl font-black text-foreground">
+                  {t("downloads")}
+                </h1>
+                <p className="truncate text-xs font-bold text-muted-foreground">
+                  {downloadedPapers.length + downloadedBooks.length}{" "}
+                  {t("items")} · {formatBytes(storageInfo?.used ?? 0)}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={toggleHeader}
+                aria-expanded={!headerCollapsed}
+                aria-controls="downloads-summary"
+                aria-label={
+                  headerCollapsed ? t("expandTopBar") : t("collapseTopBar")
+                }
+                title={headerCollapsed ? t("expandTopBar") : t("collapseTopBar")}
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-foreground/25 bg-card text-foreground transition-all active:scale-95"
+              >
+                {headerCollapsed ? (
+                  <ChevronDown className="h-4 w-4" />
+                ) : (
+                  <ChevronUp className="h-4 w-4" />
+                )}
+              </button>
+            </div>
+          )}
+
+          {!headerCollapsed && (
           <div
+            id="downloads-summary"
             className="mt-3 space-y-3"
             style={{ minHeight: isMultiSelectMode ? "140px" : "auto" }}
           >
@@ -652,8 +706,9 @@ const MyDownloads = () => {
               )}
             </AnimatePresence>
           </div>
+          )}
 
-          {(downloadedPapers.length > 0 || downloadedBooks.length > 0) && (
+          {!headerCollapsed && (downloadedPapers.length > 0 || downloadedBooks.length > 0) && (
             <div className="mt-2 space-y-2">
               <div className="flex gap-2 overflow-x-auto hide-scrollbar pb-0.5">
                 <button
