@@ -1082,6 +1082,8 @@ export const translations = {
     remindersSaved: "Reminder settings saved! {count} notifications scheduled for the next 4 weeks.",
     failedScheduleReminders: "Failed to schedule reminders. Check console for details.",
     errorSchedulingReminders: "An error occurred while scheduling reminders",
+    reminderChannelName: "Timetable reminders",
+    reminderChannelDesc: "Daily reminders to pack your books",
     // Welcome page
     benefit1En: "Track every score.\nSee your average live.",
     benefit2En: "Know exactly what\nyou need to pass.",
@@ -2272,6 +2274,8 @@ export const translations = {
     remindersSaved: "Paramètres de rappel enregistrés ! {count} notifications programmées pour les 4 prochaines semaines.",
     failedScheduleReminders: "Échec de la programmation des rappels.",
     errorSchedulingReminders: "Une erreur s'est produite lors de la programmation des rappels",
+    reminderChannelName: "Rappels d'emploi du temps",
+    reminderChannelDesc: "Rappels quotidiens pour préparer vos cours",
     benefit1En: "Track every score.\nSee your average live.",
     benefit2En: "Know exactly what\nyou need to pass.",
     benefit3En: "Plan your strategy.\nHit your target.",

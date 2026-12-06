@@ -1,7 +1,37 @@
 import { DayOfWeek, WeeklySchedule, ReminderSettings } from "@/types/schedule";
 import { LocalNotifications } from "@capacitor/local-notifications";
+import { Capacitor } from "@capacitor/core";
 import { t } from "@/lib/i18n";
 import { loadScheduleState } from "@/lib/schedule-storage";
+
+/** Android channel that carries the custom timetable alarm. */
+export const REMINDER_CHANNEL_ID = "study-reminders-v1";
+export const REMINDER_SOUND = "timetable_alarm.mp3";
+
+/**
+ * Android 8+ takes the sound from the notification channel, not from the
+ * notification itself. Channels are immutable after creation, so a new
+ * version gets a new channel id whenever the sound changes.
+ */
+async function ensureReminderChannel(): Promise<void> {
+  if (Capacitor.getPlatform() !== "android") return;
+  try {
+    const { channels } = await LocalNotifications.listChannels();
+    if (channels.some((channel) => channel.id === REMINDER_CHANNEL_ID)) return;
+
+    await LocalNotifications.createChannel({
+      id: REMINDER_CHANNEL_ID,
+      name: t("reminderChannelName"),
+      description: t("reminderChannelDesc"),
+      sound: REMINDER_SOUND,
+      importance: 4,
+      visibility: 1,
+      vibration: true,
+    });
+  } catch (error) {
+    console.warn("Failed to create reminder channel:", error);
+  }
+}
 
 const DAY_MAP: Record<number, DayOfWeek> = {
   1: "monday",
@@ -62,8 +92,12 @@ export async function scheduleAllReminders(
       title: string;
       body: string;
       schedule: { at: Date };
+      sound?: string;
+      channelId?: string;
     }> = [];
     let notificationId = 1000;
+
+    await ensureReminderChannel();
 
     for (let weekOffset = 0; weekOffset < 4; weekOffset++) {
       for (let dayNum = 1; dayNum <= 5; dayNum++) {
@@ -86,6 +120,8 @@ export async function scheduleAllReminders(
               title: t("notifEveningTitle"),
               body: fillTemplate(t("notifEveningBody"), { day: dayName, subjects: subjectList }),
               schedule: { at: eveningDate },
+              sound: REMINDER_SOUND,
+              channelId: REMINDER_CHANNEL_ID,
             });
           } catch (err) {
             console.error(`Error creating evening notification for ${day}:`, err);
@@ -102,6 +138,8 @@ export async function scheduleAllReminders(
               title: t("notifMorningTitle"),
               body: fillTemplate(t("notifMorningBody"), { day: dayName, subjects: subjectList }),
               schedule: { at: morningDate },
+              sound: REMINDER_SOUND,
+              channelId: REMINDER_CHANNEL_ID,
             });
           } catch (err) {
             console.error(`Error creating morning notification for ${day}:`, err);
