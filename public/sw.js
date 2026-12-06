@@ -20,6 +20,10 @@ const FONT_ASSETS = [
   '/fonts/nunito-900.woff2',
 ];
 
+const SOUND_ASSETS = [
+  '/sounds/notification.mp3',
+];
+
 // ── Skip waiting on demand (triggered by update toast) ───────────────────────
 self.addEventListener('message', (event) => {
   if (event.data?.type === 'SKIP_WAITING') self.skipWaiting();
@@ -30,7 +34,7 @@ self.addEventListener('install', (event) => {
   // Skip waiting immediately — don't hold back new versions
   self.skipWaiting();
   event.waitUntil(
-    caches.open(SHELL_CACHE).then((cache) => cache.addAll([...PRECACHE_ASSETS, ...FONT_ASSETS]))
+    caches.open(SHELL_CACHE).then((cache) => cache.addAll([...PRECACHE_ASSETS, ...FONT_ASSETS, ...SOUND_ASSETS]))
   );
 });
 

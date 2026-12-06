@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import { ArrowLeft, User, Target, BookOpen, Pencil, Check, Settings, Crown, ChevronRight, ChevronDown, Plus, Trash2, Search, X, GraduationCap, Sparkles, Archive } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { loadState, saveState } from "@/lib/storage";
+import { playNotificationSound } from "@/lib/sound";
 import { APP_FEATURES } from "@/config/app-features";
 import { AppState, Subject, ApcSemester } from "@/types/exam";
 import { calcYearlyAverage } from "@/lib/exam-logic";
@@ -159,6 +160,7 @@ const Profile = () => {
     const newState = { ...state, settings: { ...state.settings, [key]: value } };
     setState(newState);
     saveState(newState);
+    playNotificationSound();
   };
 
   const startEditBasic = () => {

@@ -8,6 +8,7 @@
   UnifiedDownloadProgress,
 } from "@/types/exam-library";
 import { downloadFile, verifyDownload, formatBytes } from "@/lib/integrity";
+import { playNotificationSound } from "@/lib/sound";
 import {
   savePDF,
   deletePDF,
@@ -546,6 +547,8 @@ class DownloadService {
         status: "completed",
       });
 
+      playNotificationSound();
+
       // Increment download count with quota tracking
       try {
         const result = await this.incrementDownloadCount(paper.id);
@@ -978,6 +981,8 @@ class DownloadService {
         totalBytes: book.file_size,
         status: "completed",
       });
+
+      playNotificationSound();
 
       // Increment download count with quota tracking
       try {

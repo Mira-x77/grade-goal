@@ -5,6 +5,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAppTheme, AccentColor } from "@/contexts/ThemeContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { loadState, saveState } from "@/lib/storage";
+import { playNotificationSound } from "@/lib/sound";
 import { AppSettings, DEFAULT_SETTINGS, AppState, RoundingMode } from "@/types/exam";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
@@ -114,6 +115,7 @@ const Settings = () => {
 
   const updateSettings = (patch: Partial<AppSettings>) => {
     setState((s) => s ? { ...s, settings: { ...s.settings, ...patch } } : s);
+    playNotificationSound();
   };
 
   const wipeAll = async () => {
@@ -199,7 +201,7 @@ const Settings = () => {
             ] as const).map(({ value, labelKey, icon: Icon }) => (
               <button
                 key={value}
-                onClick={() => setTheme(value)}
+                onClick={() => { setTheme(value); playNotificationSound(); }}
                 className={`flex flex-col items-center gap-1.5 rounded-xl py-3 font-bold text-xs transition-all active:scale-95 border-2 ${
                   theme === value
                     ? "bg-secondary border-foreground card-shadow text-foreground"
@@ -247,7 +249,7 @@ const Settings = () => {
                   {(Object.entries(accentMap) as [AccentColor, { hsl: string; label: string; hex: string }][]).map(([key, { hex }]) => (
                     <button
                       key={key}
-                      onClick={() => { setAccent(key); setAccentOpen(false); }}
+                      onClick={() => { setAccent(key); setAccentOpen(false); playNotificationSound(); }}
                       className={`flex items-center gap-3 rounded-xl px-4 py-3 transition-all active:scale-[0.98] border-2 ${
                         accent === key
                           ? "border-foreground bg-muted"
@@ -275,7 +277,7 @@ const Settings = () => {
             ]).map(({ value, label, flag }) => (
               <button
                 key={value}
-                onClick={() => setLang(value)}
+                onClick={() => { setLang(value); playNotificationSound(); }}
                 className={`flex items-center gap-2 rounded-xl px-4 py-3 font-bold text-sm transition-all active:scale-95 border-2 ${
                   language === value
                     ? "bg-secondary border-foreground card-shadow text-foreground"

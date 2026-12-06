@@ -7,6 +7,7 @@ import {
 } from "@/services/hybridSyncService";
 import { ensureNigerianAssessments } from "@/lib/nigerian-defaults";
 import { localDayKey, withEffectiveStreak } from "@/lib/streak";
+import { playNotificationSound } from "@/lib/sound";
 import { mirrorToNative } from "@/lib/nativeStorage";
 
 const STORAGE_KEY = "scoretarget_state";
@@ -152,6 +153,7 @@ export function addHistoryEntry(entry: Omit<HistoryEntry, "id">) {
   localStorage.setItem(HISTORY_KEY, historyJson);
   void mirrorToNative(HISTORY_KEY, historyJson);
   updateStreak();
+  playNotificationSound();
 
   // Fire-and-forget cloud write
   const userId = getCurrentUserId();

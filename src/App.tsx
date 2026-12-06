@@ -17,6 +17,7 @@ import { useServiceWorkerUpdate } from "@/hooks/useServiceWorkerUpdate";
 import { useAppUpdates } from "@/composables/useAppUpdates";
 import { useEffect, useRef, useState } from "react";
 import { restoreFromNative } from "@/lib/nativeStorage";
+import { unlockNotificationSound } from "@/lib/sound";
 import { Capacitor } from "@capacitor/core";
 import { loadState } from "@/lib/storage";
 import AuthPage from "./pages/AuthPage";
@@ -153,6 +154,26 @@ function ScrollEdgeWatcher() {
   return null;
 }
 
+/**
+ * Unlocks the notification sound on the first user gesture so it can play
+ * later from async flows (download finish, cloud save, etc.).
+ */
+function SoundUnlocker() {
+  useEffect(() => {
+    const unlock = () => unlockNotificationSound();
+    window.addEventListener("pointerdown", unlock, { once: true, passive: true });
+    window.addEventListener("touchstart", unlock, { once: true, passive: true });
+    window.addEventListener("keydown", unlock, { once: true });
+    return () => {
+      window.removeEventListener("pointerdown", unlock);
+      window.removeEventListener("touchstart", unlock);
+      window.removeEventListener("keydown", unlock);
+    };
+  }, []);
+
+  return null;
+}
+
 // Runs inside router so hooks have full context
 function AppInner() {
   useServiceWorkerUpdate();
@@ -170,6 +191,7 @@ function AppInner() {
     <>
       <AuthProvider>
         <ScrollEdgeWatcher />
+        <SoundUnlocker />
         <AnalyticsInitializer />
         <ReminderRefreshInitializer />
         <AppConfigProvider>
