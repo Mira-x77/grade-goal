@@ -3,7 +3,7 @@
  *
  * Steps:
  *   1. Name
- *   2. Grading system (APC; Nigerian University is feature-flagged off for now)
+ *   2. Grading system (APC active; Nigerian University shown as coming soon)
  *   3. Class level  (varies by system)
  *   4. Target grade
  *   5. Add subjects
@@ -19,7 +19,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import {
   BookOpen, GraduationCap,
-  ChevronDown, Check, ArrowLeft,
+  ChevronDown, Check, ArrowLeft, Lock,
 } from "lucide-react";
 import { DEFAULT_SETTINGS, GradingSystem, AppState, Subject } from "@/types/exam";
 import { loadState, saveState } from "@/lib/storage";
@@ -437,25 +437,46 @@ export default function SimpleOnboarding() {
                     title: t("nigerianUniversity"),
                     sub: t("gpaCgpaCredit"),
                   },
-                ] as const).filter(({ id }) => isGradingSystemEnabled(id)).map(({ id, icon, title, sub }) => (
-                  <button
-                    key={id}
-                    onClick={() => setGradingSystem(id)}
-                    className={`rounded-2xl p-5 text-left transition-all active:scale-[0.98] border-2 border-foreground card-shadow ${
-                      gradingSystem === id ? "bg-secondary" : "bg-card"
-                    }`}
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-xl border-2 border-foreground bg-background">
-                        {icon}
+                ] as const).map(({ id, icon, title, sub }) => {
+                  const enabled = isGradingSystemEnabled(id);
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      disabled={!enabled}
+                      aria-disabled={!enabled}
+                      onClick={() => enabled && setGradingSystem(id)}
+                      className={`relative overflow-hidden rounded-2xl p-5 text-left border-2 border-foreground card-shadow ${
+                        enabled
+                          ? "transition-all active:scale-[0.98]"
+                          : "cursor-not-allowed"
+                      } ${gradingSystem === id && enabled ? "bg-secondary" : "bg-card"}`}
+                    >
+                      <div
+                        className={`flex items-center gap-3 ${
+                          enabled ? "" : "select-none opacity-60 blur-[2px]"
+                        }`}
+                      >
+                        <div className="flex h-10 w-10 items-center justify-center rounded-xl border-2 border-foreground bg-background">
+                          {icon}
+                        </div>
+                        <div>
+                          <p className="font-black text-foreground">{title}</p>
+                          <p className="text-xs font-semibold text-muted-foreground">{sub}</p>
+                        </div>
                       </div>
-                      <div>
-                        <p className="font-black text-foreground">{title}</p>
-                        <p className="text-xs font-semibold text-muted-foreground">{sub}</p>
-                      </div>
-                    </div>
-                  </button>
-                ))}
+
+                      {!enabled && (
+                        <span className="absolute inset-0 flex items-center justify-center">
+                          <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-foreground bg-card px-3 py-1.5 text-xs font-black text-foreground card-shadow">
+                            <Lock className="h-3 w-3" />
+                            {t("comingSoon")}
+                          </span>
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
               </div>
             </motion.div>
           )}
