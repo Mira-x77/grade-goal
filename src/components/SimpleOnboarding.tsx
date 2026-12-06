@@ -440,6 +440,7 @@ export default function SimpleOnboarding() {
                   },
                 ] as const).map(({ id, icon, title, sub }) => {
                   const enabled = id ? isGradingSystemEnabled(id) : false;
+                  const selected = !!id && gradingSystem === id && enabled;
                   return (
                     <button
                       key={title}
@@ -451,7 +452,7 @@ export default function SimpleOnboarding() {
                         enabled
                           ? "transition-all active:scale-[0.98]"
                           : "cursor-not-allowed"
-                      } ${id && gradingSystem === id && enabled ? "bg-secondary" : "bg-card"}`}
+                      } ${selected ? "bg-secondary" : "bg-card"}`}
                     >
                       <div className="flex items-center gap-3">
                         <div className="flex h-10 w-10 items-center justify-center rounded-xl border-2 border-foreground bg-background">
@@ -459,7 +460,13 @@ export default function SimpleOnboarding() {
                         </div>
                         <div>
                           <p className="font-black text-foreground">{title}</p>
-                          <p className="text-xs font-semibold text-muted-foreground">{sub}</p>
+                          <p
+                            className={`text-xs font-semibold ${
+                              selected ? "text-foreground/75" : "text-muted-foreground"
+                            }`}
+                          >
+                            {sub}
+                          </p>
                         </div>
                       </div>
 
