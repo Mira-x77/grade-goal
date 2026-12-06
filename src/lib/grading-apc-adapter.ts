@@ -3,7 +3,7 @@ import { calcAPCSubjectAverage, calcAPCYearlyAverage } from "./grading-apc";
 
 const apcConfig: SystemConfig = {
   id: "apc",
-  label: "APC (Togolese Standard)",
+  label: "APC (West Africa)",
   scoreRange: { min: 0, max: 20 },
   gradeScale: [
     { minScore: 16, maxScore: 20, letter: "A", points: 4 },

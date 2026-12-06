@@ -113,7 +113,7 @@ function nigerianOverallScore(subjects: SubjectData[]): number | null {
 
 const apcConfig: SystemSchema = {
   id: "apc",
-  label: "APC (Togolese Standard)",
+  label: "APC (West Africa)",
   scoreRange: { min: 0, max: 20 },
   scoreDisplay: "/20",
   averageLabel: "Average",

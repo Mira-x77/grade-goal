@@ -385,14 +385,14 @@ export default function SimpleOnboarding() {
                 <img src={welcomeImg} alt="Welcome" className="w-full h-full object-cover" />
               </div>
               <div className="text-center">
-                <h1 className="text-2xl font-black text-foreground">Hey there!</h1>
-                <p className="text-sm font-semibold text-muted-foreground mt-1">What should we call you?</p>
+                <h1 className="text-2xl font-black text-foreground">{t("onboardingHey")}</h1>
+                <p className="text-sm font-semibold text-muted-foreground mt-1">{t("onboardingAskName")}</p>
               </div>
               <div className="w-full">
-                <label className="text-sm font-bold text-muted-foreground mb-1 block">Your name</label>
+                <label className="text-sm font-bold text-muted-foreground mb-1 block">{t("onboardingYourName")}</label>
                 <input
                   type="text"
-                  placeholder="e.g. Kofi, Ama, Chidi…"
+                  placeholder={t("onboardingNamePlaceholder")}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && name.trim() && goNext()}
@@ -416,10 +416,10 @@ export default function SimpleOnboarding() {
             >
               <div className="text-center">
                 <h1 className="text-2xl font-black text-foreground">
-                  Nice to meet you, {name.split(" ")[0]}!
+                  {t("onboardingNiceMeet").replace("{name}", name.split(" ")[0])}
                 </h1>
                 <p className="text-sm font-semibold text-muted-foreground mt-1">
-                  Which grading system does your school use?
+                  {t("onboardingWhichSystem")}
                 </p>
               </div>
 

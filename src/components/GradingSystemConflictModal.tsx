@@ -10,7 +10,7 @@ import type { GradingSystem } from "@/types/exam";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 const SYSTEM_LABELS: Record<GradingSystem, string> = {
-  apc: "APC (Togolese Standard)",
+  apc: "APC (West Africa)",
   nigerian_university: "Nigerian University",
 };
 
