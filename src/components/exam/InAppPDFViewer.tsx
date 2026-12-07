@@ -754,6 +754,12 @@ export function InAppPDFViewer({
       if (e.touches.length > 0 || !touchStartRef.current) return;
 
       const t = e.changedTouches[0];
+      if (!t) {
+        touchStartRef.current = null;
+        panStartRef.current = null;
+        gestureModeRef.current = "undecided";
+        return;
+      }
       const dx = t.clientX - touchStartRef.current.x;
       const dy = t.clientY - touchStartRef.current.y;
       const absDx = Math.abs(dx);
