@@ -117,6 +117,14 @@ export function InAppPDFViewer({
   const wrapperRef = useRef<HTMLDivElement>(null);
   const pdfDocRef = useRef<pdfjsLib.PDFDocumentProxy | null>(null);
   const renderTaskRef = useRef<pdfjsLib.RenderTask | null>(null);
+  const renderQueueRef = useRef<Promise<void>>(Promise.resolve());
+  const renderRequestIdRef = useRef(0);
+  const lastRenderWidthRef = useRef(0);
+  const pageDirectionRef = useRef(0);
+  const pageLoadingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const gestureModeRef = useRef<"undecided" | "pan" | "swipe" | "none">(
+    "undecided",
+  );
   const controlsTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Gesture refs
@@ -131,7 +139,6 @@ export function InAppPDFViewer({
     px: number;
     py: number;
   } | null>(null);
-  const isPanningRef = useRef(false);
   const isPinchingRef = useRef(false);
   const lastTapRef = useRef(0);
   const singleTapTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -274,6 +281,8 @@ export function InAppPDFViewer({
 
         console.log("📄 PDF loaded successfully, pages:", pdf.numPages);
         pdfDocRef.current = pdf;
+        lastRenderWidthRef.current = 0;
+        renderRequestIdRef.current += 1;
         setNumPages(pdf.numPages);
         setLoading(false);
       } catch (err) {
@@ -298,6 +307,15 @@ export function InAppPDFViewer({
     })();
     return () => {
       cancelled = true;
+      renderRequestIdRef.current += 1;
+      if (renderTaskRef.current) {
+        try {
+          renderTaskRef.current.cancel();
+        } catch {
+          /* already finished */
+        }
+        renderTaskRef.current = null;
+      }
       pdfDocRef.current?.destroy();
       pdfDocRef.current = null;
     };
@@ -307,6 +325,7 @@ export function InAppPDFViewer({
     return () => {
       if (controlsTimerRef.current) clearTimeout(controlsTimerRef.current);
       if (singleTapTimerRef.current) clearTimeout(singleTapTimerRef.current);
+      if (pageLoadingTimerRef.current) clearTimeout(pageLoadingTimerRef.current);
     };
   }, []);
 
@@ -314,13 +333,16 @@ export function InAppPDFViewer({
     return baseScaleRef.current * visualScaleRef.current;
   }, []);
 
-  const contentOverflows = useCallback(() => {
-    if (!canvasRef.current || !containerRef.current) return false;
+  const overflow = useCallback(() => {
+    if (!canvasRef.current || !containerRef.current)
+      return { x: false, y: false, any: false };
     const scale = getEffectiveScale();
     const cW = canvasRef.current.offsetWidth * scale;
     const cH = canvasRef.current.offsetHeight * scale;
     const { clientWidth, clientHeight } = containerRef.current;
-    return cW > clientWidth + 2 || cH > clientHeight + 2;
+    const x = cW > clientWidth + 2;
+    const y = cH > clientHeight + 2;
+    return { x, y, any: x || y };
   }, [getEffectiveScale]);
 
   const applyTransform = useCallback(() => {
@@ -352,58 +374,178 @@ export function InAppPDFViewer({
     [getEffectiveScale],
   );
 
+  /** Slide the freshly painted page in from the direction of travel. */
+  const playPageSlide = useCallback(() => {
+    const dir = pageDirectionRef.current;
+    pageDirectionRef.current = 0;
+    const canvas = canvasRef.current;
+    if (!dir || !canvas) return;
+    if (
+      typeof canvas.animate !== "function" ||
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+    try {
+      canvas.animate(
+        [
+          { transform: `translateX(${dir > 0 ? 22 : -22}px)`, opacity: 0.4 },
+          { transform: "translateX(0)", opacity: 1 },
+        ],
+        { duration: 190, easing: "ease-out" },
+      );
+    } catch {
+      /* animation support is optional */
+    }
+  }, []);
+
   const renderPage = useCallback(
-    async (pageNum: number, sc: number, rot: number) => {
-      if (!pdfDocRef.current || !canvasRef.current || !containerRef.current)
-        return;
-      if (renderTaskRef.current) {
-        renderTaskRef.current.cancel();
-        renderTaskRef.current = null;
+    (pageNum: number, sc: number, rot: number) => {
+      const requestId = ++renderRequestIdRef.current;
+
+      // Stop the current paint as soon as a new page/scale is requested so the
+      // queue can start the new render instead of waiting for the old one.
+      const runningTask = renderTaskRef.current;
+      if (runningTask) {
+        try {
+          runningTask.cancel();
+        } catch {
+          /* already finished */
+        }
       }
-      setPageLoading(true);
-      try {
-        const page = await pdfDocRef.current.getPage(pageNum);
-        const naturalVp = page.getViewport({ scale: 1, rotation: rot });
+
+      const run = async () => {
+        if (requestId !== renderRequestIdRef.current) return;
+        if (!pdfDocRef.current || !canvasRef.current || !containerRef.current)
+          return;
+
         const containerW = containerRef.current.clientWidth;
-        const fitScale = containerW / naturalVp.width;
-        let renderScale = fitScale * sc * DPR;
-        const maxDim = Math.max(
-          naturalVp.width * renderScale,
-          naturalVp.height * renderScale,
-        );
-        if (maxDim > MAX_CANVAS_DIM) renderScale *= MAX_CANVAS_DIM / maxDim;
-        const viewport = page.getViewport({
-          scale: renderScale,
-          rotation: rot,
-        });
-        const canvas = canvasRef.current;
-        const ctx = canvas.getContext("2d", { alpha: false });
-        if (!ctx) return;
-        canvas.width = Math.round(viewport.width);
-        canvas.height = Math.round(viewport.height);
-        canvas.style.width = naturalVp.width * fitScale * sc + "px";
-        canvas.style.height = naturalVp.height * fitScale * sc + "px";
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        const task = (page.render as any)({
-          canvasContext: ctx,
-          viewport,
-          intent: "display",
-        });
-        renderTaskRef.current = task;
-        await task.promise;
-        renderTaskRef.current = null;
-        visualScaleRef.current = 1.0;
-        panRef.current = constrainPan(panRef.current.x, panRef.current.y);
-        applyTransform();
-      } catch (e: any) {
-        if (e?.name !== "RenderingCancelledException")
-          setError("Failed to render page.");
-      } finally {
-        setPageLoading(false);
-      }
+        if (containerW < 40) return;
+
+        // Only show the spinner for slow renders; quick page turns should not
+        // flash a loading overlay over the page.
+        if (pageLoadingTimerRef.current) clearTimeout(pageLoadingTimerRef.current);
+        pageLoadingTimerRef.current = setTimeout(() => {
+          if (requestId === renderRequestIdRef.current) setPageLoading(true);
+        }, 160);
+
+        try {
+          if (renderTaskRef.current) {
+            const task = renderTaskRef.current;
+            renderTaskRef.current = null;
+            try {
+              task.cancel();
+            } catch {
+              /* already finished */
+            }
+            try {
+              await task.promise;
+            } catch {
+              /* cancellation is expected */
+            }
+          }
+          if (requestId !== renderRequestIdRef.current) return;
+
+          const page = await pdfDocRef.current.getPage(pageNum);
+          if (requestId !== renderRequestIdRef.current) return;
+
+          const naturalVp = page.getViewport({ scale: 1, rotation: rot });
+          const fitScale = containerW / naturalVp.width;
+          let renderScale = fitScale * sc * DPR;
+          const maxDim = Math.max(
+            naturalVp.width * renderScale,
+            naturalVp.height * renderScale,
+          );
+          if (maxDim > MAX_CANVAS_DIM) renderScale *= MAX_CANVAS_DIM / maxDim;
+          const viewport = page.getViewport({
+            scale: renderScale,
+            rotation: rot,
+          });
+
+          const canvas = canvasRef.current;
+          if (!canvas) return;
+          const ctx = canvas.getContext("2d", { alpha: false });
+          if (!ctx) return;
+
+          const cssW = naturalVp.width * fitScale * sc;
+          const cssH = naturalVp.height * fitScale * sc;
+
+          let lastError: unknown = null;
+          // One automatic retry: a cancelled paint can leave pdf.js unable to
+          // reuse the canvas, which used to require closing and reopening the
+          // reader. Repainting the same page fixes it without a reload.
+          for (let attempt = 0; attempt < 2; attempt++) {
+            if (requestId !== renderRequestIdRef.current) return;
+
+            canvas.width = Math.round(viewport.width);
+            canvas.height = Math.round(viewport.height);
+            canvas.style.width = cssW + "px";
+            canvas.style.height = cssH + "px";
+            // alpha:false canvases are black when cleared, so paint white
+            // immediately after resizing and before the async render starts.
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            const task = (page.render as any)({
+              canvasContext: ctx,
+              viewport,
+              intent: "display",
+            });
+            renderTaskRef.current = task;
+
+            try {
+              await task.promise;
+              if (renderTaskRef.current === task) renderTaskRef.current = null;
+              lastError = null;
+              break;
+            } catch (renderError: any) {
+              if (renderTaskRef.current === task) renderTaskRef.current = null;
+              if (renderError?.name === "RenderingCancelledException") return;
+              if (requestId !== renderRequestIdRef.current) return;
+              lastError = renderError;
+              await new Promise((resolve) => setTimeout(resolve, 80));
+            }
+          }
+          if (lastError) throw lastError;
+          if (requestId !== renderRequestIdRef.current) return;
+
+          visualScaleRef.current = 1.0;
+          panRef.current = constrainPan(panRef.current.x, panRef.current.y);
+          applyTransform();
+          setError("");
+          lastRenderWidthRef.current = containerW;
+          playPageSlide();
+
+          // Warm neighbours so the next page turn paints faster.
+          const doc = pdfDocRef.current;
+          if (doc) {
+            [pageNum + 1, pageNum - 1].forEach((neighbour) => {
+              if (neighbour >= 1 && neighbour <= doc.numPages) {
+                doc.getPage(neighbour).catch(() => undefined);
+              }
+            });
+          }
+        } catch (renderError: any) {
+          if (
+            requestId === renderRequestIdRef.current &&
+            renderError?.name !== "RenderingCancelledException"
+          ) {
+            console.error("PDF page render failed:", renderError);
+            setError("Failed to render page.");
+          }
+        } finally {
+          if (pageLoadingTimerRef.current) {
+            clearTimeout(pageLoadingTimerRef.current);
+            pageLoadingTimerRef.current = null;
+          }
+          if (requestId === renderRequestIdRef.current) setPageLoading(false);
+        }
+      };
+
+      renderQueueRef.current = renderQueueRef.current.then(run, run);
+      return renderQueueRef.current;
     },
-    [applyTransform, constrainPan],
+    [applyTransform, constrainPan, playPageSlide],
   );
 
   useEffect(() => {
@@ -411,7 +553,9 @@ export function InAppPDFViewer({
     renderPage(currentPage, baseScale, rotation);
   }, [currentPage, baseScale, rotation, loading, renderPage]);
 
-  // Re-fit page on rotation / resize
+  // Re-fit page when the width actually changes. Height changes (toolbars
+  // showing/hiding) do not affect fit-width, and re-rendering on them used to
+  // cancel an in-flight page turn and leave a black canvas.
   useEffect(() => {
     const el = containerRef.current;
     if (!el || loading) return;
@@ -419,9 +563,9 @@ export function InAppPDFViewer({
     const ro = new ResizeObserver(() => {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
-        if (pdfDocRef.current && !loading) {
-          renderPage(currentPage, baseScaleRef.current, rotation);
-        }
+        if (!pdfDocRef.current || loading) return;
+        if (Math.abs(el.clientWidth - lastRenderWidthRef.current) < 2) return;
+        renderPage(currentPage, baseScaleRef.current, rotation);
       });
     });
     ro.observe(el);
@@ -474,6 +618,8 @@ export function InAppPDFViewer({
   }, [toggleControls]);
 
   const handleTouchStart = useCallback((e: TouchEvent) => {
+    gestureModeRef.current = "undecided";
+    if (canvasRef.current) canvasRef.current.style.transform = "";
     if (e.touches.length === 2) {
       if (singleTapTimerRef.current) {
         clearTimeout(singleTapTimerRef.current);
@@ -482,7 +628,7 @@ export function InAppPDFViewer({
       pinchStartDistRef.current = getTouchDist(e.touches);
       pinchBaseScaleRef.current = baseScaleRef.current * visualScaleRef.current;
       isPinchingRef.current = true;
-      isPanningRef.current = false;
+      gestureModeRef.current = "none";
     } else if (e.touches.length === 1) {
       const t = e.touches[0];
       touchStartRef.current = { x: t.clientX, y: t.clientY };
@@ -492,7 +638,6 @@ export function InAppPDFViewer({
         px: panRef.current.x,
         py: panRef.current.y,
       };
-      isPanningRef.current = false;
     }
   }, []);
 
@@ -526,32 +671,56 @@ export function InAppPDFViewer({
         const t = e.touches[0];
         const dx = t.clientX - panStartRef.current.x;
         const dy = t.clientY - panStartRef.current.y;
+        const absDx = Math.abs(dx);
+        const absDy = Math.abs(dy);
 
-        if (Math.abs(dx) > TAP_MOVE_THRESHOLD || Math.abs(dy) > TAP_MOVE_THRESHOLD) {
+        if (absDx > TAP_MOVE_THRESHOLD || absDy > TAP_MOVE_THRESHOLD) {
           if (singleTapTimerRef.current) {
             clearTimeout(singleTapTimerRef.current);
             singleTapTimerRef.current = null;
           }
-          isPanningRef.current = true;
+
+          // Decide once per gesture whether the finger is turning a page or
+          // dragging the page. Horizontal swipes only win when the page is
+          // not wider than the screen; otherwise the page pans.
+          if (gestureModeRef.current === "undecided") {
+            const { x: overflowX, y: overflowY } = overflow();
+            const horizontal = absDx > absDy * 1.15;
+            if (horizontal && !overflowX) {
+              gestureModeRef.current = "swipe";
+            } else if (overflowX || overflowY) {
+              gestureModeRef.current = "pan";
+            } else {
+              gestureModeRef.current = horizontal ? "swipe" : "none";
+            }
+          }
         }
 
-        if (isPanningRef.current && contentOverflows()) {
+        if (gestureModeRef.current === "pan") {
           e.preventDefault();
           panRef.current = constrainPan(
             panStartRef.current.px + dx,
             panStartRef.current.py + dy,
           );
           applyTransform();
+        } else if (gestureModeRef.current === "swipe") {
+          e.preventDefault();
+          // Follow the finger slightly so the page feels like it slides.
+          const offset = Math.max(-48, Math.min(48, dx * 0.3));
+          if (canvasRef.current) {
+            canvasRef.current.style.transform = `translateX(${offset}px)`;
+          }
         }
       }
     },
-    [applyTransform, constrainPan, contentOverflows],
+    [applyTransform, constrainPan, overflow],
   );
 
   const goTo = useCallback(
     (n: number) => {
       const p = Math.max(1, Math.min(numPages, n));
       if (p === currentPage) return;
+      pageDirectionRef.current = p > currentPage ? 1 : -1;
       setCurrentPage(p);
       // Preserve zoom level; re-constrain pan after the new page renders
     },
@@ -576,6 +745,7 @@ export function InAppPDFViewer({
         setBaseScale(finalScale);
         panRef.current = constrainPan(panRef.current.x, panRef.current.y);
         applyTransform();
+        gestureModeRef.current = "undecided";
         touchStartRef.current = null;
         panStartRef.current = null;
         return;
@@ -586,18 +756,15 @@ export function InAppPDFViewer({
       const t = e.changedTouches[0];
       const dx = t.clientX - touchStartRef.current.x;
       const dy = t.clientY - touchStartRef.current.y;
+      const absDx = Math.abs(dx);
+      const absDy = Math.abs(dy);
 
-      if (!isPanningRef.current && !isPinchingRef.current) {
-        const absDx = Math.abs(dx);
-        const absDy = Math.abs(dy);
-
-        if (
-          absDx > SWIPE_PAGE_THRESHOLD &&
-          absDx > absDy * 1.4 &&
-          !contentOverflows()
-        ) {
+      if (gestureModeRef.current === "swipe") {
+        if (absDx > SWIPE_PAGE_THRESHOLD && absDx > absDy * 1.2) {
           goTo(dx > 0 ? currentPage - 1 : currentPage + 1);
-        } else if (absDx < TAP_MOVE_THRESHOLD && absDy < TAP_MOVE_THRESHOLD) {
+        }
+      } else if (gestureModeRef.current === "undecided") {
+        if (absDx < TAP_MOVE_THRESHOLD && absDy < TAP_MOVE_THRESHOLD) {
           const now = Date.now();
           if (now - lastTapRef.current < DOUBLE_TAP_MS) {
             handleDoubleTapZoom();
@@ -608,20 +775,29 @@ export function InAppPDFViewer({
         }
       }
 
-      isPanningRef.current = false;
+      if (canvasRef.current) canvasRef.current.style.transform = "";
+      gestureModeRef.current = "undecided";
       touchStartRef.current = null;
       panStartRef.current = null;
     },
     [
       applyTransform,
       constrainPan,
-      contentOverflows,
       currentPage,
       goTo,
       handleDoubleTapZoom,
       scheduleControlsToggle,
     ],
   );
+
+  const handleTouchCancel = useCallback(() => {
+    gestureModeRef.current = "undecided";
+    isPinchingRef.current = false;
+    pinchStartDistRef.current = null;
+    touchStartRef.current = null;
+    panStartRef.current = null;
+    if (canvasRef.current) canvasRef.current.style.transform = "";
+  }, []);
 
   useEffect(() => {
     const el = containerRef.current;
@@ -630,13 +806,22 @@ export function InAppPDFViewer({
     el.addEventListener("touchstart", handleTouchStart, { passive: true });
     el.addEventListener("touchmove", handleTouchMove, { passive: false });
     el.addEventListener("touchend", handleTouchEnd, { passive: true });
+    el.addEventListener("touchcancel", handleTouchCancel, { passive: true });
 
     return () => {
       el.removeEventListener("touchstart", handleTouchStart);
       el.removeEventListener("touchmove", handleTouchMove);
       el.removeEventListener("touchend", handleTouchEnd);
+      el.removeEventListener("touchcancel", handleTouchCancel);
     };
-  }, [loading, error, handleTouchStart, handleTouchMove, handleTouchEnd]);
+  }, [
+    loading,
+    error,
+    handleTouchStart,
+    handleTouchMove,
+    handleTouchEnd,
+    handleTouchCancel,
+  ]);
 
   const zoom = (delta: number) => {
     setBaseScale((s) => {
