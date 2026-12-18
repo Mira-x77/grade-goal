@@ -14,6 +14,7 @@ import { DashboardData } from "@/types/dashboard";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import TaskBar from "@/components/TaskBar";
+import { SmartImage } from "@/components/ui/SmartImage";
 import Mascot from "@/components/Mascot";
 import ProductTour from "@/components/ProductTour";
 import ScreenIntro from "@/components/ScreenIntro";
@@ -1789,10 +1790,11 @@ const Home = () => {
                               {notif.body}
                             </p>
                             {notif.image_url && (
-                              <img 
-                                src={notif.image_url} 
-                                alt="" 
-                                className="mt-2 rounded-lg w-full max-w-sm h-24 object-cover border border-border"
+                              <SmartImage
+                                src={notif.image_url}
+                                alt=""
+                                wrapperClassName="mt-2 rounded-lg w-full max-w-sm h-24 border border-border"
+                                className="w-full h-full object-cover"
                               />
                             )}
                             <p className="text-[10px] font-bold text-muted-foreground/50 mt-1">
@@ -1893,9 +1895,11 @@ const Home = () => {
                 {/* Image */}
                 {selectedNotification.image_url && (
                   <div className="rounded-xl overflow-hidden border border-border">
-                    <img 
-                      src={selectedNotification.image_url} 
-                      alt="" 
+                    <SmartImage
+                      src={selectedNotification.image_url}
+                      alt=""
+                      priority
+                      wrapperClassName="w-full min-h-[120px]"
                       className="w-full h-auto object-cover"
                     />
                   </div>

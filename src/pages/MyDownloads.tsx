@@ -42,6 +42,7 @@ import {
   UnifiedDownloadProgress,
 } from "@/types/exam-library";
 import { OpenLocalPdfButton } from "@/components/pdf/OpenLocalPdfButton";
+import { SmartImage } from "@/components/ui/SmartImage";
 import { formatBytes } from "@/lib/integrity";
 import { InAppPDFViewer } from "@/components/exam/InAppPDFViewer";
 import {
@@ -893,18 +894,14 @@ const MyDownloads = () => {
                         }`}
                       >
                         {/* Paper preview */}
-                        <div className="relative h-32 bg-muted/50 overflow-hidden shrink-0 flex items-center justify-center">
-                          {paper.localThumbnailPath || paper.preview_url ? (
-                            <img
-                              src={
-                                paper.localThumbnailPath || paper.preview_url
-                              }
-                              alt=""
-                              className="w-full h-full object-cover object-top"
-                            />
-                          ) : (
-                            <FileText className="h-10 w-10 text-muted-foreground/45" />
-                          )}
+                        <div className="relative h-32 bg-muted/50 overflow-hidden shrink-0">
+                          <SmartImage
+                            src={paper.localThumbnailPath || paper.preview_url}
+                            alt=""
+                            wrapperClassName="w-full h-full"
+                            className="w-full h-full object-cover object-top"
+                            fallback={<FileText className="h-10 w-10 text-muted-foreground/45 mx-auto my-11" />}
+                          />
 
                           {/* Selection Checkmark */}
                           {isMultiSelectMode && (
@@ -1054,15 +1051,13 @@ const MyDownloads = () => {
                 >
                   <div className="flex items-center gap-4 min-w-0">
                     <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-muted shrink-0 border border-border overflow-hidden">
-                      {paper.preview_url ? (
-                        <img
-                          src={paper.preview_url}
-                          className="w-full h-full object-cover object-top"
-                          alt=""
-                        />
-                      ) : (
-                        <FileText className="h-6 w-6 text-muted-foreground" />
-                      )}
+                      <SmartImage
+                        src={paper.preview_url}
+                        alt=""
+                        wrapperClassName="w-full h-full"
+                        className="w-full h-full object-cover object-top"
+                        fallback={<FileText className="h-6 w-6 text-muted-foreground mx-auto my-3" />}
+                      />
                     </div>
                     <div className="min-w-0">
                       <h3 className="font-black text-foreground text-sm leading-tight truncate">

@@ -1,6 +1,7 @@
 import { BookOpen, Download, Check, X } from "lucide-react";
 import { motion } from "framer-motion";
 import { LibraryBook, UnifiedDownloadProgress, DownloadStatus } from '@/types/exam-library';
+import { SmartImage } from '@/components/ui/SmartImage';
 
 interface BookCardProps {
   book: LibraryBook;
@@ -10,6 +11,7 @@ interface BookCardProps {
   downloadProgress?: UnifiedDownloadProgress;
   onDownload?: () => void;
   onCancelDownload?: () => void;
+  priority?: boolean;
 }
 
 export function BookCard({ 
@@ -20,6 +22,7 @@ export function BookCard({
   downloadProgress, 
   onDownload, 
   onCancelDownload, 
+  priority = false,
 }: BookCardProps) {
   const isDownloaded = downloadStatus?.isDownloaded || false;
   const isDownloading = downloadStatus?.isDownloading || false;
@@ -45,13 +48,18 @@ export function BookCard({
         className="relative h-48 bg-muted/50 overflow-hidden cursor-pointer active:scale-[0.98] transition-transform"
         onClick={onClick}
       >
-        {book.cover_url ? (
-          <img src={book.cover_url} alt={`Preview of ${book.title}`} className="w-full h-full object-cover" />
-        ) : (
-          <div className="w-full h-full flex items-center justify-center">
-            <BookOpen className="h-8 w-8 text-muted-foreground/50" />
-          </div>
-        )}
+        <SmartImage
+          src={book.cover_url}
+          alt={`Preview of ${book.title}`}
+          priority={priority}
+          wrapperClassName="w-full h-full"
+          className="w-full h-full object-cover"
+          fallback={
+            <div className="w-full h-full flex items-center justify-center">
+              <BookOpen className="h-8 w-8 text-muted-foreground/50" />
+            </div>
+          }
+        />
         
         {/* Download status indicator */}
         {isDownloaded && (

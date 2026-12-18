@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Bell, Send, Trash2, Users, Loader2, Clock, Image, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase, supabaseAdmin } from '../lib/supabaseClient';
+import { compressImageFile } from '../lib/compressImage';
 import { format } from 'date-fns';
 
 interface AdminNotification {
@@ -74,8 +75,8 @@ export default function Notifications() {
     }
 
     // Validate file size (max 5MB)
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error('Image must be less than 5MB');
+    if (file.size > 15 * 1024 * 1024) {
+      toast.error('Image must be less than 15MB');
       return;
     }
 
@@ -94,10 +95,12 @@ export default function Notifications() {
 
     setLoading(true);
     try {
-      const fileName = `notification-${Date.now()}-${imageFile.name}`;
+      const optimized = await compressImageFile(imageFile, 1280, 0.72);
+      const safeName = optimized.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+      const fileName = `notification-${Date.now()}-${safeName}`;
       const { error: uploadError } = await supabase.storage
         .from('exam-papers')
-        .upload(fileName, imageFile);
+        .upload(fileName, optimized, { contentType: optimized.type });
 
       if (uploadError) throw uploadError;
 

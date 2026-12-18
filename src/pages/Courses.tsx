@@ -24,6 +24,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import TaskBar from '@/components/TaskBar';
+import { SmartImage } from '@/components/ui/SmartImage';
 import { loadState, saveState } from '@/lib/storage';
 import CourseHeroCarousel from '@/components/CourseHeroCarousel';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -310,7 +311,7 @@ export default function Courses() {
     );
   };
 
-  const CourseCard = ({ course, featured = false }: { course: Course; featured?: boolean }) => {
+  const CourseCard = ({ course, featured = false, priority = false }: { course: Course; featured?: boolean; priority?: boolean }) => {
     const cover = coverImage(course);
     const extras = collectFeedImages(course).length;
     const news = isNewsPost(course);
@@ -325,13 +326,13 @@ export default function Courses() {
       {/* Image */}
       {cover ? (
         <div className="relative overflow-hidden rounded-t-2xl bg-muted" style={{ height: '180px' }}>
-          <img 
-            src={cover} 
+          <SmartImage
+            src={cover}
             alt={course.title}
-            loading="lazy"
-            decoding="async"
+            priority={priority}
             width={600}
             height={360}
+            wrapperClassName="w-full h-full"
             className="w-full h-full object-cover"
           />
           {extras > 1 && (
@@ -419,7 +420,7 @@ export default function Courses() {
   );
   };
 
-  const CourseListItem = ({ course, featured = false }: { course: Course; featured?: boolean }) => {
+  const CourseListItem = ({ course, featured = false, priority = false }: { course: Course; featured?: boolean; priority?: boolean }) => {
     const cover = coverImage(course);
     const news = isNewsPost(course);
     return (
@@ -435,13 +436,13 @@ export default function Courses() {
         <div className="flex-shrink-0">
           {cover ? (
             <div className="relative w-24 h-24 overflow-hidden rounded-xl bg-muted">
-              <img 
-                src={cover} 
+              <SmartImage
+                src={cover}
                 alt={course.title}
-                loading="lazy"
-                decoding="async"
+                priority={priority}
                 width={192}
                 height={192}
+                wrapperClassName="w-full h-full"
                 className="w-full h-full object-cover"
               />
               {featured && (
@@ -699,14 +700,14 @@ export default function Courses() {
                               {/* Thumbnail */}
                               <div className="flex-shrink-0 w-14 h-14 rounded-xl overflow-hidden bg-muted flex items-center justify-center border border-border">
                                 {coverImage(course)
-                                  ? <img 
-                                      src={coverImage(course)!} 
-                                      alt={course.title} 
-                                      loading="lazy"
-                                      decoding="async"
+                                  ? <SmartImage
+                                      src={coverImage(course)}
+                                      alt={course.title}
                                       width={112}
                                       height={112}
-                                      className="w-full h-full object-cover" 
+                                      wrapperClassName="w-full h-full"
+                                      className="w-full h-full object-cover"
+                                      fallback={<GraduationCap className="h-6 w-6 text-muted-foreground/50" />}
                                     />
                                   : <GraduationCap className="h-6 w-6 text-muted-foreground/50" />}
                               </div>
@@ -757,14 +758,14 @@ export default function Courses() {
                 </h2>
                 {viewMode === 'grid' ? (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {featuredCourses.map(course => (
-                      <CourseCard key={course.id} course={course} featured />
+                    {featuredCourses.map((course, index) => (
+                      <CourseCard key={course.id} course={course} featured priority={index < 2} />
                     ))}
                   </div>
                 ) : (
                   <div className="space-y-3">
-                    {featuredCourses.map(course => (
-                      <CourseListItem key={course.id} course={course} featured />
+                    {featuredCourses.map((course, index) => (
+                      <CourseListItem key={course.id} course={course} featured priority={index < 2} />
                     ))}
                   </div>
                 )}
@@ -782,14 +783,14 @@ export default function Courses() {
                 )}
                 {viewMode === 'grid' ? (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {regularCourses.map(course => (
-                      <CourseCard key={course.id} course={course} />
+                    {regularCourses.map((course, index) => (
+                      <CourseCard key={course.id} course={course} priority={featuredCourses.length === 0 && index < 2} />
                     ))}
                   </div>
                 ) : (
                   <div className="space-y-3">
-                    {regularCourses.map(course => (
-                      <CourseListItem key={course.id} course={course} />
+                    {regularCourses.map((course, index) => (
+                      <CourseListItem key={course.id} course={course} priority={featuredCourses.length === 0 && index < 2} />
                     ))}
                   </div>
                 )}
@@ -874,14 +875,15 @@ export default function Courses() {
                     {collectFeedImages(selectedCourse).map((src, i) => (
                       <div
                         key={`${src}-${i}`}
-                        className="snap-center shrink-0 w-full rounded-2xl overflow-hidden border-2 border-border bg-muted"
+                        className="snap-center shrink-0 w-full rounded-2xl overflow-hidden border-2 border-border bg-muted min-h-[200px]"
                       >
-                        <img
+                        <SmartImage
                           src={src}
                           alt={`${selectedCourse.title} ${i + 1}`}
-                          loading={i === 0 ? 'eager' : 'lazy'}
-                          decoding="async"
+                          priority={i === 0}
+                          wrapperClassName="w-full min-h-[200px]"
                           className="w-full max-h-[50vh] object-contain"
+                          fallback={<GraduationCap className="h-12 w-12 text-muted-foreground/50 mx-auto my-10" />}
                         />
                       </div>
                     ))}

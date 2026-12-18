@@ -34,7 +34,7 @@ export async function generatePdfPreviewJpeg(pdfBuffer, options = {}) {
     pdfBuffer instanceof Uint8Array && !Buffer.isBuffer(pdfBuffer)
       ? pdfBuffer
       : new Uint8Array(pdfBuffer);
-  const pdf = await pdfjsLib.getDocument({ data, useSystemFonts: true }).promise;
+  const pdf = await pdfjsLib.getDocument({ data, useSystemFonts: true, verbosity: 0 }).promise;
   const page = await pdf.getPage(1);
   const baseViewport = page.getViewport({ scale: 1 });
   const scale = Math.min(maxWidth / baseViewport.width, maxHeight / baseViewport.height, 2);

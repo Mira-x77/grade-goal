@@ -50,10 +50,11 @@ export function BookGrid({
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-      {books.map((book) => (
+      {books.map((book, index) => (
         <BookCard
           key={book.id}
           book={book}
+          priority={index < 4}
           isOpening={openingId === book.id}
           onClick={() => onBookClick(book)}
           downloadStatus={downloadStatuses?.get(book.id)}

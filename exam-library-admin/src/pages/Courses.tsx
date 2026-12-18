@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { GraduationCap, Plus, Edit, Trash2, Eye, EyeOff, Star, StarOff, Image, X, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase, supabaseAdmin } from '../lib/supabaseClient';
+import { compressImageFile } from '../lib/compressImage';
 import { format } from 'date-fns';
 
 interface Course {
@@ -95,8 +96,8 @@ export default function Courses() {
       return;
     }
 
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error('Image must be less than 5MB');
+    if (file.size > 15 * 1024 * 1024) {
+      toast.error('Image must be less than 15MB');
       return;
     }
 
@@ -115,10 +116,12 @@ export default function Courses() {
 
     setUploading(true);
     try {
-      const fileName = `course-${Date.now()}-${imageFile.name}`;
+      const optimized = await compressImageFile(imageFile, 1280, 0.72);
+      const safeName = optimized.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+      const fileName = `course-${Date.now()}-${safeName}`;
       const { error: uploadError } = await supabase.storage
         .from('exam-papers')
-        .upload(fileName, imageFile);
+        .upload(fileName, optimized, { contentType: optimized.type });
 
       if (uploadError) throw uploadError;
 

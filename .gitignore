@@ -74,3 +74,7 @@ scripts/epreuves/output/
 # Microsoft Office lock files (~$report.docx) created while a document is open
 ~$*
 
+
+# preview scan progress
+scripts/.preview-scan-state.json
+scripts/.preview-scan-errors.json

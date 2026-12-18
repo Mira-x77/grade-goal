@@ -41,6 +41,7 @@ import { PremiumIntroSheet } from "@/components/subscription/PremiumIntroSheet";
 import { useIsTablet } from "@/hooks/useIsTablet";
 import { DownloadQuotaDisplay } from "@/components/DownloadQuotaDisplay";
 import { OpenLocalPdfButton } from "@/components/pdf/OpenLocalPdfButton";
+import { SmartImage } from "@/components/ui/SmartImage";
 
 export default function LibraryDirect() {
   // Analytics: Track page view (lazy loaded to not block render)
@@ -501,7 +502,7 @@ export default function LibraryDirect() {
                     : "flex flex-col gap-3"
                 }
               >
-                {filteredPapers.map((paper) => {
+                {filteredPapers.map((paper, index) => {
                   const isSaved = downloadedPaperIds.has(paper.id);
                   return viewLayout === "grid" ? (
                     <div
@@ -510,30 +511,19 @@ export default function LibraryDirect() {
                       onClick={() => navigate(`/library/${paper.id}`)}
                     >
                       <div className="relative h-28 bg-gradient-to-br from-primary/10 via-muted to-muted/80 overflow-hidden shrink-0 flex items-center justify-center p-3">
-                        {paper.preview_url ? (
-                          <img
-                            src={paper.preview_url}
-                            alt={`Preview of ${paper.title}`}
-                            className="w-full h-full object-cover rounded-lg"
-                          />
-                        ) : (
-                          <div className="flex flex-col items-center justify-center text-center gap-1">
-                            <FileText className="h-8 w-8 text-primary/80" />
-                            <span className="text-[10px] font-black text-primary uppercase tracking-wider">{paper.subject || "Exam Paper"}</span>
-                          </div>
-                        )}
-                        <div className="absolute top-2 left-2 flex gap-1">
-                          <span className="px-2 py-0.5 bg-background/90 backdrop-blur-md text-foreground rounded-md text-[9px] font-black border border-border/40 shadow-xs">
-                            {paper.year || 2024}
-                          </span>
-                        </div>
-                        {isSaved && (
-                          <div className="absolute top-2 right-2">
-                            <span className="px-2 py-0.5 bg-secondary text-secondary-foreground rounded-md text-[9px] font-black shadow-xs">
-                              {t("downloaded")}
-                            </span>
-                          </div>
-                        )}
+                        <SmartImage
+                          src={paper.preview_url}
+                          alt={`Preview of ${paper.title}`}
+                          priority={index < 6}
+                          wrapperClassName="w-full h-full rounded-lg"
+                          className="w-full h-full object-cover rounded-lg"
+                          fallback={
+                            <div className="w-full h-full flex flex-col items-center justify-center text-center gap-1">
+                              <FileText className="h-8 w-8 text-primary/80" />
+                              <span className="text-[10px] font-black text-primary uppercase tracking-wider">{paper.subject || "Exam Paper"}</span>
+                            </div>
+                          }
+                        />
                       </div>
                       <div className="p-3 flex-1 flex flex-col justify-between gap-2">
                         <div>
@@ -570,15 +560,13 @@ export default function LibraryDirect() {
                       onClick={() => navigate(`/library/${paper.id}`)}
                     >
                       <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 shrink-0 border border-primary/20 overflow-hidden">
-                        {paper.preview_url ? (
-                          <img
-                            src={paper.preview_url}
-                            className="w-full h-full object-cover object-top rounded-xl"
-                            alt=""
-                          />
-                        ) : (
-                          <FileText className="h-6 w-6 text-primary" />
-                        )}
+                        <SmartImage
+                          src={paper.preview_url}
+                          alt={`Preview of ${paper.title}`}
+                          wrapperClassName="w-full h-full rounded-xl flex items-center justify-center"
+                          className="w-full h-full object-cover object-top rounded-xl"
+                          fallback={<FileText className="h-6 w-6 text-primary" />}
+                        />
                       </div>
                       <div className="flex-1 min-w-0">
                         <h3 className="font-black text-foreground text-sm truncate">
