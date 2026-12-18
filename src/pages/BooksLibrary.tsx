@@ -2,7 +2,6 @@
 import { useNavigate } from 'react-router-dom';
 import { BookOpen, Search, X, ArrowLeft, WifiOff, Download, Check, RefreshCw, ChevronDown, ChevronUp } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { supabase } from '@/integrations/supabase/client';
 import { loadState } from '@/lib/storage';
 import { toast } from 'sonner';
 import { InAppPDFViewer } from '@/components/exam/InAppPDFViewer';
@@ -81,7 +80,7 @@ export default function BooksLibrary() {
     try {
       setLoading(true);
       setError('');
-      console.log('📥 BooksLibrary: Fetching from Supabase...');
+      console.log('📥 BooksLibrary: Fetching from R2 catalogue...');
 
       const state = loadState();
       const gradingSystem = state?.settings?.gradingSystem ?? 'apc';

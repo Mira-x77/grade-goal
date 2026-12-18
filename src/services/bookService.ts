@@ -1,29 +1,10 @@
-import { supabase } from '@/integrations/supabase/client';
 import { LibraryBook, BookFilterCriteria, CachedBook } from '@/types/exam-library';
 import { cacheService } from './cacheService';
-import { fetchStaticBookRows } from './staticCatalog';
-
-interface SupabaseBook {
-  id: string;
-  title: string;
-  author: string | null;
-  subject: string;
-  subjects?: string[];
-  category: string;
-  system: string;
-  class_level: string | null;
-  class_levels?: string[] | null;
-  description: string | null;
-  cover_url: string | null;
-  file_url: string;
-  file_name: string;
-  file_size: number;
-  file_size_formatted: string;
-  tags: string[];
-  downloads: number;
-  published_year: number | null;
-  created_at: string;
-}
+import { fetchStaticBookRows, type SupabaseBookRow } from './staticCatalog';
+import {
+  paperMatchesClassFilter,
+  paperMatchesSubjectFilter,
+} from '@/lib/library-filters';
 
 const SAMPLE_BOOKS: LibraryBook[] = [
   {
@@ -66,11 +47,18 @@ const SAMPLE_BOOKS: LibraryBook[] = [
   }
 ];
 
+/** A book belongs to a system when it matches, or when it is universal ("all"). */
+function bookMatchesSystem(book: LibraryBook, system: string | undefined): boolean {
+  if (!system) return true;
+  const value = (book.system || '').toLowerCase();
+  return value === system.toLowerCase() || value === 'all';
+}
+
 class BookService {
   /**
-   * Convert Supabase book to LibraryBook format
+   * Convert a catalogue book row to the shape used by the screens.
    */
-  private convertToLibraryBook(book: SupabaseBook): LibraryBook {
+  private convertToLibraryBook(book: SupabaseBookRow): LibraryBook {
     return {
       id: book.id,
       title: book.title,
@@ -95,137 +83,59 @@ class BookService {
   }
 
   /**
-   * Fetch all books from Supabase
+   * Fetch all books.
+   *
+   * The R2 catalogue (`catalog/books.json`) is the only network source. When it
+   * is unreachable we use the IndexedDB cache, then the bundled samples.
    */
   async fetchBooks(): Promise<LibraryBook[]> {
-    try {
-      console.log('📚 Fetching books from Supabase...');
-
-      const { data, error } = await supabase
-        .from('library_books')
-        .select('*')
-        .order('created_at', { ascending: false });
-
-      if (error) {
-        console.warn('⚠️ Supabase fetch books notice:', error.message);
-        throw error;
-      }
-
-      if (!data || data.length === 0) {
-        console.log('ℹ️ No books in database yet, returning sample books');
-        return SAMPLE_BOOKS;
-      }
-
-      console.log(`✅ Fetched ${data.length} books from Supabase`);
-
-      const books = (data as SupabaseBook[]).map(b => this.convertToLibraryBook(b));
-
+    const staticRows = await fetchStaticBookRows();
+    if (staticRows.length > 0) {
+      const books = staticRows
+        .map((b) => this.convertToLibraryBook(b))
+        .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
       try {
         await cacheService.cacheBooks(books);
       } catch (cacheError) {
-        console.warn('⚠️ Failed to cache books:', cacheError);
+        console.warn('⚠️ Failed to cache catalogue books:', cacheError);
       }
-
       return books;
-    } catch (error) {
-      console.error('Failed to fetch books:', error);
-
-      // Catalogue published next to the PDFs (R2/CDN): keeps real file URLs,
-      // so it wins over the IndexedDB cache while the database is down.
-      const staticRows = await fetchStaticBookRows();
-      if (staticRows.length > 0) {
-        console.log(`☁️ Using ${staticRows.length} books from the static catalogue`);
-        const books = staticRows.map((b) => this.convertToLibraryBook(b));
-        try {
-          await cacheService.cacheBooks(books);
-        } catch (cacheError) {
-          console.warn('⚠️ Failed to cache static catalogue books:', cacheError);
-        }
-        return books;
-      }
-
-      const cachedBooks = await this.getCachedBooks();
-      if (cachedBooks.length > 0) {
-        console.log(`📦 Using ${cachedBooks.length} cached books`);
-        return cachedBooks.map(this.convertCachedToLibraryBook);
-      }
-
-      console.log('ℹ️ Returning fallback sample books');
-      return SAMPLE_BOOKS;
     }
+
+    const cachedBooks = await this.getCachedBooks();
+    if (cachedBooks.length > 0) {
+      console.log(`📦 Using ${cachedBooks.length} cached books`);
+      return cachedBooks.map(this.convertCachedToLibraryBook);
+    }
+
+    console.log('ℹ️ Returning fallback sample books');
+    return SAMPLE_BOOKS;
   }
 
   /**
-   * Fetch books with filters applied
+   * Fetch books with filters applied (client-side, multi-value aware).
    */
   async getBooks(filters?: BookFilterCriteria): Promise<LibraryBook[]> {
-    try {
-      let query = supabase
-        .from('library_books')
-        .select('*');
+    const books = await this.fetchBooks();
+    if (!filters) return books;
+    return books.filter((book) => this.matchesFilters(book, filters));
+  }
 
-      // Apply filters
-      if (filters?.category) {
-        query = query.eq('category', filters.category);
-      }
-      if (filters?.subject) {
-        query = query.eq('subject', filters.subject);
-      }
-      if (filters?.system) {
-        query = query.eq('system', filters.system);
-      }
-      if (filters?.classLevel) {
-        query = query.eq('class_level', filters.classLevel);
-      }
-
-      // Order by creation date descending
-      query = query.order('created_at', { ascending: false });
-
-      const { data, error } = await query;
-
-      if (error) {
-        console.error('Supabase filter books error:', error);
-        throw error;
-      }
-
-      return (data as SupabaseBook[]).map(b => this.convertToLibraryBook(b));
-    } catch (error) {
-      console.error('Failed to fetch filtered books:', error);
-      // Prefer the published catalogue: it has the real file URLs.
-      const staticRows = await fetchStaticBookRows();
-      if (staticRows.length > 0) {
-        return staticRows
-          .map((b) => this.convertToLibraryBook(b))
-          .filter((book) => {
-            if (filters?.category && book.category !== filters.category) return false;
-            if (filters?.subject && book.subject !== filters.subject) return false;
-            if (filters?.system && book.system !== filters.system) return false;
-            if (filters?.classLevel && book.class_level !== filters.classLevel) return false;
-            return true;
-          });
-      }
-
-      const cachedBooks = await this.getCachedBooks();
-      if (cachedBooks.length > 0) {
-        return this.filterBooksClientSide(cachedBooks, filters);
-      }
-      return [];
-    }
+  private matchesFilters(book: LibraryBook, filters: BookFilterCriteria): boolean {
+    if (filters.category && book.category !== filters.category) return false;
+    if (filters.subject && !paperMatchesSubjectFilter(book, filters.subject)) return false;
+    if (!bookMatchesSystem(book, filters.system)) return false;
+    if (filters.classLevel && !paperMatchesClassFilter(book, filters.classLevel)) return false;
+    return true;
   }
 
   /**
    * Client-side filtering helper
    */
   private filterBooksClientSide(books: CachedBook[], filters?: BookFilterCriteria): LibraryBook[] {
-    if (!filters) return books.map(this.convertCachedToLibraryBook);
-
-    const filtered = books.filter(book => {
-      if (filters.category && book.category !== filters.category) return false;
-      if (filters.subject && book.subject !== filters.subject) return false;
-      return true;
-    });
-
-    return filtered.map(this.convertCachedToLibraryBook);
+    const mapped = books.map(this.convertCachedToLibraryBook);
+    if (!filters) return mapped;
+    return mapped.filter((book) => this.matchesFilters(book, filters));
   }
 
   /**
@@ -237,9 +147,11 @@ class BookService {
       title: cached.title,
       author: cached.author,
       subject: cached.subject,
+      subjects: cached.subjects,
       category: cached.category,
       system: cached.system ?? '', // Not available in older cached rows
       class_level: cached.classLevel ?? null,
+      class_levels: cached.classLevels,
       description: cached.description ?? null,
       cover_url: cached.coverUrl ?? null,
       file_url: cached.fileUrl ?? '',
@@ -257,65 +169,31 @@ class BookService {
    * Search books by title, author, or subject
    */
   async searchBooks(searchQuery: string): Promise<LibraryBook[]> {
-    try {
-      const { data, error } = await supabase
-        .from('library_books')
-        .select('*')
-        .or(`title.ilike.%${searchQuery}%,author.ilike.%${searchQuery}%,subject.ilike.%${searchQuery}%`)
-        .order('created_at', { ascending: false });
-
-      if (error) {
-        console.error('Supabase search books error:', error);
-        throw error;
-      }
-
-      return (data as SupabaseBook[]).map(b => this.convertToLibraryBook(b));
-    } catch (error) {
-      console.error('Failed to search books:', error);
-      // Fallback to client-side search
-      const allBooks = await this.fetchBooks();
-      const searchLower = searchQuery.toLowerCase();
-      return allBooks.filter(book =>
-        book.title.toLowerCase().includes(searchLower) ||
-        (book.author && book.author.toLowerCase().includes(searchLower)) ||
-        book.subject.toLowerCase().includes(searchLower)
-      );
-    }
+    const allBooks = await this.fetchBooks();
+    const searchLower = searchQuery.trim().toLowerCase();
+    if (!searchLower) return allBooks;
+    return allBooks.filter(book =>
+      book.title.toLowerCase().includes(searchLower) ||
+      (book.author && book.author.toLowerCase().includes(searchLower)) ||
+      book.subject.toLowerCase().includes(searchLower)
+    );
   }
 
   /**
    * Get single book by ID
    */
   async getBook(bookId: string): Promise<LibraryBook | null> {
-    try {
-      const { data, error } = await supabase
-        .from('library_books')
-        .select('*')
-        .eq('id', bookId)
-        .single();
+    const staticRows = await fetchStaticBookRows();
+    const staticMatch = staticRows.find((b) => b.id === bookId);
+    if (staticMatch) return this.convertToLibraryBook(staticMatch);
 
-      if (error) {
-        console.error('Supabase get book error:', error);
-        throw error;
-      }
-
-      return this.convertToLibraryBook(data as SupabaseBook);
-    } catch (error) {
-      console.error('Failed to fetch book:', error);
-
-      // Catalogue first: it always carries the real file URL.
-      const staticRows = await fetchStaticBookRows();
-      const staticMatch = staticRows.find((b) => b.id === bookId);
-      if (staticMatch) return this.convertToLibraryBook(staticMatch);
-
-      const cachedBooks = await cacheService.getCachedBooks();
-      const cachedBook = cachedBooks.find(b => b.id === bookId);
-      if (cachedBook) {
-        return this.convertCachedToLibraryBook(cachedBook);
-      }
-
-      return null;
+    const cachedBooks = await cacheService.getCachedBooks();
+    const cachedBook = cachedBooks.find(b => b.id === bookId);
+    if (cachedBook) {
+      return this.convertCachedToLibraryBook(cachedBook);
     }
+
+    return SAMPLE_BOOKS.find((b) => b.id === bookId) ?? null;
   }
 
   /**
@@ -326,19 +204,11 @@ class BookService {
   }
 
   /**
-   * Increment download count in Supabase
+   * Download counts are analytics only. The catalogue is read-only, so there
+   * is nothing to increment remotely.
    */
   async incrementDownloadCount(bookId: string): Promise<void> {
-    try {
-      const { error } = await supabase.rpc('increment_book_downloads', { book_id: bookId });
-
-      if (error) {
-        console.error('Failed to increment book download count:', error);
-      }
-    } catch (error) {
-      console.error('Failed to increment book download count:', error);
-      // Silently fail - analytics are not critical
-    }
+    console.debug(`📊 Download counted locally for book ${bookId}`);
   }
 
   /**

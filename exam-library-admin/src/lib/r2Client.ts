@@ -113,7 +113,7 @@ interface SignedRequest {
 }
 
 async function sign(
-  method: 'PUT' | 'DELETE' | 'HEAD',
+  method: 'GET' | 'PUT' | 'DELETE' | 'HEAD',
   key: string,
   payloadHash: string,
 ): Promise<SignedRequest> {
@@ -260,6 +260,25 @@ export async function r2Delete(key: string): Promise<void> {
   const response = await fetch(url, { method: 'DELETE', headers });
   if (response.ok || response.status === 404) return;
   throw new Error(`R2 delete failed: ${await describeFailure(response)}`);
+}
+
+/**
+ * GET a JSON object straight from the bucket (signed request, so it bypasses
+ * the public CDN and always reflects the latest catalogue write). Returns null
+ * when the object does not exist.
+ */
+export async function r2GetJson<T>(key: string): Promise<T | null> {
+  assertConfigured();
+
+  const emptyHash = await sha256Hex(new Uint8Array(0));
+  const { url, headers } = await sign('GET', key, emptyHash);
+
+  const response = await fetch(url, { method: 'GET', headers, cache: 'no-store' });
+  if (response.status === 404) return null;
+  if (!response.ok) {
+    throw new Error(`R2 read failed: ${await describeFailure(response)}`);
+  }
+  return (await response.json()) as T;
 }
 
 /** HEAD an object; true when it exists. */

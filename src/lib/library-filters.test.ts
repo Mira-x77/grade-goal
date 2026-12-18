@@ -274,3 +274,96 @@ describe("mergeSubjectTags", () => {
     expect(tags).not.toContain(subjectTag("Anglais"));
   });
 });
+
+describe("merged catalogue regression filters", () => {
+  it("keeps a 6E EN 3E range paper in 4ème and out of lycée classes", () => {
+    const paper = {
+      class_level: "6ème, 5ème, 4ème, 3ème",
+      class_levels: ["6ème", "5ème", "4ème", "3ème"],
+      subject: "Mathématiques",
+      subjects: ["Mathématiques"],
+      title: "COMPO 3E TRIMESTRE MATHS 2026 6E EN 3E",
+      tags: ["cls:6ème", "cls:5ème", "cls:4ème", "cls:3ème", "subj:Mathématiques"],
+    };
+
+    expect(paperMatchesClassFilter(paper, "4ème")).toBe(true);
+    expect(paperMatchesClassFilter(paper, "3ème")).toBe(true);
+    expect(paperMatchesClassFilter(paper, "Tle C")).toBe(false);
+    expect(paperMatchesClassFilter(paper, "1ère D")).toBe(false);
+  });
+
+  it("finds the merged 4ème composition by class and subject", () => {
+    const merged = {
+      class_level: "4ème",
+      class_levels: ["4ème"],
+      subject: "Mathématiques",
+      subjects: ["Mathématiques"],
+      title: "Composition Mathématiques 4ème 2022",
+      tags: ["cls:4ème", "subj:Mathématiques"],
+    };
+
+    expect(paperMatchesClassFilter(merged, "4ème")).toBe(true);
+    expect(paperMatchesSubjectFilter(merged, "Mathématiques")).toBe(true);
+    expect(paperMatchesSubjectFilter(merged, "PCT")).toBe(false);
+    expect(paperMatchesClassFilter(merged, "3ème")).toBe(false);
+  });
+
+  it("keeps a corrected 3ème row out of 4ème", () => {
+    const corrected = {
+      class_level: "3ème",
+      class_levels: ["3ème"],
+      subject: "Mathématiques",
+      subjects: ["Mathématiques"],
+      title: "Devoir Mathématiques 3ème 2022",
+      tags: ["cls:3ème", "subj:Mathématiques"],
+    };
+
+    expect(paperMatchesClassFilter(corrected, "3ème")).toBe(true);
+    expect(paperMatchesClassFilter(corrected, "4ème")).toBe(false);
+  });
+
+  it("matches every série in a multi-series row", () => {
+    const series = {
+      class_level: "Tle A4, Tle C, Tle D",
+      class_levels: ["Tle A4", "Tle C", "Tle D"],
+      subject: "Histoire, Géographie",
+      subjects: ["Histoire", "Géographie"],
+      title: "BAC BLANC UEMOA 2026 SUJET CORRIGÉ H-G",
+      tags: ["cls:Tle A4", "cls:Tle C", "cls:Tle D", "subj:Histoire", "subj:Géographie"],
+    };
+
+    expect(paperMatchesClassFilter(series, "Tle A4")).toBe(true);
+    expect(paperMatchesClassFilter(series, "Tle C")).toBe(true);
+    expect(paperMatchesClassFilter(series, "Tle D")).toBe(true);
+    expect(paperMatchesClassFilter(series, "1ère C")).toBe(false);
+    expect(paperMatchesSubjectFilter(series, "Histoire")).toBe(true);
+    expect(paperMatchesSubjectFilter(series, "Géographie")).toBe(true);
+  });
+
+  it("matches books by class and subject, with All as universal", () => {
+    const generalBook = {
+      class_level: null,
+      class_levels: ["All"],
+      subject: "Allemand",
+      subjects: ["Allemand"],
+      title: "Menschen A2.1",
+      tags: ["cls:All", "subj:Allemand"],
+    };
+    const classe4Book = {
+      class_level: "4ème",
+      class_levels: ["4ème"],
+      subject: "Mathématiques",
+      subjects: ["Mathématiques"],
+      title: "Manuel Mathématiques 4ème",
+      tags: ["cls:4ème", "subj:Mathématiques"],
+    };
+
+    expect(paperMatchesClassFilter(generalBook, "4ème")).toBe(true);
+    expect(paperMatchesClassFilter(generalBook, "Tle D")).toBe(true);
+    expect(paperMatchesClassFilter(classe4Book, "4ème")).toBe(true);
+    expect(paperMatchesClassFilter(classe4Book, "3ème")).toBe(false);
+    expect(paperMatchesSubjectFilter(generalBook, "Allemand")).toBe(true);
+    expect(paperMatchesSubjectFilter(generalBook, "Général")).toBe(false);
+    expect(paperMatchesSubjectFilter(classe4Book, "Mathématiques")).toBe(true);
+  });
+});

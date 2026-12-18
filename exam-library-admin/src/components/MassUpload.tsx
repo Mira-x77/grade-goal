@@ -8,9 +8,7 @@ import { ADMIN_CLASS_LEVELS, ADMIN_EXAM_TYPES, ADMIN_SESSIONS } from '../lib/cla
 import { calculateFileHash } from '../lib/integrity';
 import { generatePDFPreview } from '../lib/pdf-preview-generator';
 import { storageAdapter } from '../lib/storage-adapter';
-import { useStorageTarget } from '../lib/storage-target';
-import StorageTargetSelect from './StorageTargetSelect';
-// import { supabase } from '../lib/supabaseClient';
+import { OFFICIAL_SUBJECTS } from '@app/lib/library-filters';
 
 interface ProcessedFile extends AutoCategoryResult {
   id: string;
@@ -29,18 +27,17 @@ const CLASS_LEVELS = ADMIN_CLASS_LEVELS;
 const EXAM_TYPES = ADMIN_EXAM_TYPES;
 const SESSIONS = [...ADMIN_SESSIONS];
 
-const SUBJECTS = [
-  "Mathématiques", "Physique", "Chimie", "SVT", "PCT",
-  "Français", "Anglais", "Histoire", "Géographie", "ECM", 
-  "Philosophie", "Informatique"
-];
+const SUBJECTS: string[] = [...OFFICIAL_SUBJECTS];
+
+function subjectOptions(current: string): string[] {
+  return current && !SUBJECTS.includes(current) ? [current, ...SUBJECTS] : SUBJECTS;
+}
 
 export default function MassUpload({ systemFilter, systemLabel }: MassUploadProps) {
   const [files, setFiles] = useState<ProcessedFile[]>([]);
   const [isDragging, setIsDragging] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
-  const [target] = useStorageTarget();
 
   const processFiles = async (newFiles: File[]) => {
     setIsProcessing(true);
@@ -120,12 +117,7 @@ export default function MassUpload({ systemFilter, systemLabel }: MassUploadProp
         // 1. Calculate hash
         const contentHash = await calculateFileHash(fileData.file);
         
-        // 2. Upload PDF
-        // const fileName = `${Date.now()}_${fileData.file.name.replace(/\s+/g, '-')}`;
-        // const storagePath = `${fileData.classLevel.replace(/\s+/g, '-')}/${fileData.subject.replace(/\s+/g, '-')}/${fileData.year}/${fileName}`;
-        
-        // Use direct supabase upload to match UploadForm behavior or just use adminService.uploadPDF but adminService uses original file.name
-        // We will just use adminService and let it do its thing
+        // 2. Upload PDF to R2
         const fileUrl = await adminService.uploadPDF(fileData.file, {
           title: fileData.title,
           classLevel: fileData.classLevel as ClassLevel,
@@ -149,7 +141,7 @@ export default function MassUpload({ systemFilter, systemLabel }: MassUploadProp
           console.warn('Failed to generate preview for', fileData.file.name, err);
         }
 
-        // 4. Create DB Record
+        // 4. Append to the R2 catalogue (catalog/papers.json)
         try {
           await adminService.createPaper({
             title: fileData.title,
@@ -234,9 +226,6 @@ export default function MassUpload({ systemFilter, systemLabel }: MassUploadProp
         </div>
       </div>
 
-      {/* Destination */}
-      <StorageTargetSelect disabled={isUploading || isProcessing} />
-
       {/* Stats & Action */}
       {files.length > 0 && (
         <div className="flex flex-col sm:flex-row items-center justify-between bg-[#1a1d2e] p-4 rounded-xl border border-gray-800 gap-4">
@@ -263,7 +252,7 @@ export default function MassUpload({ systemFilter, systemLabel }: MassUploadProp
             {isUploading ? (
               <><Loader2 className="h-5 w-5 animate-spin" /> Uploading...</>
             ) : (
-              <><Play className="h-5 w-5 fill-current" /> Confirm &amp; Upload {pendingCount} Files{target === 'r2' ? ' to R2' : ' to Supabase'}</>
+              <><Play className="h-5 w-5 fill-current" /> Confirm &amp; Upload {pendingCount} Files to R2</>
             )}
           </button>
         </div>
@@ -327,7 +316,7 @@ export default function MassUpload({ systemFilter, systemLabel }: MassUploadProp
                       className={`bg-[#0f1117] border rounded px-2 py-1 text-xs w-full outline-none ${!file.subject ? 'border-red-500/50 text-red-400' : 'border-gray-700 text-gray-300'}`}
                     >
                       <option value="">Select...</option>
-                      {SUBJECTS.map(s => <option key={s} value={s}>{s}</option>)}
+                      {subjectOptions(file.subject).map(s => <option key={s} value={s}>{s}</option>)}
                     </select>
                   </td>
                   <td className="px-4 py-3">

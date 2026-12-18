@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { FileText, Trash2, Edit, Download, Eye, Search } from 'lucide-react';
+import { FileText, Trash2, Edit, Download, Eye, Search, Loader2 } from 'lucide-react';
 import { ExamPaper, ClassLevel, ExamType, AcademicSystem } from '../types';
 import {
   collectPaperSubjects,
@@ -23,13 +23,11 @@ interface PapersTableProps {
   onEdit: (paper: ExamPaper) => void;
   onDelete: (paper: ExamPaper) => void;
   deletingId: string | null;
-  /** Catalogue rows are read-only: editing/deleting needs the database. */
-  readOnly?: boolean;
 }
 
 const selectClass = "w-full px-3 py-2 border border-gray-700 bg-[#0f1117] text-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none text-sm";
 
-export default function PapersTable({ papers, onEdit, onDelete, deletingId, readOnly = false }: PapersTableProps) {
+export default function PapersTable({ papers, onEdit, onDelete, deletingId }: PapersTableProps) {
   const [filters, setFilters] = useState<FilterCriteria>({});
 
   const uniqueClassLevels = useMemo(() => {
@@ -180,19 +178,21 @@ export default function PapersTable({ papers, onEdit, onDelete, deletingId, read
                 <div className="flex gap-2">
                   <button
                     onClick={() => onEdit(paper)}
-                    disabled={readOnly}
-                    title={readOnly ? 'Editing needs the Supabase database, which is currently restricted' : undefined}
-                    className="flex-1 flex items-center justify-center gap-1.5 py-2 text-sm font-semibold text-indigo-400 bg-indigo-500/10 hover:bg-indigo-500/20 rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="flex-1 flex items-center justify-center gap-1.5 py-2 text-sm font-semibold text-indigo-400 bg-indigo-500/10 hover:bg-indigo-500/20 rounded-lg transition-colors"
                   >
                     <Edit className="h-4 w-4" />Edit
                   </button>
                   <button
                     onClick={() => onDelete(paper)}
-                    disabled={readOnly || deletingId === paper.id}
-                    title={readOnly ? 'Deleting needs the Supabase database, which is currently restricted' : undefined}
+                    disabled={deletingId === paper.id}
                     className="flex-1 flex items-center justify-center gap-1.5 py-2 text-sm font-semibold text-red-400 bg-red-500/10 hover:bg-red-500/20 rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                   >
-                    <Trash2 className="h-4 w-4" />Delete
+                    {deletingId === paper.id ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Trash2 className="h-4 w-4" />
+                    )}
+                    Delete
                   </button>
                 </div>
               </div>

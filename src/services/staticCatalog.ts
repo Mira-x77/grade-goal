@@ -1,18 +1,12 @@
 /**
- * Static catalogue fallback.
+ * R2 static catalogue.
  *
- * The app normally reads papers and books from Supabase. When the project is
- * unreachable (network problems, or the storage quota restriction returning
- * HTTP 402 for every request) this module lets the app keep working from a
- * catalogue published next to the PDFs, with no database involved.
- *
- * Enable it by setting VITE_CATALOG_URL to the folder that contains
- * papers.json and books.json, e.g.
+ * The app reads papers and books from the catalogue published next to the
+ * PDFs (`catalog/papers.json` and `catalog/books.json` on the R2 public
+ * bucket), with no database involved. Set VITE_CATALOG_URL to the folder that
+ * contains those files, e.g.
  *
  *   VITE_CATALOG_URL=https://pub-xxxxxxxx.r2.dev/catalog
- *
- * When the variable is unset this module is inert and the app behaves exactly
- * as before.
  */
 
 /** Mirror of the exam_papers table columns used by the app. */

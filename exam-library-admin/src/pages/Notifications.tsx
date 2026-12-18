@@ -3,6 +3,7 @@ import { Bell, Send, Trash2, Users, Loader2, Clock, Image, X } from 'lucide-reac
 import { toast } from 'sonner';
 import { supabase, supabaseAdmin } from '../lib/supabaseClient';
 import { compressImageFile } from '../lib/compressImage';
+import { storageAdapter } from '../lib/storage-adapter';
 import { format } from 'date-fns';
 
 interface AdminNotification {
@@ -97,15 +98,10 @@ export default function Notifications() {
     try {
       const optimized = await compressImageFile(imageFile, 1280, 0.72);
       const safeName = optimized.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-      const fileName = `notification-${Date.now()}-${safeName}`;
-      const { error: uploadError } = await supabase.storage
-        .from('exam-papers')
-        .upload(fileName, optimized, { contentType: optimized.type });
-
-      if (uploadError) throw uploadError;
-
-      const { data } = supabase.storage.from('exam-papers').getPublicUrl(fileName);
-      return data.publicUrl;
+      const fileName = `notification-images/${Date.now()}-${safeName}`;
+      return await storageAdapter.uploadFile(fileName, optimized, {
+        contentType: optimized.type,
+      });
     } catch (err: any) {
       toast.error('Failed to upload image: ' + err.message);
       return null;

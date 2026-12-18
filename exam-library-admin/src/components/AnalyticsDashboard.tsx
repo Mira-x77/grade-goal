@@ -1,12 +1,9 @@
 import { useEffect, useState } from 'react';
-import { createClient } from '@supabase/supabase-js';
 import { Download, TrendingUp, HardDrive, AlertTriangle } from 'lucide-react';
 import { StorageAnalytics, DownloadAnalytics, BandwidthAnalytics } from '../types';
+import { adminService } from '../services/adminService';
 
-const supabase = createClient(
-  import.meta.env.VITE_SUPABASE_URL,
-  import.meta.env.VITE_SUPABASE_ANON_KEY
-);
+const STORAGE_LIMIT_BYTES = 10 * 1024 * 1024 * 1024; // R2 free tier: 10 GB
 
 export default function AnalyticsDashboard() {
   const [loading, setLoading] = useState(true);
@@ -20,32 +17,15 @@ export default function AnalyticsDashboard() {
 
   const loadAnalytics = async () => {
     try {
-      // Load storage analytics from exam_papers
-      const { data: papers } = await supabase
-        .from('exam_papers')
-        .select('file_size, id, title, downloads, subject');
-
-      const totalSize = papers?.reduce((sum, p) => sum + (p.file_size || 0), 0) || 0;
-      setStorageData({
-        id: 'storage',
-        totalFiles: papers?.length || 0,
-        totalSizeBytes: totalSize,
-        lastUpdated: new Date()
-      });
-
-      // Build download analytics from papers
-      const totalDownloads = papers?.reduce((sum, p) => sum + (p.downloads || 0), 0) || 0;
-      const downloadsBySubject: Record<string, number> = {};
-      papers?.forEach(p => {
-        if (p.subject) downloadsBySubject[p.subject] = (downloadsBySubject[p.subject] || 0) + (p.downloads || 0);
-      });
-      const topPapers = [...(papers || [])]
-        .sort((a, b) => (b.downloads || 0) - (a.downloads || 0))
-        .slice(0, 10)
-        .map(p => ({ paperId: p.id, title: p.title, downloads: p.downloads || 0 }));
-
-      setDownloadData({ id: 'downloads', totalDownloads, downloadsBySubject, topPapers, lastUpdated: new Date() });
-      setBandwidthData([]);
+      const today = new Date().toISOString().slice(0, 10);
+      const [storage, downloads, bandwidth] = await Promise.all([
+        adminService.getStorageAnalytics(),
+        adminService.getDownloadAnalytics(),
+        adminService.getBandwidthUsage(today),
+      ]);
+      setStorageData(storage);
+      setDownloadData(downloads);
+      setBandwidthData([bandwidth]);
     } catch (error) {
       console.error('Failed to load analytics:', error);
     } finally {
@@ -62,7 +42,7 @@ export default function AnalyticsDashboard() {
   };
 
   const storagePercentage = storageData
-    ? (storageData.totalSizeBytes / (5 * 1024 * 1024 * 1024)) * 100
+    ? (storageData.totalSizeBytes / STORAGE_LIMIT_BYTES) * 100
     : 0;
 
   const todayBandwidth = bandwidthData[0]?.bytesTransferred || 0;
@@ -86,10 +66,10 @@ export default function AnalyticsDashboard() {
               <h3 className="font-bold text-orange-900 mb-1">Resource Warning</h3>
               <ul className="text-sm text-orange-800 space-y-1">
                 {storagePercentage > 90 && (
-                  <li>• Storage is at {storagePercentage.toFixed(1)}% capacity</li>
+                  <li>• Storage is at {storagePercentage.toFixed(1)}% of the 10 GB R2 free tier</li>
                 )}
                 {bandwidthPercentage > 90 && (
-                  <li>• Today's bandwidth is at {bandwidthPercentage.toFixed(1)}% of daily 1GB limit</li>
+                  <li>• Today&apos;s bandwidth is at {bandwidthPercentage.toFixed(1)}% of daily 1GB limit</li>
                 )}
               </ul>
             </div>
@@ -118,9 +98,9 @@ export default function AnalyticsDashboard() {
               <HardDrive className="h-6 w-6 text-purple-600" />
             </div>
             <div>
-              <h3 className="font-bold text-gray-900">Storage Usage</h3>
+              <h3 className="font-bold text-gray-900">R2 Catalogue Storage</h3>
               <p className="text-sm text-gray-400">
-                {formatBytes(storageData?.totalSizeBytes || 0)} / 5 GB
+                {formatBytes(storageData?.totalSizeBytes || 0)} / 10 GB
               </p>
             </div>
           </div>
@@ -141,7 +121,7 @@ export default function AnalyticsDashboard() {
               <TrendingUp className="h-6 w-6 text-blue-600" />
             </div>
             <div>
-              <h3 className="font-bold text-gray-900">Today's Bandwidth</h3>
+              <h3 className="font-bold text-gray-900">Today&apos;s Bandwidth</h3>
               <p className="text-sm text-gray-400">{formatBytes(todayBandwidth)} / 1 GB</p>
             </div>
           </div>

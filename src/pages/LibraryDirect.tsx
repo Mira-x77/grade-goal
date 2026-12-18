@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate, Link } from "react-router-dom";
-import { supabase } from "@/integrations/supabase/client";
 import {
   Download,
   Search,
@@ -156,30 +155,14 @@ export default function LibraryDirect() {
       setLoading(true);
       setError("");
 
-      let mappedSystem = "apc";
-      if (gradingSystem === "nigerian_university") mappedSystem = "english";
-
-      // 1. Try fetching from Supabase first
-      const { data, error: fetchError } = await supabase
-        .from("exam_papers")
-        .select("*")
-        .order("created_at", { ascending: false });
-
-      if (!fetchError && data && data.length > 0) {
-        // Filter by system if matches exist, otherwise show all
-        const systemMatches = data.filter(p => !p.system || p.system === mappedSystem || p.system === "all");
-        setPapers(systemMatches.length > 0 ? systemMatches : data);
-        return;
-      }
-
-      // 2. Fall back to examService (handles cache & sample papers gracefully)
-      console.log("[LibraryDirect] Supabase empty or error, loading sample/cached papers");
-      const samplePapers = await examService.fetchPapers();
-      setPapers(samplePapers);
+      // The R2 catalogue is the only paper source; examService falls back to
+      // the IndexedDB cache and bundled samples when the catalogue is offline.
+      const fetchedPapers = await examService.fetchPapers();
+      setPapers(fetchedPapers);
     } catch (err) {
-      console.warn("[LibraryDirect] Paper load error, using sample fallback:", err);
-      const samplePapers = await examService.fetchPapers();
-      setPapers(samplePapers);
+      console.warn("[LibraryDirect] Paper load error:", err);
+      setError("Unable to load papers");
+      setPapers([]);
     } finally {
       setLoading(false);
     }

@@ -36,7 +36,7 @@ async function probe(): Promise<SupabaseStatus> {
   }
   try {
     const { error, status } = await getSupabaseAdmin()
-      .from('exam_papers')
+      .from('subscription_codes')
       .select('id', { head: true, count: 'exact' })
       .limit(1);
 

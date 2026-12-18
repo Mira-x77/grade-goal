@@ -1,8 +1,9 @@
 import { useState, FormEvent, ChangeEvent } from 'react';
 import { Edit, AlertCircle, Loader2, FileText } from 'lucide-react';
 import { adminService } from '../services/adminService';
-import { ClassLevel, ExamType, Session, ExamPaper, AcademicSystem } from '../types';
+import { ExamPaper } from '../types';
 import { ADMIN_CLASS_LEVELS, ADMIN_EXAM_TYPES, ADMIN_SESSIONS } from '../lib/class-catalog';
+import { OFFICIAL_SUBJECTS } from '@app/lib/library-filters';
 import { toast } from 'sonner';
 
 interface EditFormProps {
@@ -14,11 +15,11 @@ interface EditFormProps {
 interface FormData {
   title: string;
   subject: string;
-  classLevel: ClassLevel;
+  classLevel: string;
   year: number;
-  examType: ExamType;
-  session: Session;
-  system: AcademicSystem;
+  examType: string;
+  session: string;
+  system: string;
   tags: string;
   description: string;
 }
@@ -27,24 +28,20 @@ interface FormErrors {
   [key: string]: string;
 }
 
-const CLASS_LEVELS = ADMIN_CLASS_LEVELS;
-const EXAM_TYPES = ADMIN_EXAM_TYPES;
-const SESSIONS = [...ADMIN_SESSIONS] as Session[];
-
-const SUBJECTS = [
-  "Mathématiques",
-  "Physique",
-  "Chimie",
-  "SVT",
-  "Français",
-  "Anglais",
-  "Histoire",
-  "Géographie",
-  "Philosophie",
-  "Informatique"
+const CLASS_LEVELS: string[] = ['All', ...ADMIN_CLASS_LEVELS];
+const EXAM_TYPES: string[] = [...ADMIN_EXAM_TYPES];
+const SESSIONS: string[] = [...ADMIN_SESSIONS];
+const SYSTEMS = [
+  { value: 'apc', label: 'APC (Togo)' },
+  { value: 'french', label: 'French' },
+  { value: 'english', label: 'English / Nigerian' },
 ];
+const SUBJECTS: string[] = [...OFFICIAL_SUBJECTS];
 
-// const SYSTEMS: AcademicSystem[] = ["apc", "french", "english"];
+/** Keep a catalogue-only value selectable when the row already uses it. */
+function withCurrent(options: string[], current: string): string[] {
+  return current && !options.includes(current) ? [current, ...options] : options;
+}
 
 export default function EditForm({ paper, onSuccess, onCancel }: EditFormProps) {
   const [saving, setSaving] = useState(false);
@@ -53,10 +50,10 @@ export default function EditForm({ paper, onSuccess, onCancel }: EditFormProps) 
   const [formData, setFormData] = useState<FormData>({
     title: paper.title,
     subject: paper.subject,
-    classLevel: paper.classLevel,
+    classLevel: paper.classLevel as string,
     year: paper.year,
-    examType: paper.examType,
-    session: paper.session,
+    examType: paper.examType as string,
+    session: paper.session as string,
     system: paper.system || 'apc',
     tags: paper.tags.join(', '),
     description: paper.description || ''
@@ -139,7 +136,8 @@ export default function EditForm({ paper, onSuccess, onCancel }: EditFormProps) 
     setSaving(true);
 
     try {
-      // Update paper metadata
+      // Update paper metadata in the R2 catalogue. Unchanged scalar fields
+      // keep the existing multi-value class/subject arrays.
       await adminService.updatePaper(paper.id, {
         title: formData.title.trim(),
         subject: formData.subject,
@@ -149,7 +147,7 @@ export default function EditForm({ paper, onSuccess, onCancel }: EditFormProps) 
         session: formData.session,
         system: formData.system,
         tags: formData.tags.split(',').map(tag => tag.trim()).filter(tag => tag.length > 0),
-        description: formData.description.trim() || undefined
+        description: formData.description.trim()
       });
 
       toast.success('Paper updated successfully!');
@@ -241,7 +239,7 @@ export default function EditForm({ paper, onSuccess, onCancel }: EditFormProps) 
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <option value="">Select subject</option>
-              {SUBJECTS.map(subject => (
+              {withCurrent(SUBJECTS, formData.subject).map(subject => (
                 <option key={subject} value={subject}>{subject}</option>
               ))}
             </select>
@@ -263,9 +261,14 @@ export default function EditForm({ paper, onSuccess, onCancel }: EditFormProps) 
               disabled={saving}
               className="w-full px-3 py-2 border border-gray-700 bg-[#0f1117] text-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
             >
-              <option value="apc" style={{background:'#1a1d2e', color:'#e2e8f0'}}>APC (Togo)</option>
-              <option value="french" style={{background:'#1a1d2e', color:'#e2e8f0'}}>French</option>
-              <option value="english" style={{background:'#1a1d2e', color:'#e2e8f0'}}>English / Nigerian</option>
+              {withCurrent(SYSTEMS.map(s => s.value), formData.system).map(value => {
+                const match = SYSTEMS.find(s => s.value === value);
+                return (
+                  <option key={value} value={value} style={{background:'#1a1d2e', color:'#e2e8f0'}}>
+                    {match?.label ?? value}
+                  </option>
+                );
+              })}
             </select>
           </div>
 
@@ -283,7 +286,7 @@ export default function EditForm({ paper, onSuccess, onCancel }: EditFormProps) 
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <option value="">Select class level</option>
-              {CLASS_LEVELS.map(level => (
+              {withCurrent(CLASS_LEVELS, formData.classLevel).map(level => (
                 <option key={level} value={level}>{level}</option>
               ))}
             </select>
@@ -333,7 +336,7 @@ export default function EditForm({ paper, onSuccess, onCancel }: EditFormProps) 
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <option value="">Select exam type</option>
-              {EXAM_TYPES.map(type => (
+              {withCurrent(EXAM_TYPES, formData.examType).map(type => (
                 <option key={type} value={type}>{type}</option>
               ))}
             </select>
@@ -359,7 +362,7 @@ export default function EditForm({ paper, onSuccess, onCancel }: EditFormProps) 
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <option value="">Select session</option>
-              {SESSIONS.map(session => (
+              {withCurrent(SESSIONS, formData.session).map(session => (
                 <option key={session} value={session}>{session}</option>
               ))}
             </select>

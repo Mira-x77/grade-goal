@@ -1,26 +1,20 @@
 import { useState, ChangeEvent, FormEvent } from 'react';
 import { Upload, BookOpen, AlertCircle, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { supabaseAdmin } from '../lib/supabaseClient';
 import { storageAdapter } from '../lib/storage-adapter';
-import StorageTargetSelect from './StorageTargetSelect';
-import { useStorageTarget } from '../lib/storage-target';
 import { calculateFileHash } from '../lib/integrity';
 import { generatePDFPreview } from '../lib/pdf-preview-generator';
+import { adminService } from '../services/adminService';
+import { OFFICIAL_SUBJECTS, OFFICIAL_CLASS_LEVELS } from '@app/lib/library-filters';
 
-const CATEGORIES = ['Textbook', 'Study Guide', 'Reference', 'Practice Book', 'Novel', 'Other'];
+const CATEGORIES = ['Textbook', 'Study Guide', 'Reference', 'Practice Book', 'Programme', 'Novel', 'Other'];
 const SYSTEMS = [
-  { value: 'all',     label: 'All Systems' },
-  { value: 'apc',     label: 'APC (Togo)' },
-  { value: 'french',  label: 'French' },
+  { value: 'apc', label: 'APC (Togo)' },
+  { value: 'french', label: 'French' },
   { value: 'english', label: 'English / Nigerian' },
 ];
-const SUBJECTS = [
-  'Mathematics', 'Physics', 'Chemistry', 'Biology', 'English', 'French',
-  'History', 'Geography', 'Economics', 'Computer Science', 'Literature',
-  'Mathématiques', 'Physique', 'Chimie', 'SVT', 'Français', 'Philosophie',
-  'General', 'Other'
-];
+const SUBJECTS = [...OFFICIAL_SUBJECTS];
+const CLASS_LEVELS = ['All', ...OFFICIAL_CLASS_LEVELS];
 
 interface FormData {
   title: string;
@@ -35,8 +29,8 @@ interface FormData {
 }
 
 const emptyForm: FormData = {
-  title: '', author: '', subject: '', category: '', system: 'all',
-  classLevel: '', description: '', publishedYear: '', tags: ''
+  title: '', author: '', subject: '', category: '', system: 'apc',
+  classLevel: 'All', description: '', publishedYear: '', tags: ''
 };
 
 function formatBytes(bytes: number): string {
@@ -54,7 +48,6 @@ export default function BookUploadForm() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState(0);
-  const [target] = useStorageTarget();
 
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
@@ -103,7 +96,7 @@ export default function BookUploadForm() {
     setUploading(true);
     setProgress(0);
 
-    // Roll back stored files when the database row never lands.
+    // Roll back stored files when the catalogue row never lands.
     let uploadedFileUrl: string | null = null;
     let uploadedCoverUrl: string | null = null;
     let rowCreated = false;
@@ -142,34 +135,29 @@ export default function BookUploadForm() {
       }
       setProgress(80);
 
-      // 4. Insert DB record
+      // 4. Append to the R2 catalogue (catalog/books.json)
       const tags = formData.tags.split(',').map(t => t.trim()).filter(Boolean);
-      const { data: inserted, error: dbError } = await supabaseAdmin
-        .from('library_books')
-        .insert({
-          title: formData.title.trim(),
-          author: formData.author.trim() || null,
-          subject: formData.subject,
-          category: formData.category,
-          system: formData.system,
-          class_level: formData.classLevel.trim() || null,
-          description: formData.description.trim() || null,
-          cover_url: coverUrl,
-          file_url: fileUrl,
-          file_name: file.name,
-          file_size: file.size,
-          file_size_formatted: formatBytes(file.size),
-          content_hash: contentHash,
-          tags,
-          published_year: formData.publishedYear ? parseInt(formData.publishedYear) : null,
-          downloads: 0,
-        })
-        .select('id, title')
-        .single();
-
-      if (dbError) throw new Error(`Database error: ${dbError.message}`);
-      if (!inserted?.id) throw new Error('Database error: book row was not created');
+      const classLevel = formData.classLevel.trim() || 'All';
+      const bookId = await adminService.createBook({
+        title: formData.title.trim(),
+        author: formData.author.trim() || null,
+        subject: formData.subject,
+        subjects: [formData.subject],
+        category: formData.category,
+        system: formData.system,
+        classLevel,
+        classLevels: [classLevel],
+        description: formData.description.trim() || null,
+        coverUrl,
+        fileUrl,
+        fileName: file.name,
+        fileSize: file.size,
+        contentHash,
+        tags,
+        publishedYear: formData.publishedYear ? parseInt(formData.publishedYear, 10) : null,
+      });
       rowCreated = true;
+      console.log('✅ Book added to R2 catalogue, ID:', bookId);
 
       setProgress(100);
       toast.success('Book uploaded successfully!');
@@ -286,9 +274,10 @@ export default function BookUploadForm() {
           {/* Class Level */}
           <div>
             <label className="block text-sm font-medium text-gray-300 mb-2">Class Level <span className="text-gray-500">(optional)</span></label>
-            <input name="classLevel" type="text" value={formData.classLevel} onChange={handleChange} disabled={uploading}
-              placeholder="e.g., SS1, Terminale, 100 Level"
-              className="w-full px-3 py-2 border border-gray-700 bg-[#0f1117] text-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:opacity-50" />
+            <select name="classLevel" value={formData.classLevel} onChange={handleChange} disabled={uploading}
+              className="w-full px-3 py-2 border border-gray-700 bg-[#0f1117] text-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:opacity-50">
+              {CLASS_LEVELS.map(level => <option key={level} value={level}>{level}</option>)}
+            </select>
           </div>
 
           {/* Tags */}
@@ -322,9 +311,6 @@ export default function BookUploadForm() {
         </div>
       )}
 
-      {/* Destination */}
-      <StorageTargetSelect disabled={uploading} />
-
       {/* Actions */}
       <div className="flex items-center justify-end gap-3">
         <button type="button" onClick={reset} disabled={uploading}
@@ -333,7 +319,7 @@ export default function BookUploadForm() {
         </button>
         <button type="submit" disabled={uploading}
           className="px-6 py-2.5 bg-indigo-600 text-white rounded-lg font-semibold hover:bg-indigo-700 transition-colors disabled:opacity-50 flex items-center gap-2">
-          {uploading ? <><Loader2 className="h-5 w-5 animate-spin" />Uploading...</> : <><Upload className="h-5 w-5" />Upload Book{target === 'r2' ? ' to R2' : ' to Supabase'}</>}
+          {uploading ? <><Loader2 className="h-5 w-5 animate-spin" />Uploading...</> : <><Upload className="h-5 w-5" />Upload Book to R2</>}
         </button>
       </div>
     </form>

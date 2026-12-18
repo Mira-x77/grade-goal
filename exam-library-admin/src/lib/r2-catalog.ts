@@ -1,14 +1,15 @@
 import type { AcademicSystem, ClassLevel, ExamPaper, ExamType, Session } from '../types';
+import { isR2Configured, r2GetJson, r2Upload } from './r2Client';
 
 /**
- * Reads the catalogue published next to the PDFs on R2:
+ * Reads and writes the catalogue published next to the PDFs on R2:
  *
- *   <public base>/catalog/papers.json   (319 papers)
- *   <public base>/catalog/books.json    (355 books)
+ *   <public base>/catalog/papers.json
+ *   <public base>/catalog/books.json
  *
- * Those two files are the same rows the app serves, so the admin can show real
- * counts, previews and links even when the Supabase project is restricted
- * (HTTP 402) and cannot answer `select * from exam_papers`.
+ * Those two files are the same rows the app serves. The admin reads them
+ * through a signed request when R2 credentials are configured (so it sees the
+ * latest write, not a CDN copy) and mutates them with a read-modify-write PUT.
  */
 
 export interface LibraryBook {
@@ -60,7 +61,7 @@ export interface CatalogueFeedPost {
   expires_at: string | null;
 }
 
-interface RawPaper {
+export interface RawPaper {
   id: string;
   title: string;
   subject: string;
@@ -83,7 +84,7 @@ interface RawPaper {
   created_at: string;
 }
 
-interface RawBook {
+export interface RawBook {
   id: string;
   title: string;
   author: string | null;
@@ -106,6 +107,20 @@ interface RawBook {
   created_at: string;
 }
 
+export type CatalogueField = 'papers' | 'books';
+
+interface RawRowByField {
+  papers: RawPaper;
+  books: RawBook;
+}
+
+interface CatalogueDocument<Row> {
+  generated_at?: string;
+  count?: number;
+  papers?: Row[];
+  books?: Row[];
+}
+
 const publicBase = (import.meta.env.VITE_R2_PUBLIC_URL || '').replace(/\/+$/, '');
 
 /**
@@ -121,6 +136,7 @@ export const catalogueConfigured = /^https?:\/\//i.test(catalogueBase);
 
 let cache: Promise<CatalogueData> | null = null;
 let feedCache: Promise<CatalogueFeedPost[]> | null = null;
+let writeQueue: Promise<unknown> = Promise.resolve();
 
 async function fetchJson<T>(name: string): Promise<T | null> {
   if (!catalogueConfigured) return null;
@@ -137,7 +153,34 @@ async function fetchJson<T>(name: string): Promise<T | null> {
   }
 }
 
-function mapPaper(row: RawPaper): ExamPaper {
+/** Signed read when R2 credentials exist, with the public URL as fallback. */
+async function fetchCatalogueObject<T>(name: string): Promise<T | null> {
+  if (isR2Configured()) {
+    try {
+      const doc = await r2GetJson<T>(`catalog/${name}`);
+      if (doc) return doc;
+    } catch (error) {
+      console.warn(`R2 signed read of catalog/${name} failed:`, error);
+    }
+  }
+  return fetchJson<T>(name);
+}
+
+/** Strict signed read used before a catalogue write (never a stale copy). */
+async function fetchCatalogueObjectForWrite<Row>(field: CatalogueField): Promise<CatalogueDocument<Row>> {
+  if (!isR2Configured()) {
+    throw new Error(
+      'Cloudflare R2 is not configured. Add the VITE_R2_* variables to exam-library-admin/.env ' +
+        'to edit the library catalogue.',
+    );
+  }
+  const name = `${field}.json`;
+  const doc = await r2GetJson<CatalogueDocument<Row>>(`catalog/${name}`);
+  if (!doc) throw new Error(`R2 object catalog/${name} was not found`);
+  return doc;
+}
+
+export function mapCataloguePaper(row: RawPaper): ExamPaper {
   return {
     id: row.id,
     title: row.title,
@@ -164,7 +207,7 @@ function mapPaper(row: RawPaper): ExamPaper {
   };
 }
 
-function mapBook(row: RawBook): LibraryBook {
+export function mapCatalogueBook(row: RawBook): LibraryBook {
   return {
     id: row.id,
     title: row.title,
@@ -195,13 +238,13 @@ async function loadCatalogue(): Promise<CatalogueData> {
   }
 
   const [papersJson, booksJson] = await Promise.all([
-    fetchJson<{ generated_at?: string; papers?: RawPaper[] }>('papers.json'),
-    fetchJson<{ generated_at?: string; books?: RawBook[] }>('books.json'),
+    fetchCatalogueObject<CatalogueDocument<RawPaper>>('papers.json'),
+    fetchCatalogueObject<CatalogueDocument<RawBook>>('books.json'),
   ]);
 
   return {
-    papers: (papersJson?.papers ?? []).map(mapPaper),
-    books: (booksJson?.books ?? []).map(mapBook),
+    papers: (papersJson?.papers ?? []).map(mapCataloguePaper),
+    books: (booksJson?.books ?? []).map(mapCatalogueBook),
     generatedAt: papersJson?.generated_at ?? booksJson?.generated_at ?? null,
   };
 }
@@ -251,6 +294,41 @@ export async function fetchCatalogueSummary(): Promise<{
     totalBytes,
     generatedAt,
   };
+}
+
+/**
+ * Read-modify-write a catalogue file. Reads the latest object with a signed
+ * GET, lets `mutate` edit the row array in place (or return a new result),
+ * writes the document back with `no-store`, then resets the in-memory cache.
+ * Writes are serialized so two quick admin actions cannot overwrite each other.
+ */
+export function mutateCatalogueRows<F extends CatalogueField, Result>(
+  field: F,
+  mutate: (rows: RawRowByField[F][]) => Result | Promise<Result>,
+): Promise<Result> {
+  const run = async (): Promise<Result> => {
+    const doc = await fetchCatalogueObjectForWrite<RawRowByField[F]>(field);
+    const rows = (Array.isArray(doc[field]) ? doc[field] : []) as RawRowByField[F][];
+    const result = await mutate(rows);
+
+    const stamp = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
+    const nextDoc = { generated_at: stamp, count: rows.length, [field]: rows };
+    const blob = new Blob([JSON.stringify(nextDoc)], { type: 'application/json' });
+    await r2Upload(`catalog/${field}.json`, blob, {
+      contentType: 'application/json',
+      cacheControl: 'no-store, max-age=0',
+    });
+
+    resetCatalogueCache();
+    return result;
+  };
+
+  const queued = writeQueue.then(run, run);
+  writeQueue = queued.then(
+    () => undefined,
+    () => undefined,
+  );
+  return queued;
 }
 
 export function resetCatalogueCache(): void {

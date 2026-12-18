@@ -1,9 +1,8 @@
 import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { BookOpen, LayoutDashboard, Upload, FileText, BarChart3, Ticket, Bell, Settings, Sparkles, GraduationCap, Lightbulb, Smartphone, Users, AlertTriangle, Cloud, Database } from 'lucide-react';
+import { BookOpen, LayoutDashboard, Upload, FileText, BarChart3, Ticket, Bell, Settings, Sparkles, GraduationCap, Lightbulb, Smartphone, Users, AlertTriangle, Cloud } from 'lucide-react';
 import { hasServiceRoleKey } from '../lib/supabaseClient';
 import { getR2Diagnostics } from '../lib/r2Client';
-import { useStorageTarget } from '../lib/storage-target';
 import { useSupabaseStatus } from '../lib/supabase-status';
 import SupabaseNotice from './SupabaseNotice';
 
@@ -13,7 +12,6 @@ export default function Layout() {
   const location = useLocation();
   const isSubscriptionPage = location.pathname === '/subscription-codes';
   const r2 = getR2Diagnostics();
-  const [target] = useStorageTarget();
   const supabaseStatus = useSupabaseStatus();
   const pageHasOwnNotice =
     location.pathname === '/' ||
@@ -148,34 +146,22 @@ export default function Layout() {
             className={`mb-6 flex items-start gap-3 rounded-lg border px-4 py-3 ${
               !r2.configured
                 ? 'border-amber-500/40 bg-amber-500/10 text-amber-100'
-                : target === 'r2'
-                  ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-100'
-                  : 'border-sky-500/40 bg-sky-500/10 text-sky-100'
+                : 'border-emerald-500/40 bg-emerald-500/10 text-emerald-100'
             }`}
           >
             {!r2.configured ? (
               <AlertTriangle className="h-5 w-5 shrink-0 mt-0.5 text-amber-400" />
-            ) : target === 'r2' ? (
-              <Cloud className="h-5 w-5 shrink-0 mt-0.5 text-emerald-400" />
             ) : (
-              <Database className="h-5 w-5 shrink-0 mt-0.5 text-sky-400" />
+              <Cloud className="h-5 w-5 shrink-0 mt-0.5 text-emerald-400" />
             )}
             <div className="text-sm">
               <p className="font-semibold">
-                Upload destination: {!r2.configured ? 'Supabase Storage' : target === 'r2' ? 'Cloudflare R2' : 'Supabase Storage'}
+                {!r2.configured ? 'Cloudflare R2 is not configured' : 'Storage & catalogue: Cloudflare R2'}
               </p>
-              <p
-                className={`mt-1 ${
-                  !r2.configured
-                    ? 'text-amber-100/90'
-                    : target === 'r2'
-                      ? 'text-emerald-100/90'
-                      : 'text-sky-100/90'
-                }`}
-              >
+              <p className={`mt-1 ${!r2.configured ? 'text-amber-100/90' : 'text-emerald-100/90'}`}>
                 {!r2.configured ? (
                   <>
-                    R2 is not configured yet. Add{' '}
+                    Add{' '}
                     <code className="rounded bg-black/30 px-1">VITE_R2_ACCOUNT_ID</code>,{' '}
                     <code className="rounded bg-black/30 px-1">VITE_R2_ACCESS_KEY_ID</code>,{' '}
                     <code className="rounded bg-black/30 px-1">VITE_R2_SECRET_ACCESS_KEY</code> and{' '}
@@ -184,18 +170,13 @@ export default function Layout() {
                   </>
                 ) : (
                   <>
-                    You can switch destination before each upload. Bucket{' '}
+                    Library PDFs, covers and the app catalogue (<code className="rounded bg-black/30 px-1">catalog/papers.json</code>,{' '}
+                    <code className="rounded bg-black/30 px-1">catalog/books.json</code>) are served from R2. Bucket{' '}
                     <code className="rounded bg-black/30 px-1">{r2.bucket}</code> · public base{' '}
                     <code className="rounded bg-black/30 px-1">{r2.publicUrl}</code>
                   </>
                 )}
               </p>
-              {supabaseStatus === 'restricted' && (
-                <p className="mt-1 font-semibold text-amber-200">
-                  New uploads are blocked: the PDF can be stored in R2, but the database
-                  row cannot be created until Supabase is upgraded.
-                </p>
-              )}
             </div>
           </div>
 

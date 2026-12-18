@@ -1,16 +1,18 @@
 import { useMemo, useState } from 'react';
-import { BookOpen, Download, Search } from 'lucide-react';
+import { BookOpen, Download, Search, Trash2, Loader2 } from 'lucide-react';
 import type { LibraryBook } from '../lib/r2-catalog';
 
 interface BooksTableProps {
   books: LibraryBook[];
+  onDelete?: (book: LibraryBook) => void;
+  deletingId?: string | null;
 }
 
 const selectClass =
   'w-full px-3 py-2 border border-gray-700 bg-[#0f1117] text-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none text-sm';
 
-/** Read-only book grid backed by `adminService.getAllBooks()`. */
-export default function BooksTable({ books }: BooksTableProps) {
+/** Book grid backed by the R2 catalogue (`adminService.getAllBooks()`). */
+export default function BooksTable({ books, onDelete, deletingId = null }: BooksTableProps) {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('');
   const [system, setSystem] = useState('');
@@ -134,6 +136,17 @@ export default function BooksTable({ books }: BooksTableProps) {
                   <span className="px-2 py-0.5 bg-gray-800 text-gray-400 rounded-md text-xs font-semibold">
                     {book.category}
                   </span>
+                  {book.classLevels?.length ? (
+                    book.classLevels.map((level) => (
+                      <span key={level} className="px-2 py-0.5 bg-gray-800 text-gray-400 rounded-md text-xs font-semibold">
+                        {level}
+                      </span>
+                    ))
+                  ) : book.classLevel ? (
+                    <span className="px-2 py-0.5 bg-gray-800 text-gray-400 rounded-md text-xs font-semibold">
+                      {book.classLevel}
+                    </span>
+                  ) : null}
                   {book.publishedYear && (
                     <span className="px-2 py-0.5 bg-gray-800 text-gray-400 rounded-md text-xs font-semibold">
                       {book.publishedYear}
@@ -143,15 +156,32 @@ export default function BooksTable({ books }: BooksTableProps) {
                 <div className="mt-auto flex items-center justify-between text-xs text-gray-500 mb-3">
                   <span>{book.fileSizeFormatted}</span>
                 </div>
-                <a
-                  href={book.fileUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-2 py-2 text-sm font-semibold text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20 rounded-lg transition-colors"
-                >
-                  <Download className="h-4 w-4" />
-                  View PDF
-                </a>
+                <div className="flex gap-2">
+                  <a
+                    href={book.fileUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex-1 flex items-center justify-center gap-2 py-2 text-sm font-semibold text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20 rounded-lg transition-colors"
+                  >
+                    <Download className="h-4 w-4" />
+                    View PDF
+                  </a>
+                  {onDelete && (
+                    <button
+                      onClick={() => onDelete(book)}
+                      disabled={deletingId === book.id}
+                      title="Delete book from R2 catalogue"
+                      className="flex-1 flex items-center justify-center gap-2 py-2 text-sm font-semibold text-red-400 bg-red-500/10 hover:bg-red-500/20 rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                    >
+                      {deletingId === book.id ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <Trash2 className="h-4 w-4" />
+                      )}
+                      Delete
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
           ))}

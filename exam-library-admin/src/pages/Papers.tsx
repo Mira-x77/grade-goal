@@ -1,13 +1,11 @@
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { adminService, type ContentSource } from '../services/adminService';
+import { adminService } from '../services/adminService';
 import { ExamPaper } from '../types';
 import type { LibraryBook } from '../lib/r2-catalog';
 import PapersTable from '../components/PapersTable';
 import BooksTable from '../components/BooksTable';
 import EditForm from '../components/EditForm';
-import SupabaseNotice from '../components/SupabaseNotice';
-import { useSupabaseStatus } from '../lib/supabase-status';
 import { BookOpen, FileText, Loader2 } from 'lucide-react';
 
 type Tab = 'papers' | 'books';
@@ -19,8 +17,7 @@ export default function Papers() {
   const [tab, setTab] = useState<Tab>('papers');
   const [editingPaper, setEditingPaper] = useState<ExamPaper | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
-  const [source, setSource] = useState<ContentSource>('none');
-  const supabaseStatus = useSupabaseStatus();
+  const [deletingBookId, setDeletingBookId] = useState<string | null>(null);
 
   useEffect(() => {
     loadLibrary();
@@ -35,7 +32,6 @@ export default function Papers() {
       ]);
       setPapers(fetchedPapers);
       setBooks(fetchedBooks);
-      setSource(adminService.getPaperSource());
     } catch (error) {
       console.error('Failed to load library:', error);
       toast.error('Failed to load library');
@@ -75,6 +71,24 @@ export default function Papers() {
     }
   };
 
+  const handleDeleteBook = async (book: LibraryBook) => {
+    if (!confirm(`Are you sure you want to delete "${book.title}"?`)) {
+      return;
+    }
+
+    setDeletingBookId(book.id);
+    try {
+      await adminService.deleteBook(book.id);
+      toast.success('Book deleted successfully');
+      loadLibrary();
+    } catch (error) {
+      console.error('Failed to delete book:', error);
+      toast.error('Failed to delete book');
+    } finally {
+      setDeletingBookId(null);
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
@@ -82,8 +96,6 @@ export default function Papers() {
       </div>
     );
   }
-
-  const readOnly = source === 'r2-catalogue';
 
   return (
     <div>
@@ -94,15 +106,16 @@ export default function Papers() {
         </p>
       </div>
 
-      {readOnly ? (
-        <SupabaseNotice status={supabaseStatus} className="mb-6">
-          Showing the <strong>R2 catalogue</strong> — the same rows the app serves.
-          Edit and delete need the database, so they are disabled until the
-          Supabase plan is upgraded.
-        </SupabaseNotice>
-      ) : (
-        <SupabaseNotice status={supabaseStatus} className="mb-6" />
-      )}
+      <div className="mb-6 flex items-start gap-3 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-emerald-100">
+        <div className="text-sm">
+          <p className="font-semibold text-emerald-200">R2 catalogue</p>
+          <p className="mt-1 text-emerald-100/90">
+            Showing the same rows the app serves. Edits and deletes write{' '}
+            <code className="rounded bg-black/30 px-1">catalog/papers.json</code> or{' '}
+            <code className="rounded bg-black/30 px-1">catalog/books.json</code> in R2 and remove the stored R2 objects.
+          </p>
+        </div>
+      </div>
 
       {/* Tabs */}
       <div className="flex gap-2 mb-6">
@@ -138,10 +151,13 @@ export default function Papers() {
           onEdit={handleEdit}
           onDelete={handleDelete}
           deletingId={deletingId}
-          readOnly={readOnly}
         />
       ) : (
-        <BooksTable books={books} />
+        <BooksTable
+          books={books}
+          onDelete={handleDeleteBook}
+          deletingId={deletingBookId}
+        />
       )}
 
       {/* Edit Modal */}

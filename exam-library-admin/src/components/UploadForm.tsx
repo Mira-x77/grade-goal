@@ -2,7 +2,11 @@ import { useState, FormEvent, ChangeEvent } from 'react';
 import { Upload, FileText, AlertCircle, Loader2 } from 'lucide-react';
 import { calculateFileHash } from '../lib/integrity';
 import { generatePDFPreview } from '../lib/pdf-preview-generator';
-import { parseMentionedClassLevels, mergeClassTags } from '@app/lib/library-filters';
+import {
+  OFFICIAL_SUBJECTS,
+  parseMentionedClassLevels,
+  mergeClassTags,
+} from '@app/lib/library-filters';
 import { ClassLevel, ExamType, Session, AcademicSystem } from '../types';
 import {
   ADMIN_CLASS_LEVELS,
@@ -13,15 +17,8 @@ import {
   seriesForClass,
 } from '../lib/class-catalog';
 import { toast } from 'sonner';
-import { createClient } from '@supabase/supabase-js';
+import { adminService } from '../services/adminService';
 import { storageAdapter } from '../lib/storage-adapter';
-import StorageTargetSelect from './StorageTargetSelect';
-import { useStorageTarget } from '../lib/storage-target';
-
-const supabase = createClient(
-  import.meta.env.VITE_SUPABASE_URL || 'https://aaayzhvqgqptgqaxxbdh.supabase.co',
-  import.meta.env.VITE_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFhYXl6aHZxZ3FwdGdxYXh4YmRoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI0NzAwNDksImV4cCI6MjA4ODA0NjA0OX0.NNKOn17jGZHEbBKBnX3oxVhSYJhKm28QSOkK76I0bgo'
-);
 
 interface FormData {
   title: string;
@@ -46,18 +43,7 @@ const SESSIONS = [...ADMIN_SESSIONS] as Session[];
 
 // const SYSTEMS: AcademicSystem[] = ["apc", "french", "english"];
 
-const SUBJECTS = [
-  "Mathématiques",
-  "Physique",
-  "Chimie",
-  "SVT",
-  "Français",
-  "Anglais",
-  "Histoire",
-  "Géographie",
-  "Philosophie",
-  "Informatique"
-];
+const SUBJECTS = [...OFFICIAL_SUBJECTS];
 
 export default function UploadForm() {
   const [file, setFile] = useState<File | null>(null);
@@ -66,7 +52,6 @@ export default function UploadForm() {
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [errors, setErrors] = useState<FormErrors>({});
-  const [target] = useStorageTarget();
 
   const [formData, setFormData] = useState<FormData>({
     title: '',
@@ -290,46 +275,37 @@ export default function UploadForm() {
 
       setUploadProgress(90);
 
-      // Create database record directly via Supabase
-      console.log('💾 Creating database record...');
+      // Add to the R2 catalogue (catalog/papers.json)
+      console.log('💾 Adding paper to R2 catalogue...');
       const tags = formData.tags.split(',').map(tag => tag.trim()).filter(tag => tag.length > 0);
       const mentioned = parseMentionedClassLevels(
         `${formData.title} ${file.name} ${fullClassLevel} ${formData.description}`,
       );
-      const classTags = mergeClassTags(tags, [String(fullClassLevel), ...mentioned]);
+      const classLevels = Array.from(new Set([String(fullClassLevel), ...mentioned]));
+      const classTags = mergeClassTags(tags, classLevels);
 
-      const { data: insertedData, error: dbError } = await supabase
-        .from('exam_papers')
-        .insert({
-          title: formData.title.trim(),
-          subject: formData.subject,
-          class_level: fullClassLevel,
-          year: formData.year,
-          exam_type: formData.examType,
-          session: formData.session,
-          system: formData.system,
-          file_url: fileUrl,
-          file_name: file.name,
-          file_size: file.size,
-          file_size_formatted: formatBytes(file.size),
-          content_hash: contentHash,
-          preview_url: previewUrl,
-          tags: classTags,
-          description: formData.description.trim() || null,
-          downloads: 0
-        })
-        .select()
-        .single();
+      const paperId = await adminService.createPaper({
+        title: formData.title.trim(),
+        subject: formData.subject,
+        classLevel: fullClassLevel,
+        classLevels,
+        subjects: [formData.subject],
+        year: formData.year,
+        examType: formData.examType,
+        session: formData.session,
+        system: formData.system,
+        fileUrl: fileUrl,
+        fileName: file.name,
+        fileSize: file.size,
+        contentHash: contentHash,
+        previewUrl: previewUrl ?? undefined,
+        tags: classTags,
+        description: formData.description.trim() || undefined,
+      });
 
-      if (dbError) {
-        console.error('❌ Database error:', dbError);
-        throw new Error(`Database error: ${dbError.message}`);
-      }
-
-      const paperId = insertedData.id;
       rowCreated = true;
 
-      console.log('✅ Database record created, ID:', paperId);
+      console.log('✅ Catalogue record created, ID:', paperId);
 
       setUploadProgress(100);
       toast.success('Exam paper uploaded successfully!');
@@ -685,9 +661,6 @@ export default function UploadForm() {
         </div>
       )}
 
-      {/* Destination */}
-      <StorageTargetSelect disabled={uploading} />
-
       {/* Action Buttons */}
       <div className="flex items-center justify-end gap-3">
         <button
@@ -711,7 +684,7 @@ export default function UploadForm() {
           ) : (
             <>
               <Upload className="h-5 w-5" />
-              Upload Paper{target === 'r2' ? ' to R2' : ' to Supabase'}
+              Upload Paper to R2
             </>
           )}
         </button>
