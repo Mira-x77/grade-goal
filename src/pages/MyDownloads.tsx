@@ -451,7 +451,9 @@ const MyDownloads = () => {
   const handleRedownload = async (cloudPaper: CloudDownloadType) => {
     const paidNow = isPremium || (await subscriptionService.getStatus()).hasPremiumAccess;
     if (!paidNow && !canDownload) {
-      openDownloadLimitGate();
+      openDownloadLimitGate(() => {
+        void handleRedownload(cloudPaper);
+      });
       return;
     }
     setRedownloadingId(cloudPaper.paper_id);
@@ -471,7 +473,9 @@ const MyDownloads = () => {
       console.error("Re-download failed:", err);
       const msg = err instanceof Error ? err.message : "";
       if (msg.includes("limit reached") || msg.includes("Download limit")) {
-        openDownloadLimitGate();
+        openDownloadLimitGate(() => {
+          void handleRedownload(cloudPaper);
+        });
       } else {
         toast.error("Download failed. Please try again.");
       }

@@ -299,7 +299,7 @@ const BookDetail = () => {
           <div className="grid grid-cols-2 gap-2 min-w-0 w-full">
             {!canView ? (
               <button
-                onClick={() => openDownloadLimitGate()}
+                onClick={() => openDownloadLimitGate(() => { void handleOpen(); })}
                 className="flex flex-col items-center justify-center gap-1.5 min-w-0 bg-muted border-2 border-border py-3 px-1 rounded-2xl font-black text-[11px] sm:text-xs text-muted-foreground text-center leading-tight active:scale-[0.98] transition-all"
               >
                 <Lock className="h-5 w-5 shrink-0" />
@@ -322,7 +322,7 @@ const BookDetail = () => {
               </button>
             ) : !canView ? (
               <button
-                onClick={() => openDownloadLimitGate()}
+                onClick={() => openDownloadLimitGate(() => { void handleDownload(); })}
                 className="flex flex-col items-center justify-center gap-1.5 min-w-0 bg-muted border-2 border-border py-3 px-1 rounded-2xl font-black text-[11px] sm:text-xs text-muted-foreground text-center leading-tight active:scale-[0.98] transition-all"
               >
                 <Lock className="h-5 w-5 shrink-0" />

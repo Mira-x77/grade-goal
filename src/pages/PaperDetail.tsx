@@ -259,7 +259,7 @@ const PaperDetail = () => {
             {/* View Button - Locked when download limit reached for free users */}
             {!canView ? (
               <button
-                onClick={() => openDownloadLimitGate()}
+                onClick={() => openDownloadLimitGate(() => { void handleOpen(); })}
                 className="flex flex-col items-center justify-center gap-1.5 min-w-0 bg-muted border-2 border-border py-3 px-1 rounded-2xl font-black text-[11px] sm:text-xs text-muted-foreground text-center leading-tight active:scale-[0.98] transition-all"
               >
                 <Lock className="h-5 w-5 shrink-0" />
@@ -300,7 +300,7 @@ const PaperDetail = () => {
               </button>
             ) : !isPremium && !canDownload ? (
               <button
-                onClick={() => openDownloadLimitGate()}
+                onClick={() => openDownloadLimitGate(() => { void handleDownloadClick(); })}
                 className="flex flex-col items-center justify-center gap-1.5 min-w-0 bg-muted border-2 border-border py-3 px-1 rounded-2xl font-black text-[11px] sm:text-xs text-muted-foreground text-center leading-tight active:scale-[0.98] transition-all"
               >
                 <Lock className="h-5 w-5 shrink-0" />
@@ -342,17 +342,10 @@ const PaperDetail = () => {
           <div className="fixed bottom-0 left-0 right-0 z-[60] bg-background/95 backdrop-blur-sm border-t border-border">
             <div className="content-col min-w-0 px-4 pt-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] flex flex-col gap-2 max-w-full box-border">
             {isPremium ? (
-              <button
-                type="button"
-                onClick={() => {
-                  setPrepOpen(false);
-                  openPremiumGate(paper.subject);
-                }}
-                className="w-full rounded-2xl bg-premium border-2 border-premium py-4 font-black text-premium-foreground flex items-center justify-center gap-2 card-shadow active:translate-y-0.5 transition-all"
-              >
-                <Crown className="h-5 w-5" />
-                {t("unlockNowBtn")}
-              </button>
+              <div className="w-full rounded-2xl bg-premium/10 border-2 border-premium/40 py-4 font-black text-foreground flex items-center justify-center gap-2">
+                <Crown className="h-5 w-5 text-premium" />
+                {t("premiumActiveNow")}
+              </div>
             ) : (
               <button
                 type="button"
@@ -374,13 +367,13 @@ const PaperDetail = () => {
           fileName={paper?.title || t("examPaper")}
           subjectName={paper?.subject}
           onClose={() => { setShowPDFViewer(false); setStreamPdfUrl(null); }}
-          onPremiumNudge={() => { setShowPDFViewer(false); setStreamPdfUrl(null); setPrepOpen(true); }}
+          onPremiumNudge={isPremium ? undefined : () => { setShowPDFViewer(false); setStreamPdfUrl(null); setPrepOpen(true); }}
         />
       )}
 
       {/* Prep Overlay — kept for PDF viewer nudge */}
       <AnimatePresence>
-        {prepOpen && (
+        {prepOpen && !isPremium && (
           <>
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
               className="fixed inset-0 z-50 bg-black/50" onClick={() => setPrepOpen(false)} />

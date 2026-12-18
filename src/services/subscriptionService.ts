@@ -13,7 +13,8 @@ import { PREMIUM_DEV_BYPASS } from '@/config/premium';
 import type { CodeSource } from '@/lib/subscription-profile';
 import { quotaEvents } from '@/lib/quotaEvents';
 
-const SUBSCRIPTION_KEY = 'scoretarget_subscription';
+export const SUBSCRIPTION_STORAGE_KEY = 'scoretarget_subscription';
+const SUBSCRIPTION_KEY = SUBSCRIPTION_STORAGE_KEY;
 
 export function clearLocalSubscription(): void {
   try {
@@ -217,10 +218,29 @@ class SubscriptionService {
   }
 
   async getSubscription(): Promise<LocalSubscription> {
+    // A redemption in another tab/window writes localStorage. Re-read it so a
+    // window that still holds a stale in-memory copy never asks for a code again.
+    this.refreshFromStorage();
     if (!this.subscription) {
       await this.initialize();
     }
     return this.subscription!;
+  }
+
+  /**
+   * Adopt the latest subscription written by any window. Returns null when
+   * nothing is stored yet, in which case the caller should keep current state.
+   */
+  refreshFromStorage(): LocalSubscription | null {
+    try {
+      const stored = localStorage.getItem(SUBSCRIPTION_KEY);
+      if (!stored) return this.subscription;
+      const parsed = JSON.parse(stored) as LocalSubscription;
+      this.subscription = parsed;
+      return parsed;
+    } catch {
+      return this.subscription;
+    }
   }
 
   async hasSubjectAccess(subjectName: string): Promise<boolean> {

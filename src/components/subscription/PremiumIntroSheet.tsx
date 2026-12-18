@@ -2,6 +2,7 @@ import { useState } from "react";
 import { X, Crown, Key, MessageCircle } from "lucide-react";
 import { Sheet } from "@/components/ui/Sheet";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { usePremium } from "@/contexts/AppConfigContext";
 import { RedeemCodeSheet } from "./RedeemCodeSheet";
 
 interface PremiumIntroSheetProps {
@@ -20,6 +21,7 @@ export function PremiumIntroSheet({
   nudgeSubtext,
 }: PremiumIntroSheetProps) {
   const { t } = useLanguage();
+  const { refresh } = usePremium();
   const [showRedeem, setShowRedeem] = useState(false);
 
   const handleWhatsApp = () => {
@@ -108,6 +110,7 @@ export function PremiumIntroSheet({
         open={showRedeem}
         onClose={() => setShowRedeem(false)}
         onSuccess={() => {
+          void refresh();
           onRedeemSuccess?.();
           onClose();
         }}

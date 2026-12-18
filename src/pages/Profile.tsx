@@ -198,15 +198,18 @@ const Profile = () => {
     !existingSubjectNames.has(subjectSearch.toLowerCase());
 
   const openSubjectModal = () => {
+    const proceed = () => {
+      setSubjectSelected(new Set());
+      setSubjectSearch("");
+      setSubjectCustomName("");
+      setSubjectModalView("list");
+      setShowSubjectModal(true);
+    };
     if (!isPremium && subjects.length >= FREE_SUBJECT_LIMIT) {
-      openPremiumGate();
+      void openPremiumGate(undefined, proceed);
       return;
     }
-    setSubjectSelected(new Set());
-    setSubjectSearch("");
-    setSubjectCustomName("");
-    setSubjectModalView("list");
-    setShowSubjectModal(true);
+    proceed();
   };
 
   const toggleSubjectSelect = (name: string) => {
@@ -218,69 +221,77 @@ const Profile = () => {
   };
 
   const confirmAddSubjects = () => {
+    const proceed = () => {
+      const newSubs: Subject[] = Array.from(subjectSelected).map((name) =>
+        isNigerian
+          ? createNigerianSubject(name, 1)
+          : {
+              id: crypto.randomUUID(),
+              name,
+              coefficient: 1,
+              marks: { interro: null, dev: null, compo: null },
+            }
+      );
+      updateState({ subjects: [...subjects, ...newSubs] });
+      setSubjectSelected(new Set());
+      setSubjectSearch("");
+      setShowSubjectModal(false);
+    };
     if (!isPremium && subjects.length + subjectSelected.size > FREE_SUBJECT_LIMIT) {
-      openPremiumGate();
+      void openPremiumGate(undefined, proceed);
       return;
     }
-    const newSubs: Subject[] = Array.from(subjectSelected).map((name) =>
-      isNigerian
-        ? createNigerianSubject(name, 1)
-        : {
-            id: crypto.randomUUID(),
-            name,
-            coefficient: 1,
-            marks: { interro: null, dev: null, compo: null },
-          }
-    );
-    updateState({ subjects: [...subjects, ...newSubs] });
-    setSubjectSelected(new Set());
-    setSubjectSearch("");
-    setShowSubjectModal(false);
+    proceed();
   };
 
   const addCustomSubject = () => {
     const name = subjectSearch.trim();
     if (!name || existingSubjectNames.has(name.toLowerCase())) return;
+    const proceed = () => {
+      const newSub: Subject = isNigerian
+        ? createNigerianSubject(name, 1)
+        : { id: crypto.randomUUID(), name, coefficient: 1, marks: { interro: null, dev: null, compo: null } };
+
+      const selectedSubs: Subject[] = Array.from(subjectSelected).map((n) =>
+        isNigerian
+          ? createNigerianSubject(n, 1)
+          : { id: crypto.randomUUID(), name: n, coefficient: 1, marks: { interro: null, dev: null, compo: null } }
+      );
+
+      updateState({ subjects: [...subjects, newSub, ...selectedSubs] });
+      setSubjectSearch("");
+      setSubjectSelected(new Set());
+      setShowSubjectModal(false);
+    };
     const addingCount = 1 + subjectSelected.size;
     if (!isPremium && subjects.length + addingCount > FREE_SUBJECT_LIMIT) {
-      openPremiumGate();
+      void openPremiumGate(undefined, proceed);
       return;
     }
-    
-    const newSub: Subject = isNigerian
-      ? createNigerianSubject(name, 1)
-      : { id: crypto.randomUUID(), name, coefficient: 1, marks: { interro: null, dev: null, compo: null } };
-    
-    const selectedSubs: Subject[] = Array.from(subjectSelected).map((n) =>
-      isNigerian
-        ? createNigerianSubject(n, 1)
-        : { id: crypto.randomUUID(), name: n, coefficient: 1, marks: { interro: null, dev: null, compo: null } }
-    );
-    
-    updateState({ subjects: [...subjects, newSub, ...selectedSubs] });
-    setSubjectSearch("");
-    setSubjectSelected(new Set());
-    setShowSubjectModal(false);
+    proceed();
   };
 
   const confirmSubjectCustomName = () => {
     const name = subjectCustomName.trim();
     if (!name || existingSubjectNames.has(name.toLowerCase())) return;
+    const proceed = () => {
+      if (isNigerian) {
+        // For Nigerian, directly add the subject (no preset list to select from)
+        const newSub = createNigerianSubject(name, 1);
+        updateState({ subjects: [...subjects, newSub] });
+        setSubjectCustomName("");
+        setShowSubjectModal(false);
+      } else {
+        setSubjectSelected((prev) => new Set([...prev, name]));
+        setSubjectCustomName("");
+        setSubjectModalView("list");
+      }
+    };
     if (!isPremium && subjects.length >= FREE_SUBJECT_LIMIT) {
-      openPremiumGate();
+      void openPremiumGate(undefined, proceed);
       return;
     }
-    if (isNigerian) {
-      // For Nigerian, directly add the subject (no preset list to select from)
-      const newSub = createNigerianSubject(name, 1);
-      updateState({ subjects: [...subjects, newSub] });
-      setSubjectCustomName("");
-      setShowSubjectModal(false);
-    } else {
-      setSubjectSelected((prev) => new Set([...prev, name]));
-      setSubjectCustomName("");
-      setSubjectModalView("list");
-    }
+    proceed();
   };
 
   const updateSubjectCoeff = (id: string, coeff: number) => {

@@ -83,15 +83,18 @@ const SubjectsSetup = ({ subjects, onSubjectsChange, onContinue, onBack: _onBack
   const hasSubjects = subjects.length > 0;
 
   const openModal = () => {
+    const proceed = () => {
+      setSelected(new Set());
+      setSearch("");
+      setCustomName("");
+      setModalView("list");
+      setShowAddModal(true);
+    };
     if (!isPremium && subjects.length >= FREE_SUBJECT_LIMIT) {
-      openPremiumGate();
+      void openPremiumGate(undefined, proceed);
       return;
     }
-    setSelected(new Set());
-    setSearch("");
-    setCustomName("");
-    setModalView("list");
-    setShowAddModal(true);
+    proceed();
   };
 
   const toggleSelect = (name: string) => {
@@ -106,37 +109,39 @@ const SubjectsSetup = ({ subjects, onSubjectsChange, onContinue, onBack: _onBack
   const addCustomInline = () => {
     const name = search.trim();
     if (!name || existingNames.has(name.toLowerCase())) return;
-    const addingCount = 1 + selected.size;
-    if (!isPremium && subjects.length + addingCount > FREE_SUBJECT_LIMIT) {
-      openPremiumGate();
-      return;
-    }
-    
-    const customSubject: Subject = isNigerian
-      ? createNigerianSubject(name, 1)
-      : {
-          id: crypto.randomUUID(),
-          name,
-          coefficient: 1,
-          marks: { interro: null, dev: null, compo: null },
-        };
-    
-    const selectedSubjects = Array.from(selected).map((n) =>
-      isNigerian
-        ? createNigerianSubject(n, 1)
+    const proceed = () => {
+      const customSubject: Subject = isNigerian
+        ? createNigerianSubject(name, 1)
         : {
             id: crypto.randomUUID(),
-            name: n,
+            name,
             coefficient: 1,
             marks: { interro: null, dev: null, compo: null },
-          }
-    );
-    
-    onSubjectsChange([...subjects, customSubject, ...selectedSubjects]);
-    setSearch("");
-    setCustomName("");
-    setSelected(new Set());
-    setShowAddModal(false);
+          };
+
+      const selectedSubjects = Array.from(selected).map((n) =>
+        isNigerian
+          ? createNigerianSubject(n, 1)
+          : {
+              id: crypto.randomUUID(),
+              name: n,
+              coefficient: 1,
+              marks: { interro: null, dev: null, compo: null },
+            }
+      );
+
+      onSubjectsChange([...subjects, customSubject, ...selectedSubjects]);
+      setSearch("");
+      setCustomName("");
+      setSelected(new Set());
+      setShowAddModal(false);
+    };
+    const addingCount = 1 + selected.size;
+    if (!isPremium && subjects.length + addingCount > FREE_SUBJECT_LIMIT) {
+      void openPremiumGate(undefined, proceed);
+      return;
+    }
+    proceed();
   };
 
   // Called from the custom-name input view — adds to selected list and returns to list view
@@ -149,24 +154,27 @@ const SubjectsSetup = ({ subjects, onSubjectsChange, onContinue, onBack: _onBack
   };
 
   const confirmAdd = () => {
+    const proceed = () => {
+      const newSubjects = Array.from(selected).map((name) =>
+        isNigerian
+          ? createNigerianSubject(name, 1)
+          : {
+              id: crypto.randomUUID(),
+              name,
+              coefficient: 1,
+              marks: { interro: null, dev: null, compo: null },
+            }
+      );
+      onSubjectsChange([...subjects, ...newSubjects]);
+      setSelected(new Set());
+      setSearch("");
+      setShowAddModal(false);
+    };
     if (!isPremium && subjects.length + selected.size > FREE_SUBJECT_LIMIT) {
-      openPremiumGate();
+      void openPremiumGate(undefined, proceed);
       return;
     }
-    const newSubjects = Array.from(selected).map((name) =>
-      isNigerian
-        ? createNigerianSubject(name, 1)
-        : {
-            id: crypto.randomUUID(),
-            name,
-            coefficient: 1,
-            marks: { interro: null, dev: null, compo: null },
-          }
-    );
-    onSubjectsChange([...subjects, ...newSubjects]);
-    setSelected(new Set());
-    setSearch("");
-    setShowAddModal(false);
+    proceed();
   };
 
   const updateCoeff = (id: string, coeff: number) => {

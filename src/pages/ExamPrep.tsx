@@ -10,9 +10,17 @@ import { usePremium } from '@/contexts/AppConfigContext';
 export default function ExamPrep() {
   const navigate = useNavigate();
   const { t } = useLanguage();
-  const { openPremiumGate } = usePremium();
+  const { isPremium, openPremiumGate } = usePremium();
   const [state] = useState(() => loadState());
   const userSubjects = state?.subjects.map(s => s.name) ?? [];
+
+  const openSubject = (subject: string) => {
+    if (isPremium) {
+      navigate(`/library?subject=${encodeURIComponent(subject)}`);
+      return;
+    }
+    openPremiumGate(subject);
+  };
 
   return (
     <div className="min-h-screen bg-background pb-24">
@@ -45,9 +53,13 @@ export default function ExamPrep() {
               <CheckCircle2 className="h-6 w-6 text-primary mb-2" />
               <span className="text-xs font-black text-foreground">{t("stepBySolutions")}</span>
             </div>
-            <div className="bg-card p-4 rounded-2xl border border-border flex flex-col items-center text-center opacity-50 relative overflow-hidden">
-              <Lock className="absolute inset-0 m-auto h-6 w-6 text-muted-foreground z-10" />
-              <span className="text-xs font-black text-foreground blur-[2px]">{t("secretSauce")}</span>
+            <div className={`bg-card p-4 rounded-2xl border border-border flex flex-col items-center text-center ${isPremium ? "" : "opacity-50 relative overflow-hidden"}`}>
+              {isPremium ? (
+                <CheckCircle2 className="h-6 w-6 text-primary mb-2" />
+              ) : (
+                <Lock className="absolute inset-0 m-auto h-6 w-6 text-muted-foreground z-10" />
+              )}
+              <span className={`text-xs font-black text-foreground ${isPremium ? "" : "blur-[2px]"}`}>{t("secretSauce")}</span>
             </div>
           </div>
 
@@ -66,7 +78,7 @@ export default function ExamPrep() {
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.05 }}
-                  onClick={() => openPremiumGate(subject)}
+                  onClick={() => openSubject(subject)}
                   className="bg-card hover:bg-muted p-4 rounded-2xl border border-border flex items-center justify-between cursor-pointer transition-colors active:scale-[0.98]"
                 >
                   <div className="flex items-center gap-4">
@@ -75,10 +87,14 @@ export default function ExamPrep() {
                     </div>
                     <div>
                       <h3 className="font-black text-base text-foreground">{subject}</h3>
-                      <p className="text-xs font-bold text-muted-foreground mt-0.5">{t("unlockSpecificPrep")}</p>
+                      <p className="text-xs font-bold text-muted-foreground mt-0.5">
+                        {isPremium ? t("premiumFeatureUnlocked") : t("unlockSpecificPrep")}
+                      </p>
                     </div>
                   </div>
-                  <Lock className="h-5 w-5 text-muted-foreground" />
+                  {isPremium
+                    ? <CheckCircle2 className="h-5 w-5 text-primary" />
+                    : <Lock className="h-5 w-5 text-muted-foreground" />}
                 </motion.div>
               ))}
             </div>

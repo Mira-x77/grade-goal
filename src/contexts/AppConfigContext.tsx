@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { subscriptionService } from "@/services/subscriptionService";
+import { subscriptionService, SUBSCRIPTION_STORAGE_KEY } from "@/services/subscriptionService";
 import { PremiumGateSheet } from "@/components/subscription/PremiumGateSheet";
 import { DownloadLimitGateSheet } from "@/components/subscription/DownloadLimitGateSheet";
 import AuthSheet from "@/components/AuthSheet";
@@ -43,59 +43,147 @@ export function AppConfigProvider({ children }: { children: ReactNode }) {
   const pendingGateRef = useRef<"premium" | "download" | null>(null);
   const pendingOpenAfterAuthRef = useRef<"premium" | "download" | null>(null);
   const pendingSuccessCallbackRef = useRef<(() => void) | null>(null);
+  const premiumRef = useRef(PREMIUM_DEV_BYPASS);
+
+  /** Single place that mirrors a subscription status into React state. */
+  const applyStatus = useCallback((status: {
+    hasPremiumAccess: boolean;
+    daysRemaining?: number;
+    expires?: string;
+  }) => {
+    const active = status.hasPremiumAccess;
+    const wasActive = premiumRef.current;
+    premiumRef.current = active;
+    setPremiumEnabled(active);
+    setDaysRemaining(status.daysRemaining);
+    setExpiresAt(status.expires);
+    // Only announce the free -> premium transition, otherwise every quota
+    // refresh would re-emit and loop through the listener below.
+    if (active && !wasActive) {
+      quotaEvents.emit();
+    }
+  }, []);
 
   const refreshPremium = useCallback(async () => {
     if (PREMIUM_DEV_BYPASS) {
-      setPremiumEnabled(true);
+      applyStatus({ hasPremiumAccess: true });
       setPremiumLoading(false);
       return;
     }
     setPremiumLoading(true);
     try {
       await subscriptionService.initialize(user?.id ?? getPersistedUserId());
-      const status = await subscriptionService.getStatus();
-      setPremiumEnabled(status.hasPremiumAccess);
-      setDaysRemaining(status.daysRemaining);
-      setExpiresAt(status.expires);
-      if (status.hasPremiumAccess) {
-        quotaEvents.emit();
-      }
+      applyStatus(await subscriptionService.getStatus());
     } catch {
       try {
-        const status = await subscriptionService.getStatus();
-        setPremiumEnabled(status.hasPremiumAccess);
-        setDaysRemaining(status.daysRemaining);
-        setExpiresAt(status.expires);
+        applyStatus(await subscriptionService.getStatus());
       } catch {
-        setPremiumEnabled(false);
+        applyStatus({ hasPremiumAccess: false });
       }
     } finally {
       setPremiumLoading(false);
     }
-  }, [user?.id]);
+  }, [user?.id, applyStatus]);
+
+  /** Local-only refresh: reads what any window already wrote, never hits the network. */
+  const refreshPremiumLocal = useCallback(async () => {
+    if (PREMIUM_DEV_BYPASS) {
+      applyStatus({ hasPremiumAccess: true });
+      setPremiumLoading(false);
+      return;
+    }
+    const stored = subscriptionService.refreshFromStorage();
+    if (!stored) return;
+    try {
+      applyStatus(await subscriptionService.getStatus());
+    } catch {
+      /* keep the current state */
+    }
+  }, [applyStatus]);
 
   useEffect(() => { void refreshPremium(); }, [refreshPremium]);
 
-  const openPremiumGate = useCallback((subjectName?: string, onSuccess?: () => void) => {
+  // A code redeemed anywhere must unlock every open window/tab immediately.
+  useEffect(() => {
+    const unsubscribeQuota = quotaEvents.subscribe(() => { void refreshPremiumLocal(); });
+
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key === null || event.key === SUBSCRIPTION_STORAGE_KEY) {
+        void refreshPremiumLocal();
+      }
+    };
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") void refreshPremium();
+    };
+
+    window.addEventListener("storage", handleStorage);
+    document.addEventListener("visibilitychange", handleVisibility);
+    return () => {
+      unsubscribeQuota();
+      window.removeEventListener("storage", handleStorage);
+      document.removeEventListener("visibilitychange", handleVisibility);
+    };
+  }, [refreshPremium, refreshPremiumLocal]);
+
+  /**
+   * Live check before showing a gate. A stale `premiumEnabled` must never make
+   * a paying user type a second code.
+   */
+  const ensurePremiumNow = useCallback(async (): Promise<boolean> => {
+    if (PREMIUM_DEV_BYPASS) return true;
+    try {
+      subscriptionService.refreshFromStorage();
+      const status = await subscriptionService.getStatus();
+      applyStatus(status);
+      return status.hasPremiumAccess;
+    } catch {
+      return premiumRef.current;
+    }
+  }, [applyStatus]);
+
+  const runPendingSuccess = useCallback(() => {
+    const cb = pendingSuccessCallbackRef.current;
+    pendingSuccessCallbackRef.current = null;
+    if (!cb) return;
+    try {
+      cb();
+    } catch (err) {
+      console.warn("Post-code success callback failed:", err);
+    }
+  }, []);
+
+  const openPremiumGate = useCallback(async (subjectName?: string, onSuccess?: () => void) => {
     pendingSuccessCallbackRef.current = onSuccess ?? null;
     setGateSubject(subjectName);
+
+    if (await ensurePremiumNow()) {
+      runPendingSuccess();
+      return;
+    }
+
     if (isGuestUser(user)) {
       pendingGateRef.current = "premium";
       setAuthGateOpen(true);
       return;
     }
     setGateOpen(true);
-  }, [user]);
+  }, [user, ensurePremiumNow, runPendingSuccess]);
 
-  const openDownloadLimitGate = useCallback((onSuccess?: () => void) => {
+  const openDownloadLimitGate = useCallback(async (onSuccess?: () => void) => {
     pendingSuccessCallbackRef.current = onSuccess ?? null;
+
+    if (await ensurePremiumNow()) {
+      runPendingSuccess();
+      return;
+    }
+
     if (isGuestUser(user)) {
       pendingGateRef.current = "download";
       setAuthGateOpen(true);
       return;
     }
     setDownloadLimitGateOpen(true);
-  }, [user]);
+  }, [user, ensurePremiumNow, runPendingSuccess]);
 
   const handleAuthGateClose = useCallback((signedIn?: boolean) => {
     setAuthGateOpen(false);
@@ -112,16 +200,8 @@ export function AppConfigProvider({ children }: { children: ReactNode }) {
   const handleGateSuccess = useCallback(() => {
     void refreshPremium();
     quotaEvents.emit();
-    if (pendingSuccessCallbackRef.current) {
-      const cb = pendingSuccessCallbackRef.current;
-      pendingSuccessCallbackRef.current = null;
-      try {
-        cb();
-      } catch (err) {
-        console.warn("Post-code success callback failed:", err);
-      }
-    }
-  }, [refreshPremium]);
+    runPendingSuccess();
+  }, [refreshPremium, runPendingSuccess]);
 
   useEffect(() => {
     if (!pendingOpenAfterAuthRef.current) return;
@@ -137,9 +217,9 @@ export function AppConfigProvider({ children }: { children: ReactNode }) {
   }, [user]);
 
   const requirePremium = useCallback((action: () => void, subjectName?: string) => {
-    if (premiumEnabled) { action(); return; }
-    openPremiumGate(subjectName, action);
-  }, [premiumEnabled, openPremiumGate]);
+    if (premiumRef.current) { action(); return; }
+    void openPremiumGate(subjectName, action);
+  }, [openPremiumGate]);
 
   const value = useMemo(() => ({
     premiumEnabled, premiumLoading, daysRemaining, expiresAt, refreshPremium, requirePremium, openPremiumGate, openDownloadLimitGate,
