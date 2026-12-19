@@ -565,7 +565,11 @@ def main() -> int:
             else f"book-covers/edusocial_{digest[:24]}.jpg"
         )
         preview_url = None
-        tmp_preview = PREVIEW_TMP / f"{number:04d}.jpg"
+        # Content-addressed staging name: make_preview() skips rendering when
+        # the file is newer than the PDF. A number-based name collided with
+        # files left by an earlier run whose numbering differed, which served
+        # another document's preview under this PDF's hash (wrong thumbnails).
+        tmp_preview = PREVIEW_TMP / f"edusocial_{digest[:24]}.jpg"
         have_preview = make_preview(path, tmp_preview)
         if have_preview:
             preview_url = f"{BASE_URL}/{preview_key}"

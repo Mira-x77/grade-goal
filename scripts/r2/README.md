@@ -236,7 +236,28 @@ by decision — they have no R2 object, so there is nothing to serve or delete.
 | `scripts/r2/rekey.py` | moves the bucket to the exact Supabase Storage paths |
 | `scripts/r2/classify.py` | paper/book + subject/class/year rules, copied from the existing uploader |
 | `scripts/r2/fetch_missing.py` | re-downloads catalogue entries missing from `downloads/edusocial-books` |
+| `scripts/r2/verify_previews.py` | ORB-matches every R2 preview/cover against its PDF page 1 |
+| `scripts/r2/fix_previews.py` | re-renders mismatched previews from the R2 PDF and re-points the catalogue |
 | `src/services/staticCatalog.ts` | app-side loader for `papers.json` / `books.json` |
+
+## Preview thumbnail audit (19 Dec 2026)
+
+`scripts/r2/ingest_missing.py` used to stage previews as
+`ingest-previews/<number>.jpg`. `make_preview()` skips rendering when that
+file is newer than the PDF, so a re-run whose numbering had shifted reused a
+previous document's thumbnail and uploaded it under the new PDF's hash
+(`previews/edusocial_<hash24>.jpg`). Result: 140 of 443 unique paper previews
+and 62 of 397 unique book covers showed another document.
+
+- Staging names are now content-addressed (`edusocial_<hash24>.jpg`) in
+  `ingest_missing.py` and `publish.py`, so the cache shortcut can only ever hit
+  the same PDF.
+- The wrong objects were replaced under `..._v2.jpg` keys (immutable cache) and
+  `catalog/papers.json` / `catalog/books.json` were re-pointed to them.
+- Audit: `python scripts/r2/verify_previews.py [--books]`, fix:
+  `python scripts/r2/fix_previews.py [--books] --ids ... --execute`.
+  Genuine previews score 20–790 ORB/RANSAC inliers; wrong screenshots score
+  under 10. (The 19 watermarked-but-correct previews score 21–99.)
 
 ## Costs
 

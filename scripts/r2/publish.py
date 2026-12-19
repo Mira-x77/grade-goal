@@ -171,6 +171,13 @@ def preview_object_key(bid: int, kind: str, digest: str, layout: str) -> str:
 
 
 def make_preview(pdf: Path, dest: Path, width: int = 1000, quality: int = 78) -> bool:
+    """Render page 1 as a JPEG preview.
+
+    `dest` is treated as a cache keyed by content: callers must derive its
+    name from the PDF's content hash (or an id whose file never changes).
+    The mtime shortcut is only valid then. Numbering-based names are not safe:
+    a re-run with shifted numbering would reuse a previous document's preview.
+    """
     if dest.exists() and dest.stat().st_size > 0 and dest.stat().st_mtime >= pdf.stat().st_mtime:
         return True
     try:
@@ -231,7 +238,10 @@ def build(base_url: str, generate_previews: bool, preview_width: int = 1000,
         file_url = f"{base}/{key}"
 
         preview_key = preview_object_key(bid, kind, digest, layout)
-        preview_path = PREVIEW_DIR / f"{bid:04d}.jpg"
+        # Content-addressed staging file: make_preview() reuses an existing
+        # file when it is newer than the PDF, which is only correct when the
+        # name is tied to the PDF's hash rather than a mutable running number.
+        preview_path = PREVIEW_DIR / f"edusocial_{digest[:24]}.jpg"
         have_preview = False
         if generate_previews:
             t0 = time.time()
