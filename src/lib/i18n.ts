@@ -387,13 +387,7 @@ export const translations = {
     projectedAverage: "Projected Average",
 
     worstCase: "Worst case",
-    streakDays: "day streak",
     totalEntriesLogged: "entries logged",
-    bestStreak: "Best streak",
-    streakTitle: "Study streak",
-    daysStudied: "Days studied",
-    streakHowTo:
-      "Record at least one mark on a day to keep the streak going. Saved on your phone — works offline.",
     recentActivity: "Recent Activity",
     myGrades: "My Grades",
     simulateTrackGrades: "Simulate & track your grades",
@@ -1059,7 +1053,6 @@ export const translations = {
     encourageTough3: "Push through!",
     encourageTough4: "You can turn this around!",
     marksTracked: "{count} mark{plural} tracked",
-    bestStreakDays: "Best streak: {days} days",
     sentimentVeryPoor: "Very poor",
     sentimentPoor: "Poor",
     sentimentAverage: "Average",
@@ -1605,13 +1598,7 @@ export const translations = {
     projectedAverage: "Moyenne Projetée",
 
     worstCase: "Pire cas",
-    streakDays: "jours consécutifs",
     totalEntriesLogged: "notes saisies",
-    bestStreak: "Meilleure série",
-    streakTitle: "Série d'étude",
-    daysStudied: "Jours étudiés",
-    streakHowTo:
-      "Ajoutez au moins une note dans la journée pour faire vivre la série. Enregistrée sur votre téléphone — fonctionne hors ligne.",
     recentActivity: "Activité Récente",
     myGrades: "Mes Notes",
     simulateTrackGrades: "Simuler et suivre vos notes",
@@ -2263,7 +2250,6 @@ export const translations = {
     encourageTough3: "Continuez !",
     encourageTough4: "Vous pouvez vous en sortir !",
     marksTracked: "{count} note{plural} saisie{plural}",
-    bestStreakDays: "Meilleure série : {days} jours",
     sentimentVeryPoor: "Très faible",
     sentimentPoor: "Faible",
     sentimentAverage: "Moyen",

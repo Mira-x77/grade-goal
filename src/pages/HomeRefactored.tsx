@@ -10,7 +10,7 @@ import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Target, ChevronRight, ChevronDown, Plus, X, Settings as SettingsIcon, User, Crown, Bell, Lightbulb, GraduationCap, FileDown, PenLine, Trash2, Pencil, AlertTriangle } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
-import { loadState, saveState, getStreak, getHistory } from "@/lib/storage";
+import { loadState, saveState, getHistory } from "@/lib/storage";
 import { downloadService } from "@/services/downloadService";
 import { getAdapter } from "@/adapters/AdapterFactory";
 import { DashboardData } from "@/types/dashboard";
@@ -22,7 +22,6 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { useIsTablet } from "@/hooks/useIsTablet";
 
 const Home = () => {
-  const streak = getStreak();
   const history = getHistory();
   const { t, language } = useLanguage();
   const navigate = useNavigate();

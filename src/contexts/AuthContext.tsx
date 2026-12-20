@@ -205,7 +205,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         clearSignedInAccount();
         localStorage.removeItem("scoretarget_state");
         localStorage.removeItem("scoretarget_history");
-        localStorage.removeItem("scoretarget_streak");
         clearLocalSubscription();
       }
     });

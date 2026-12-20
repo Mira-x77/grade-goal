@@ -3,16 +3,13 @@ import { supabase } from "@/integrations/supabase/client";
 import {
   saveAppState as saveAppStateToCloud,
   saveHistoryEntryToCloud,
-  saveStreakToCloud,
 } from "@/services/hybridSyncService";
 import { ensureNigerianAssessments } from "@/lib/nigerian-defaults";
-import { localDayKey, withEffectiveStreak } from "@/lib/streak";
 import { playNotificationSound } from "@/lib/sound";
 import { mirrorToNative } from "@/lib/nativeStorage";
 
 const STORAGE_KEY = "scoretarget_state";
 const HISTORY_KEY = "scoretarget_history";
-const STREAK_KEY  = "scoretarget_streak";
 
 export interface HistoryEntry {
   id: string;
@@ -20,13 +17,6 @@ export interface HistoryEntry {
   subjectName: string;
   markType: "interro" | "dev" | "compo";
   value: number;
-}
-
-export interface StreakData {
-  currentStreak: number;
-  lastEntryDate: string | null;
-  totalEntries: number;
-  bestStreak: number;
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -152,7 +142,6 @@ export function addHistoryEntry(entry: Omit<HistoryEntry, "id">) {
   const historyJson = JSON.stringify(history);
   localStorage.setItem(HISTORY_KEY, historyJson);
   void mirrorToNative(HISTORY_KEY, historyJson);
-  updateStreak();
   playNotificationSound();
 
   // Fire-and-forget cloud write
@@ -174,56 +163,3 @@ export function getHistory(): HistoryEntry[] {
   }
 }
 
-// ─── Streak ───────────────────────────────────────────────────────────────────
-
-function updateStreak() {
-  const streak = getStreak();
-  const today = localDayKey();
-
-  if (streak.lastEntryDate === today) return;
-
-  const yesterday = localDayKey(new Date(Date.now() - 86400000));
-
-  if (streak.lastEntryDate === yesterday) {
-    streak.currentStreak += 1;
-  } else if (streak.lastEntryDate !== today) {
-    streak.currentStreak = 1;
-  }
-
-  streak.lastEntryDate = today;
-  streak.totalEntries += 1;
-  streak.bestStreak = Math.max(streak.bestStreak, streak.currentStreak);
-
-  const streakJson = JSON.stringify(streak);
-  localStorage.setItem(STREAK_KEY, streakJson);
-  void mirrorToNative(STREAK_KEY, streakJson);
-
-  // Fire-and-forget cloud write — the local copy above is the source of truth.
-  const userId = getCurrentUserId();
-  if (userId) {
-    saveStreakToCloud(userId, streak).catch((err) =>
-      console.warn("Cloud streak sync failed:", err)
-    );
-  }
-}
-
-export function getStreak(): StreakData {
-  const raw = localStorage.getItem(STREAK_KEY);
-  if (!raw)
-    return withEffectiveStreak({
-      currentStreak: 0,
-      lastEntryDate: null,
-      totalEntries: 0,
-      bestStreak: 0,
-    });
-  try {
-    return withEffectiveStreak(JSON.parse(raw) as StreakData);
-  } catch {
-    return {
-      currentStreak: 0,
-      lastEntryDate: null,
-      totalEntries: 0,
-      bestStreak: 0,
-    };
-  }
-}

@@ -11,14 +11,12 @@
  */
 
 import { AppState } from '@/types/exam';
-import { HistoryEntry, StreakData } from '@/lib/storage';
+import { HistoryEntry } from '@/lib/storage';
 import {
   saveAppStateToCloud as saveAppStateOld,
   loadAppStateFromCloud as loadAppStateOld,
   saveHistoryEntryToCloud,
   loadHistoryFromCloud,
-  saveStreakToCloud,
-  loadStreakFromCloud,
 } from './cloudSyncService';
 import {
   saveAppStateNormalized,
@@ -26,7 +24,6 @@ import {
   migrateUserToNormalized,
   isUserMigrated,
 } from './normalizedSyncService';
-import { mergeStreaks, withEffectiveStreak } from '@/lib/streak';
 
 // ─── Feature Flag ─────────────────────────────────────────────────────────────
 
@@ -97,13 +94,11 @@ export async function loadAppState(userId: string): Promise<AppState | null> {
   }
 }
 
-// ─── History & Streak (unchanged, still use old tables) ──────────────────────
+// ─── History (unchanged, still use old tables) ───────────────────────────────
 
 export {
   saveHistoryEntryToCloud,
   loadHistoryFromCloud,
-  saveStreakToCloud,
-  loadStreakFromCloud,
 };
 
 // ─── Full Restore ─────────────────────────────────────────────────────────────
@@ -111,18 +106,6 @@ export {
 export interface CloudUserData {
   appState: AppState | null;
   history: HistoryEntry[];
-  streak: StreakData;
-}
-
-/** Read the device copy of the streak, if any. Never hits the network. */
-function readLocalStreak(): StreakData | null {
-  const raw = localStorage.getItem('scoretarget_streak');
-  if (!raw) return null;
-  try {
-    return JSON.parse(raw) as StreakData;
-  } catch {
-    return null;
-  }
 }
 
 export async function restoreUserData(userId: string): Promise<CloudUserData> {
@@ -131,14 +114,13 @@ export async function restoreUserData(userId: string): Promise<CloudUserData> {
     const restorePromise = Promise.all([
       loadAppState(userId),
       loadHistoryFromCloud(userId),
-      loadStreakFromCloud(userId),
     ]);
 
-    const timeoutPromise = new Promise<[AppState | null, HistoryEntry[], StreakData]>((_, reject) =>
+    const timeoutPromise = new Promise<[AppState | null, HistoryEntry[]]>((_, reject) =>
       setTimeout(() => reject(new Error('Restore timeout')), 3000)
     );
 
-    const [appState, history, cloudStreak] = await Promise.race([restorePromise, timeoutPromise]);
+    const [appState, history] = await Promise.race([restorePromise, timeoutPromise]);
 
     // Hydrate localStorage cache
     if (appState) {
@@ -159,36 +141,12 @@ export async function restoreUserData(userId: string): Promise<CloudUserData> {
       localStorage.setItem('scoretarget_history', JSON.stringify(history));
     }
 
-    // Streak stays local-first: keep the furthest record of the two copies
-    // so signing in (or being offline) can never reset a real streak.
-    const localStreak = readLocalStreak();
-    const streak = localStreak
-      ? mergeStreaks(withEffectiveStreak(localStreak), cloudStreak)
-      : cloudStreak;
-    localStorage.setItem('scoretarget_streak', JSON.stringify(streak));
-
-    const cloudIsBehind =
-      streak.currentStreak !== cloudStreak.currentStreak ||
-      streak.bestStreak !== cloudStreak.bestStreak ||
-      streak.totalEntries !== cloudStreak.totalEntries ||
-      streak.lastEntryDate !== cloudStreak.lastEntryDate;
-    if (cloudIsBehind) {
-      void saveStreakToCloud(userId, streak).catch((err) =>
-        console.warn('Failed to sync merged streak:', err)
-      );
-    }
-
-    return { appState, history, streak };
+    return { appState, history };
   } catch (error) {
     console.warn('Restore failed or timed out, returning local data:', error);
-    // Keep whatever the device already has — no server needed for the streak.
-    const localStreak = readLocalStreak();
     return {
       appState: null,
       history: [],
-      streak: localStreak
-        ? withEffectiveStreak(localStreak)
-        : { currentStreak: 0, lastEntryDate: null, totalEntries: 0, bestStreak: 0 },
     };
   }
 }
@@ -198,7 +156,6 @@ export async function restoreUserData(userId: string): Promise<CloudUserData> {
 export async function pushLocalData(userId: string): Promise<void> {
   const rawState = localStorage.getItem('scoretarget_state');
   const rawHistory = localStorage.getItem('scoretarget_history');
-  const rawStreak = localStorage.getItem('scoretarget_streak');
 
   const promises: Promise<void>[] = [];
 
@@ -207,15 +164,6 @@ export async function pushLocalData(userId: string): Promise<void> {
       const state = JSON.parse(rawState) as AppState;
       promises.push(saveAppState(userId, state).catch(err => {
         console.warn('Failed to save app state:', err);
-      }));
-    } catch { /* ignore parse errors */ }
-  }
-
-  if (rawStreak) {
-    try {
-      const streak = withEffectiveStreak(JSON.parse(rawStreak) as StreakData);
-      promises.push(saveStreakToCloud(userId, streak).catch(err => {
-        console.warn('Failed to save streak:', err);
       }));
     } catch { /* ignore parse errors */ }
   }

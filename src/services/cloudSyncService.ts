@@ -6,8 +6,7 @@
 
 import { supabase } from '@/integrations/supabase/client';
 import { AppState, GradingSystem } from '@/types/exam';
-import { HistoryEntry, StreakData } from '@/lib/storage';
-import { mergeStreaks, withEffectiveStreak } from '@/lib/streak';
+import { HistoryEntry } from '@/lib/storage';
 
 type AcademicSystem = 'APC' | 'NIGERIAN';
 
@@ -66,7 +65,6 @@ export async function syncUserProfileToCloud(userId: string, state: AppState): P
 export interface CloudUserData {
   appState: AppState | null;
   history: HistoryEntry[];
-  streak: StreakData;
 }
 
 // ─── Timeout helper ───────────────────────────────────────────────────────────
@@ -161,37 +159,6 @@ export async function loadHistoryFromCloud(userId: string): Promise<HistoryEntry
   }));
 }
 
-// ─── Streak ───────────────────────────────────────────────────────────────────
-
-export async function saveStreakToCloud(userId: string, streak: StreakData): Promise<void> {
-  const { error } = await withTimeout(supabase.rpc('upsert_user_streak', {
-    p_user_id: userId,
-    p_current: streak.currentStreak,
-    p_best: streak.bestStreak,
-    p_total: streak.totalEntries,
-    p_last_date: streak.lastEntryDate ?? null,
-  }));
-  if (error) throw error;
-}
-
-export async function loadStreakFromCloud(userId: string): Promise<StreakData> {
-  const { data, error } = await withTimeout(supabase
-    .from('user_streak')
-    .select('current_streak, best_streak, total_entries, last_entry_date')
-    .eq('user_id', userId)
-    .maybeSingle());
-
-  if (error) throw error;
-  if (!data) return { currentStreak: 0, lastEntryDate: null, totalEntries: 0, bestStreak: 0 };
-
-  return {
-    currentStreak: data.current_streak,
-    bestStreak: data.best_streak,
-    totalEntries: data.total_entries,
-    lastEntryDate: data.last_entry_date ?? null,
-  };
-}
-
 // ─── Full Restore (on login / new device) ─────────────────────────────────────
 
 /**
@@ -199,10 +166,9 @@ export async function loadStreakFromCloud(userId: string): Promise<StreakData> {
  * Returns the full cloud data so callers can update React state.
  */
 export async function restoreUserDataFromCloud(userId: string): Promise<CloudUserData> {
-  const [appState, history, cloudStreak] = await Promise.all([
+  const [appState, history] = await Promise.all([
     loadAppStateFromCloud(userId),
     loadHistoryFromCloud(userId),
-    loadStreakFromCloud(userId),
   ]);
 
   // Hydrate localStorage cache
@@ -213,20 +179,7 @@ export async function restoreUserDataFromCloud(userId: string): Promise<CloudUse
     localStorage.setItem('scoretarget_history', JSON.stringify(history));
   }
 
-  // Never let a cloud copy (possibly empty) erase a local streak.
-  let localStreak: StreakData | null = null;
-  const rawStreak = localStorage.getItem('scoretarget_streak');
-  if (rawStreak) {
-    try {
-      localStreak = JSON.parse(rawStreak) as StreakData;
-    } catch { /* ignore parse errors */ }
-  }
-  const streak = localStreak
-    ? mergeStreaks(withEffectiveStreak(localStreak), cloudStreak)
-    : cloudStreak;
-  localStorage.setItem('scoretarget_streak', JSON.stringify(streak));
-
-  return { appState, history, streak };
+  return { appState, history };
 }
 
 // ─── Full Push (upload local data to cloud, e.g. after offline session) ───────
@@ -238,7 +191,6 @@ export async function restoreUserDataFromCloud(userId: string): Promise<CloudUse
 export async function pushLocalDataToCloud(userId: string): Promise<void> {
   const rawState = localStorage.getItem('scoretarget_state');
   const rawHistory = localStorage.getItem('scoretarget_history');
-  const rawStreak = localStorage.getItem('scoretarget_streak');
 
   const promises: Promise<void>[] = [];
 
@@ -246,13 +198,6 @@ export async function pushLocalDataToCloud(userId: string): Promise<void> {
     try {
       const state = JSON.parse(rawState) as AppState;
       promises.push(saveAppStateToCloud(userId, state));
-    } catch { /* ignore parse errors */ }
-  }
-
-  if (rawStreak) {
-    try {
-      const streak = JSON.parse(rawStreak) as StreakData;
-      promises.push(saveStreakToCloud(userId, streak));
     } catch { /* ignore parse errors */ }
   }
 

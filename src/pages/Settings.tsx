@@ -135,7 +135,6 @@ const Settings = () => {
     }
     localStorage.removeItem("scoretarget_state");
     localStorage.removeItem("scoretarget_history");
-    localStorage.removeItem("scoretarget_streak");
     localStorage.removeItem("scoretarget_tour_seen");
 
     // Delete cloud history for signed-in users

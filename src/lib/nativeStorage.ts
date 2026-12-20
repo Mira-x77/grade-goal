@@ -6,7 +6,6 @@ const isNative = Capacitor.isNativePlatform();
 const KEYS = [
   "scoretarget_state",
   "scoretarget_history",
-  "scoretarget_streak",
   "gostudy_accent",
   "scoretarget_tour_seen",
   "guest_mode",
