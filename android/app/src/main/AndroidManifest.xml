@@ -107,6 +107,14 @@
         </provider>
     </application>
 
+    <!-- Explicitly support every screen size and density (no implicit filtering) -->
+    <supports-screens
+        android:smallScreens="true"
+        android:normalScreens="true"
+        android:largeScreens="true"
+        android:xlargeScreens="true"
+        android:anyDensity="true" />
+
     <!-- Keep installable on phones/tablets without optional hardware (Play filters on required=true) -->
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
@@ -129,7 +137,7 @@
     <!-- Android 13+ PDFs: use the system file picker / VIEW grant (no READ_MEDIA_DOCUMENTS). -->
 
     <!-- Push / local notifications (Android 13+) -->
-    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" android:minSdkVersion="33" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <!-- Vibrate for haptic feedback -->
     <uses-permission android:name="android.permission.VIBRATE" />

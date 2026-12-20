@@ -1,5 +1,9 @@
 ext {
-    minSdkVersion = 24
+    // Android 6.0 (API 23) floor: broadest safe floor for the Capacitor 8
+    // WebView bridge (Capacitor 7's certified floor). Cordova 11 is pinned
+    // below because Cordova 12+ / 14 require API 24, which would hide the
+    // app from Android 6.0 devices.
+    minSdkVersion = 23
     compileSdkVersion = 36
     targetSdkVersion = 36
     androidxActivityVersion = '1.11.0'
@@ -12,5 +16,5 @@ ext {
     junitVersion = '4.13.2'
     androidxJunitVersion = '1.3.0'
     androidxEspressoCoreVersion = '3.7.0'
-    cordovaAndroidVersion = '14.0.1'
+    cordovaAndroidVersion = '11.0.0'
 }
