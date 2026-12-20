@@ -10,25 +10,13 @@
 @font-face { font-family: "Nunito"; src: url("/public/fonts/nunito-800.woff2") format("woff2"); font-weight: 800; font-display: block; }
 @font-face { font-family: "Nunito"; src: url("/public/fonts/nunito-900.woff2") format("woff2"); font-weight: 900; font-display: block; }
 
-:root {
-  --paper: #fffbf8;
-  --ink: #1b1418;
-  --muted: #736a70;
-  --coral: #ff5b3d;
-  --rose: #ff3e78;
-  --peach: #ffb38f;
-  --gold: #ffb347;
-  --green: #25d366;
-  --line: rgba(95, 46, 26, 0.09);
-}
-
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
-html, body { width: 1080px; height: 1620px; overflow: hidden; background: var(--paper); }
+html, body { width: 1080px; height: 1080px; overflow: hidden; background: #5c0812; }
 
 body {
   font-family: "Nunito", "Segoe UI", system-ui, sans-serif;
-  color: var(--ink);
+  color: #fffaf4;
   -webkit-font-smoothing: antialiased;
   text-rendering: geometricPrecision;
 }
@@ -36,88 +24,129 @@ body {
 .canvas {
   position: relative;
   width: 1080px;
-  height: 1620px;
+  height: 1080px;
   overflow: hidden;
   isolation: isolate;
+  background-color: #5c0812;
+  background-image: url("assets/xmas-backdrop.jpg");
+  background-size: cover;
+  background-position: center 44%;
+  background-repeat: no-repeat;
+}
+
+/* cinematic red vignette for crisp text over the backdrop */
+.canvas::before {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
   background:
-    radial-gradient(680px 520px at 82% -6%, rgba(255, 214, 190, 0.55), transparent 68%),
-    radial-gradient(620px 460px at 8% 12%, rgba(255, 226, 236, 0.7), transparent 70%),
-    linear-gradient(180deg, #fffdfb 0%, #fffaf6 55%, #fff6f1 100%);
+    radial-gradient(85% 70% at 50% 44%, rgba(60, 0, 8, 0) 40%, rgba(44, 0, 7, 0.38) 100%),
+    linear-gradient(180deg, rgba(40, 0, 6, 0.22) 0%, rgba(40, 0, 6, 0) 24%, rgba(40, 0, 6, 0) 70%, rgba(30, 0, 5, 0.46) 100%);
+}
+/* warm bloom behind the content */
+.canvas::after {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: radial-gradient(560px 460px at 52% 48%, rgba(255, 176, 104, 0.16), rgba(255, 160, 90, 0) 100%);
 }
 
-/* paper grain */
-.grain {
-  position: absolute; inset: 0; z-index: 60; pointer-events: none; opacity: 0.35; mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.45  0 0 0 0 0.3  0 0 0 0 0.25  0 0 0 0.06 0'/></filter><rect width='180' height='180' filter='url(%23n)'/></svg>");
+/* ───────── big Christmas app icon (transparent wreath) ───────── */
+.big-icon {
+  position: absolute; z-index: 20; right: 34px; top: 10px;
+  width: 318px; height: 318px; display: block;
+  transform: rotate(3.5deg);
+  filter:
+    drop-shadow(0 22px 30px rgba(16, 0, 4, 0.6))
+    drop-shadow(0 0 34px rgba(255, 182, 106, 0.28));
 }
 
-/* ───────── brand lockup ───────── */
-.brand {
-  position: absolute; z-index: 40; top: 46px; left: 0; right: 0;
-  display: flex; align-items: center; justify-content: center; gap: 20px;
-}
-.brand-icon {
-  width: 86px; height: 86px; border-radius: 26px; display: block;
-  box-shadow: 0 14px 30px rgba(196, 66, 86, 0.26), 0 3px 0 rgba(120, 30, 50, 0.1);
-}
-.brand-text { display: flex; flex-direction: column; justify-content: center; }
+/* ───────── brand wordmark ───────── */
+.brand { position: absolute; z-index: 22; left: 44px; top: 34px; }
 .brand-word {
-  font-size: 48px; font-weight: 900; letter-spacing: -0.02em; line-height: 0.95;
+  font-size: 80px; font-weight: 900; letter-spacing: -0.03em; line-height: 0.92;
+  color: #fffaf4;
+  text-shadow: 0 5px 20px rgba(40, 0, 5, 0.5);
 }
-.brand-word span { color: var(--coral); }
+.brand-word span { color: #ffd27a; }
 .brand-tag {
-  margin-top: 7px; font-size: 13px; font-weight: 800; letter-spacing: 0.22em;
-  text-transform: uppercase; color: #a1887f;
+  margin-top: 10px; font-size: 13px; font-weight: 800; letter-spacing: 0.19em;
+  text-transform: uppercase; color: #ffd9ad;
+  text-shadow: 0 3px 12px rgba(40, 0, 5, 0.45);
 }
 
-/* ───────── hero ───────── */
-.hero { position: absolute; inset: 0; z-index: 1; }
-
-.glow-main {
-  position: absolute; left: 50%; top: 520px; width: 1020px; height: 940px;
-  transform: translate(-50%, -50%);
-  background: radial-gradient(closest-side, #ffc19f 0%, #ffd3ba 34%, #ffe4d4 58%, rgba(255, 241, 232, 0) 100%);
-  opacity: 0.92;
+/* ───────── topic ───────── */
+.topic { position: absolute; z-index: 25; left: 462px; top: 346px; width: 580px; }
+.headline {
+  font-size: 69px; font-weight: 900; letter-spacing: -0.04em; line-height: 0.95;
+  color: #fffaf4;
+  text-shadow: 0 5px 22px rgba(40, 0, 5, 0.5);
 }
-.glow-pink {
-  position: absolute; left: 90px; top: 640px; width: 520px; height: 520px;
-  background: radial-gradient(closest-side, rgba(255, 150, 190, 0.5), rgba(255, 190, 215, 0) 100%);
-  filter: blur(6px);
-}
-.glow-gold {
-  position: absolute; right: 30px; top: 200px; width: 480px; height: 480px;
-  background: radial-gradient(closest-side, rgba(255, 207, 120, 0.55), rgba(255, 220, 170, 0) 100%);
+.headline .grad {
+  display: block;
+  background: linear-gradient(100deg, #fff5d6 0%, #ffd98c 46%, #ffb347 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 5px 12px rgba(40, 0, 5, 0.45));
+  padding-bottom: 6px; margin-bottom: -6px;
 }
 
-/* subtle snowflakes / sparkles in hero */
-.flake { position: absolute; z-index: 2; opacity: 0.85; }
-.spark { position: absolute; z-index: 3; }
+/* ───────── Google Play badge ───────── */
+.play-wrap { position: absolute; z-index: 25; left: 464px; top: 596px; }
+.play-badge {
+  display: block; width: 356px; height: auto;
+  border-radius: 12px;
+  box-shadow: 0 20px 36px -10px rgba(18, 0, 4, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.10);
+}
 
-/* ───────── phone ───────── */
+/* ───────── WhatsApp contact ───────── */
+.contact-wrap { position: absolute; z-index: 25; left: 464px; top: 790px; }
+.contact-label {
+  display: flex; align-items: center; gap: 9px;
+  font-size: 14px; font-weight: 900; letter-spacing: 0.155em; text-transform: uppercase;
+  color: #ffd9a6; text-shadow: 0 3px 12px rgba(40, 0, 5, 0.55);
+}
+.contact-label svg { flex: none; }
+.contact {
+  margin-top: 12px; display: inline-flex; align-items: center; gap: 14px;
+  padding: 11px 25px 11px 12px; border-radius: 999px;
+  background: linear-gradient(180deg, #fffdfa 0%, #fff5ec 100%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 22px 40px -12px rgba(18, 0, 4, 0.7), 0 6px 14px rgba(18, 0, 4, 0.28), inset 0 1px 0 #ffffff;
+}
+.contact-icon {
+  width: 56px; height: 56px; border-radius: 50%; flex: none;
+  background: linear-gradient(150deg, #4be57f, #1fbf58); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 8px 16px rgba(31, 191, 88, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+.contact-text { display: flex; flex-direction: column; align-items: flex-start; text-align: left; }
+.contact-sub { font-size: 11.5px; font-weight: 900; letter-spacing: 0.14em; text-transform: uppercase; color: #c2412b; line-height: 1; }
+.contact-number {
+  margin-top: 5px; font-size: 32px; font-weight: 900; letter-spacing: -0.015em; line-height: 1;
+  color: #1b1418; white-space: nowrap;
+}
+
+/* ───────── phone mockup ───────── */
 .phone-wrap {
-  position: absolute; z-index: 8; left: 50%; top: 164px;
-  width: 382px; height: 826px; margin-left: -191px;
+  position: absolute; z-index: 15; left: 34px; top: 172px;
+  width: 382px; height: 827px;
   transform: rotate(-4deg);
   transform-origin: 50% 50%;
 }
 .phone-halo {
-  position: absolute; left: -80px; right: -80px; top: -50px; bottom: -70px;
-  background: radial-gradient(closest-side, rgba(255, 186, 146, 0.55), rgba(255, 205, 178, 0) 78%);
-  filter: blur(10px);
+  position: absolute; left: -80px; right: -80px; top: -60px; bottom: -60px;
+  background: radial-gradient(closest-side, rgba(255, 176, 112, 0.28), rgba(255, 176, 112, 0) 78%);
+  filter: blur(8px);
 }
 .phone {
-  position: relative; width: 382px; height: 826px;
-  border: 11px solid #17131a; border-radius: 60px;
+  position: relative; width: 382px; height: 827px;
+  border: 10px solid #17131a; border-radius: 58px;
   background: #17131a; overflow: hidden;
   box-shadow:
-    0 46px 80px -18px rgba(122, 45, 28, 0.5),
-    0 24px 40px -12px rgba(255, 96, 64, 0.28),
+    0 44px 72px -16px rgba(16, 0, 4, 0.8),
+    0 20px 36px -12px rgba(255, 96, 64, 0.22),
     inset 0 0 0 2px rgba(255, 255, 255, 0.16),
     0 0 0 1px rgba(30, 16, 20, 0.9);
 }
 .phone::before {
   content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none;
-  border-radius: 49px;
+  border-radius: 48px;
   box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.22), inset 0 22px 34px -18px rgba(255, 255, 255, 0.28);
   background: linear-gradient(118deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.04) 22%, transparent 40%);
 }
@@ -126,293 +155,61 @@ body {
   border-radius: 48px;
 }
 .island {
-  position: absolute; z-index: 8; top: 15px; left: 50%; transform: translateX(-50%);
-  width: 108px; height: 31px; border-radius: 999px; background: #17131a;
-}
-
-/* ───────── floating cards ───────── */
-.card {
-  position: absolute; z-index: 20;
-  background: rgba(255, 255, 255, 0.96);
-  border: 1.5px solid rgba(255, 255, 255, 0.9);
-  outline: 1px solid rgba(120, 60, 40, 0.07);
-  border-radius: 28px;
-  box-shadow: 0 22px 44px -14px rgba(110, 45, 28, 0.32), 0 4px 12px rgba(110, 45, 28, 0.08);
-}
-
-/* grade card */
-.card-grade {
-  left: 38px; top: 254px; width: 252px; padding: 20px 22px 19px;
-  transform: rotate(-5.5deg);
-}
-.cg-top { display: flex; align-items: center; gap: 10px; }
-.cg-dot {
-  width: 30px; height: 30px; border-radius: 10px; background: #fff0dc;
-  display: flex; align-items: center; justify-content: center; color: #f07818; flex: none;
-}
-.cg-label { font-size: 12.5px; font-weight: 900; letter-spacing: 0.11em; text-transform: uppercase; color: #8b7d80; }
-.cg-value { margin-top: 10px; display: flex; align-items: baseline; gap: 4px; }
-.cg-value b { font-size: 54px; font-weight: 900; letter-spacing: -0.045em; line-height: 0.9; color: #1b1418; }
-.cg-value span { font-size: 22px; font-weight: 800; color: #a59a9d; }
-.cg-bar { margin-top: 14px; height: 9px; border-radius: 999px; background: #f2e8e2; overflow: hidden; }
-.cg-bar i { display: block; width: 78%; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #ff8a2a, #ff5a36); }
-.cg-foot { margin-top: 10px; display: flex; justify-content: space-between; font-size: 13.5px; font-weight: 800; color: #8b7d80; }
-.cg-foot em { font-style: normal; color: #f07818; }
-
-/* promo gift card */
-.card-gift {
-  right: 34px; top: 212px; width: 292px; padding: 20px 22px 20px;
-  transform: rotate(5deg);
-  background: linear-gradient(135deg, #ff7a3d 0%, #ff4d58 48%, #ff2f7c 100%);
-  border: 1.5px solid rgba(255, 255, 255, 0.28);
-  outline: none;
-  box-shadow: 0 24px 46px -12px rgba(255, 70, 80, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-  color: #fff;
-}
-.cgift-top { display: flex; align-items: center; justify-content: space-between; }
-.cgift-kicker { font-size: 12.5px; font-weight: 900; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.92; }
-.cgift-icon {
-  width: 38px; height: 38px; border-radius: 12px; background: rgba(255, 255, 255, 0.22);
-  display: flex; align-items: center; justify-content: center; flex: none;
-}
-.cgift-big { margin-top: 12px; font-size: 40px; font-weight: 900; letter-spacing: -0.035em; line-height: 0.96; }
-.cgift-sub { margin-top: 9px; font-size: 15px; font-weight: 700; opacity: 0.9; }
-
-/* library card */
-.card-lib {
-  right: 34px; top: 548px; width: 286px; padding: 18px 20px;
-  transform: rotate(4deg);
-  display: flex; align-items: center; gap: 14px;
-}
-.clib-icon {
-  width: 54px; height: 54px; border-radius: 17px; flex: none;
-  background: linear-gradient(145deg, #ffe6b8, #ffd08a); color: #a8580c;
-  display: flex; align-items: center; justify-content: center;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
-}
-.clib-title { font-size: 22px; font-weight: 900; letter-spacing: -0.02em; line-height: 1; }
-.clib-sub { margin-top: 5px; font-size: 15px; font-weight: 700; color: #85787b; line-height: 1.2; }
-.clib-sub b { color: #ff5b3d; font-weight: 900; }
-
-/* whatsapp card */
-.card-wa {
-  left: 38px; top: 796px; width: 286px; padding: 17px 20px;
-  transform: rotate(-3.5deg);
-  display: flex; align-items: center; gap: 14px;
-}
-.cwa-icon {
-  width: 54px; height: 54px; border-radius: 50%; flex: none;
-  background: linear-gradient(150deg, #4be57f, #1fbf58); color: #fff;
-  display: flex; align-items: center; justify-content: center;
-  box-shadow: 0 8px 16px rgba(31, 191, 88, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.45);
-}
-.cwa-title { font-size: 22px; font-weight: 900; letter-spacing: -0.02em; line-height: 1; }
-.cwa-sub { margin-top: 5px; font-size: 15px; font-weight: 700; color: #85787b; line-height: 1.2; }
-
-/* small confetti dots in hero */
-.orb { position: absolute; z-index: 4; border-radius: 50%; }
-.orb-1 { left: 28px; top: 650px; width: 26px; height: 26px; background: radial-gradient(circle at 32% 28%, #ffd9a8, #ff9d5c 60%, #e86c2c); box-shadow: 0 10px 18px rgba(200, 90, 30, 0.28); }
-.orb-2 { right: 46px; top: 836px; width: 20px; height: 20px; background: radial-gradient(circle at 32% 28%, #ffd9e4, #ff7fa4 60%, #e04c77); box-shadow: 0 8px 14px rgba(190, 50, 90, 0.25); }
-.orb-3 { left: 120px; top: 196px; width: 16px; height: 16px; background: radial-gradient(circle at 32% 28%, #fff0c4, #ffc24d 60%, #e29a22); box-shadow: 0 6px 12px rgba(190, 140, 20, 0.25); }
-
-/* ───────── bottom offer ───────── */
-.offer { position: absolute; z-index: 30; left: 0; right: 0; top: 992px; text-align: center; }
-
-.kicker {
-  display: inline-flex; align-items: center; gap: 11px;
-  padding: 11px 24px 11px 19px; border-radius: 999px;
-  background: rgba(255, 236, 228, 0.92);
-  border: 1.5px solid rgba(255, 122, 90, 0.28);
-  color: #c6412b; font-size: 17px; font-weight: 900; letter-spacing: 0.17em; text-transform: uppercase;
-  box-shadow: 0 8px 20px -10px rgba(200, 80, 50, 0.35);
-}
-.kicker svg { flex: none; }
-
-.headline {
-  margin-top: 20px;
-  font-size: 104px; font-weight: 900; letter-spacing: -0.045em; line-height: 0.92;
-  color: #1b1418;
-}
-.headline .grad {
-  display: block;
-  background: linear-gradient(96deg, #ff5a36 0%, #ff3e6e 52%, #ff5a8f 100%);
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-  padding-bottom: 8px; margin-bottom: -8px;
-}
-
-.sub {
-  margin: 20px auto 0; width: 850px;
-  font-size: 25px; font-weight: 600; line-height: 1.4; color: #6f666b;
-  text-wrap: balance;
-}
-.sub b { color: #2a1e22; font-weight: 900; }
-
-.contact {
-  position: absolute; z-index: 35; left: 50%; bottom: 62px; transform: translateX(-50%);
-  display: flex; align-items: center; gap: 20px;
-  padding: 16px 34px 16px 20px; border-radius: 999px;
-  background: linear-gradient(180deg, #241b20 0%, #171216 100%);
-  border: 1.5px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 26px 48px -16px rgba(48, 20, 16, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
-  color: #fff;
-}
-.contact-icon {
-  width: 66px; height: 66px; border-radius: 50%; flex: none;
-  background: linear-gradient(150deg, #4be57f, #1fbf58); color: #fff;
-  display: flex; align-items: center; justify-content: center;
-  box-shadow: 0 8px 18px rgba(31, 191, 88, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.5);
-}
-.contact-text { display: flex; flex-direction: column; align-items: flex-start; text-align: left; }
-.contact-label {
-  font-size: 12.5px; font-weight: 900; letter-spacing: 0.16em; text-transform: uppercase;
-  color: #ffb08f;
-}
-.contact-number {
-  margin-top: 4px; font-size: 37px; font-weight: 900; letter-spacing: -0.015em; line-height: 1;
-  white-space: nowrap;
-}
-.contact-arrow {
-  width: 48px; height: 48px; border-radius: 50%; flex: none; margin-left: 6px;
-  background: linear-gradient(135deg, #ff7a3d, #ff3e78); color: #fff;
-  display: flex; align-items: center; justify-content: center;
-  box-shadow: 0 8px 18px rgba(255, 80, 80, 0.36);
-}
-
-.footer {
-  position: absolute; z-index: 35; left: 0; right: 0; bottom: 26px; text-align: center;
-  font-size: 12.5px; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase;
-  color: #b09a99;
+  position: absolute; z-index: 8; top: 14px; left: 50%; transform: translateX(-50%);
+  width: 102px; height: 29px; border-radius: 999px; background: #17131a;
 }
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute">
-  <symbol id="flakeSym" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
-    <line x1="24" y1="4" x2="24" y2="44"/><line x1="6.7" y1="14" x2="41.3" y2="34"/><line x1="6.7" y1="34" x2="41.3" y2="14"/>
-    <path d="M19 9 L24 14 L29 9 M19 39 L24 34 L29 39 M8.4 22.5 L11.5 17.8 L7.2 14.8 M39.6 25.5 L36.5 30.2 L40.8 33.2 M8.4 25.5 L11.5 30.2 L7.2 33.2 M39.6 22.5 L36.5 17.8 L40.8 14.8"/>
-  </symbol>
-</svg>
 <div class="canvas">
-  <div class="grain"></div>
+  <!-- big transparent wreath icon -->
+  <img class="big-icon" src="assets/gostudy-christmas-icon.png" alt="Icône Go Study en décor de Noël" />
 
-  <!-- brand lockup -->
+  <!-- brand wordmark -->
   <header class="brand">
-    <img class="brand-icon" src="assets/gostudy-christmas-icon.png" alt="Icône Go Study en décor de Noël" />
-    <div class="brand-text">
-      <div class="brand-word">GO STUDY<span>!</span></div>
-      <div class="brand-tag">Réviser · Progresser · Réussir</div>
-    </div>
+    <div class="brand-word">GO STUDY<span>!</span></div>
+    <div class="brand-tag">Réviser · Progresser · Réussir</div>
   </header>
 
-  <main class="hero">
-    <div class="glow-pink"></div>
-    <div class="glow-gold"></div>
-    <div class="glow-main"></div>
-
-    <!-- snowflakes -->
-    <svg class="flake" style="left:52px;top:176px;color:#f3a58e" width="46" height="46"><use href="#flakeSym"/></svg>
-    <svg class="flake" style="right:64px;top:588px;opacity:.7;color:#f5b39e" width="38" height="38"><use href="#flakeSym"/></svg>
-    <svg class="flake" style="left:86px;top:912px;opacity:.65;color:#ffb6c8" width="32" height="32"><use href="#flakeSym"/></svg>
-    <svg class="flake" style="right:108px;top:150px;opacity:.75;color:#ffbf8f" width="30" height="30"><use href="#flakeSym"/></svg>
-
-    <!-- sparkles -->
-    <svg class="spark" style="left:300px;top:166px" width="26" height="26" viewBox="0 0 24 24" fill="#ffb347"><path d="M12 0c.8 7.2 4.8 11.2 12 12-7.2.8-11.2 4.8-12 12-.8-7.2-4.8-11.2-12-12C7.2 11.2 11.2 7.2 12 0Z"/></svg>
-    <svg class="spark" style="right:286px;top:430px" width="20" height="20" viewBox="0 0 24 24" fill="#ff8f6e"><path d="M12 0c.8 7.2 4.8 11.2 12 12-7.2.8-11.2 4.8-12 12-.8-7.2-4.8-11.2-12-12C7.2 11.2 11.2 7.2 12 0Z"/></svg>
-    <svg class="spark" style="left:326px;top:930px" width="22" height="22" viewBox="0 0 24 24" fill="#ff8f6e"><path d="M12 0c.8 7.2 4.8 11.2 12 12-7.2.8-11.2 4.8-12 12-.8-7.2-4.8-11.2-12-12C7.2 11.2 11.2 7.2 12 0Z"/></svg>
-    <svg class="spark" style="right:70px;top:920px" width="18" height="18" viewBox="0 0 24 24" fill="#ffc24d"><path d="M12 0c.8 7.2 4.8 11.2 12 12-7.2.8-11.2 4.8-12 12-.8-7.2-4.8-11.2-12-12C7.2 11.2 11.2 7.2 12 0Z"/></svg>
-
-    <span class="orb orb-1"></span>
-    <span class="orb orb-2"></span>
-    <span class="orb orb-3"></span>
-
-    <!-- phone -->
-    <div class="phone-wrap">
-      <div class="phone-halo"></div>
-      <div class="phone">
-        <img src="assets/home.png" alt="Écran d'accueil de l'application Go Study" />
-        <div class="island"></div>
-      </div>
-    </div>
-
-    <!-- grade card -->
-    <div class="card card-grade">
-      <div class="cg-top">
-        <span class="cg-dot">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M7 15l4-5 3 3 5-7"/></svg>
-        </span>
-        <span class="cg-label">Moyenne générale</span>
-      </div>
-      <div class="cg-value"><b>15.7</b><span>/20</span></div>
-      <div class="cg-bar"><i></i></div>
-      <div class="cg-foot"><span>Objectif 16/20</span><em>Très bien</em></div>
-    </div>
-
-    <!-- gift promo card -->
-    <div class="card card-gift">
-      <div class="cgift-top">
-        <span class="cgift-kicker">Cadeau de Noël</span>
-        <span class="cgift-icon">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8"/><path d="M12 8v13"/><path d="M12 8c-1.7 0-4.5-.4-4.5-2.5A2.2 2.2 0 0 1 9.7 3.3C11.5 3.3 12 6 12 8Zm0 0c1.7 0 4.5-.4 4.5-2.5A2.2 2.2 0 0 0 14.3 3.3C12.5 3.3 12 6 12 8Z"/></svg>
-        </span>
-      </div>
-      <div class="cgift-big">1 mois<br />offert</div>
-      <div class="cgift-sub">Votre code cadeau sur WhatsApp</div>
-    </div>
-
-    <!-- library card -->
-    <div class="card card-lib">
-      <span class="clib-icon">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 19.5Zm0 0A2.5 2.5 0 0 0 6.5 22H20v-4"/><path d="M8 7h8M8 11h6"/></svg>
-      </span>
-      <div>
-        <div class="clib-title">Bibliothèque</div>
-        <div class="clib-sub"><b>450 sujets</b> &amp; 416 livres</div>
-      </div>
-    </div>
-
-    <!-- whatsapp card -->
-    <div class="card card-wa">
-      <span class="cwa-icon">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.71.306 1.263.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
-      </span>
-      <div>
-        <div class="cwa-title">Code cadeau</div>
-        <div class="cwa-sub">Envoyé sur WhatsApp</div>
-      </div>
-    </div>
-  </main>
-
-  <!-- offer -->
-  <section class="offer">
-    <div class="kicker">
-      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#e0553a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5M5 10l3.2-.6L7.6 6.2M19 14l-3.2.6.6 3.2M19 10l-3.2-.6.6-3.2M5 14l3.2.6-.6 3.2"/></svg>
-      Offre de Noël · Décembre uniquement
-    </div>
+  <!-- topic -->
+  <section class="topic">
     <h1 class="headline">
       <span class="grad">Un mois offert</span>
       pour réviser<br />
       tout décembre.
     </h1>
-    <p class="sub">
-      Téléchargez l'application, puis écrivez-nous sur WhatsApp pour recevoir votre code : <b>1 mois d'essai premium offert</b> pour les fêtes.
-    </p>
   </section>
 
-  <!-- contact -->
-  <div class="contact">
-    <span class="contact-icon">
-      <svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.71.306 1.263.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
-    </span>
-    <div class="contact-text">
-      <span class="contact-label">Recevez votre code sur WhatsApp</span>
-      <span class="contact-number">+228 93 33 03 35</span>
-    </div>
-    <span class="contact-arrow">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-    </span>
+  <!-- Google Play badge -->
+  <div class="play-wrap">
+    <img class="play-badge" src="assets/google-play-badge.svg" alt="Get it on Google Play" />
   </div>
 
-  <div class="footer">Go Study! · Offre festive · Décembre 2026</div>
+  <!-- contact -->
+  <div class="contact-wrap">
+    <div class="contact-label">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.71.306 1.263.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+      Recevez votre code sur WhatsApp
+    </div>
+    <div class="contact">
+      <span class="contact-icon">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.71.306 1.263.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+      </span>
+      <span class="contact-text">
+        <span class="contact-sub">Code cadeau</span>
+        <span class="contact-number">+228 93 33 03 35</span>
+      </span>
+    </div>
+  </div>
+
+  <!-- phone mockup -->
+  <div class="phone-wrap">
+    <div class="phone-halo"></div>
+    <div class="phone">
+      <img src="assets/home.png" alt="Écran d'accueil de l'application Go Study" />
+      <div class="island"></div>
+    </div>
+  </div>
 </div>
 </body>
 </html>

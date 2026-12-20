@@ -194,11 +194,8 @@ for name, c1, c2, c3, c4 in ball_defs:
         f'</radialGradient>'
     )
 
-# background & shadow
-parts.append(f'<rect width="{W}" height="{H}" fill="url(#bg)"/>')
-parts.append('<circle cx="360" cy="320" r="330" fill="url(#halo)"/>')
-parts.append('<ellipse cx="360" cy="628" rx="235" ry="34" fill="#7c2b48" opacity="0.32" filter="url(#blur16)"/>')
-parts.append('<ellipse cx="360" cy="632" rx="150" ry="18" fill="#611c36" opacity="0.26" filter="url(#blur8)"/>')
+# transparent background: only the wreath, ornaments, lights and app icon remain
+parts.append(f'<circle cx="{CX}" cy="{CY + 18}" r="246" fill="#3a0008" opacity="0.26" filter="url(#blur16)"/>')
 
 # soft snowflakes in corners (behind wreath)
 for (x, y, r, op) in [(78, 96, 27, 0.62), (650, 78, 22, 0.55), (60, 610, 19, 0.45),
@@ -366,7 +363,7 @@ html = f"""<!doctype html>
 <meta charset="utf-8">
 <title>Go Study — icône de Noël</title>
 <style>
-  html, body {{ margin: 0; width: {W}px; height: {H}px; overflow: hidden; background: #f6a9bd; }}
+  html, body {{ margin: 0; width: {W}px; height: {H}px; overflow: hidden; background: transparent; }}
   svg {{ display: block; width: {W}px; height: {H}px; }}
 </style>
 </head>

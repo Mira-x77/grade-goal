@@ -74,9 +74,15 @@ async function main() {
         if (ready) break;
       } catch {}
     }
+    if (f.omitBackground) {
+      await cdp.send("Emulation.setDefaultBackgroundColorOverride", { color: { r: 0, g: 0, b: 0, a: 0 } });
+    }
     await sleep(f.settle ?? 700);
     const info = await evalJs(`({w:innerWidth,h:innerHeight,sw:document.documentElement.scrollWidth,sh:document.documentElement.scrollHeight,fonts:document.fonts.status,imgs:[...document.images].filter(i=>!i.complete).length})`);
-    const png = await cdp.send("Page.captureScreenshot", { format: "png", fromSurface: true, captureBeyondViewport: false });
+    const png = await cdp.send("Page.captureScreenshot", { format: "png", fromSurface: true, captureBeyondViewport: false, omitBackground: !!f.omitBackground });
+    if (f.omitBackground) {
+      await cdp.send("Emulation.setDefaultBackgroundColorOverride", {});
+    }
     const file = path.join(OUT, f.name + ".png");
     fs.writeFileSync(file, Buffer.from(png.data, "base64"));
     console.log(f.name, JSON.stringify(info), "->", file);
