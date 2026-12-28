@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=1080, initial-scale=1" />
+<title>Go Study! — Play Store screenshot</title>
+<style>
+  @font-face {
+    font-family: 'Anton';
+    font-style: normal;
+    font-weight: 400;
+    font-display: block;
+    src: url('./fonts/anton-latin.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'DM Sans';
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: block;
+    src: url('./fonts/dmsans-latin.woff2') format('woff2');
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: var(--bg, #f5c842);
+  }
+  body {
+    font-family: 'DM Sans', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: geometricPrecision;
+  }
+
+  .slide {
+    --bg: #f5c842;
+    --ink: #161616;
+    --title: #161616;
+    --sub: #161616;
+    --chip-bg: #f7f0e4;
+    --chip-fg: #161616;
+    --frame-outer: #f7f0e4;
+    --frame-line: #161616;
+    --frame-ink: #161616;
+
+    position: relative;
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--ink);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .chip {
+    flex: none;
+    margin-top: 180px;
+    height: 88px;
+    padding: 0 54px;
+    border-radius: 999px;
+    background: var(--chip-bg);
+    color: var(--chip-fg);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 44px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  h1 {
+    flex: none;
+    margin-top: 52px;
+    padding: 0 40px;
+    font-family: 'Anton', Impact, sans-serif;
+    font-weight: 400;
+    font-size: 164px;
+    line-height: 0.88;
+    letter-spacing: 0.005em;
+    text-align: center;
+    text-transform: uppercase;
+    color: var(--title);
+    text-wrap: balance;
+  }
+
+  .sub {
+    flex: none;
+    margin-top: 46px;
+    max-width: 960px;
+    padding: 0;
+    font-size: 46px;
+    line-height: 1.24;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    text-align: center;
+    color: var(--sub);
+    text-wrap: balance;
+  }
+
+  .stage {
+    position: relative;
+    flex: none;
+    margin-top: 76px;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+  }
+
+  .phone {
+    position: relative;
+    width: 692px;
+    height: 1140px;
+    padding: 8px 8px 0;
+    border-radius: 96px 96px 0 0;
+    background: var(--frame-outer);
+    box-shadow: 0 0 0 8px var(--frame-line);
+  }
+
+  .phone-bezel {
+    width: 100%;
+    height: 100%;
+    padding: 13px 13px 0;
+    border-radius: 88px 88px 0 0;
+    background: var(--frame-ink);
+  }
+
+  .phone-screen {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 75px 75px 0 0;
+    background: #edeae5;
+  }
+
+  .phone-screen img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+  }
+
+  /* Loose hand-drawn highlight strokes on the top corners of the phone frame */
+  .phone-strokes {
+    position: absolute;
+    top: -34px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 792px;
+    height: 150px;
+    pointer-events: none;
+    overflow: visible;
+  }
+  .phone-strokes path {
+    fill: none;
+    stroke: var(--frame-line);
+    stroke-width: 8;
+    stroke-linecap: round;
+    opacity: 0.95;
+  }
+  .phone-strokes .light {
+    stroke: var(--frame-outer);
+    stroke-width: 9;
+    opacity: 1;
+  }
+
+  /* Small flat background accents, kept at the edges */
+  .accent {
+    position: absolute;
+    pointer-events: none;
+    color: var(--title);
+    opacity: 0.9;
+  }
+  .accent-left { left: 44px; bottom: 250px; }
+  .accent-right { right: 52px; bottom: 420px; }
+
+  .brand {
+    position: absolute;
+    top: 58px;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 14px;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--title);
+    opacity: 0.72;
+  }
+  .brand img {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    object-fit: cover;
+  }
+</style>
+</head>
+<body>
+  <div class="slide" id="slide">
+    <div class="brand"><img id="brand-icon" src="./assets/app-icon.jpeg" alt="" /><span>Go Study!</span></div>
+    <div class="chip" id="chip"></div>
+    <h1 id="title"></h1>
+    <p class="sub" id="sub"></p>
+    <div class="stage">
+      <div class="phone">
+        <svg class="phone-strokes" viewBox="0 0 792 150" aria-hidden="true">
+          <path class="light" d="M34 118 C 28 58, 62 22, 126 16" />
+          <path class="light" d="M758 118 C 764 58, 730 22, 666 16" />
+          <path d="M20 106 C 16 50, 46 10, 108 4" />
+          <path d="M772 106 C 776 50, 746 10, 684 4" />
+        </svg>
+        <div class="phone-bezel">
+          <div class="phone-screen">
+            <img id="screen" alt="" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const SLIDES = {
+    1: {
+      chip: "Grades",
+      title: "KNOW YOUR<br>AVERAGE",
+      sub: "Add your marks.<br>See your real APC average in seconds.",
+      screen: "./assets/screens/grades.jpg",
+      alt: "GoStudy home screen showing an APC average",
+      vars: {
+        "--bg": "#f5c842",
+        "--ink": "#161616",
+        "--title": "#161616",
+        "--sub": "#161616",
+        "--chip-bg": "#f7f0e4",
+        "--chip-fg": "#161616",
+        "--frame-outer": "#f7f0e4",
+        "--frame-line": "#161616",
+        "--frame-ink": "#161616",
+      },
+    },
+    2: {
+      chip: "Simulator",
+      title: "SIMULATE<br>YOUR EXAMS",
+      sub: "Test the marks you need before exam day.<br>Watch your average update live.",
+      screen: "./assets/screens/simulator.jpg",
+      alt: "GoStudy exam simulator showing a simulated APC average",
+      vars: {
+        "--bg": "#161616",
+        "--ink": "#161616",
+        "--title": "#f5c842",
+        "--sub": "#f4efe7",
+        "--chip-bg": "#f4efe7",
+        "--chip-fg": "#161616",
+        "--frame-outer": "#f4efe7",
+        "--frame-line": "#161616",
+        "--frame-ink": "#161616",
+      },
+    },
+    3: {
+      chip: "Target goal",
+      title: "HIT YOUR<br>TARGET",
+      sub: "Set your goal, track your progress,<br>and know what to study next.",
+      screen: "./assets/screens/target.jpg",
+      alt: "GoStudy profile screen showing the target average",
+      position: "center 30%",
+      vars: {
+        "--bg": "#efeae4",
+        "--ink": "#161616",
+        "--title": "#161616",
+        "--sub": "#161616",
+        "--chip-bg": "#f5c842",
+        "--chip-fg": "#161616",
+        "--frame-outer": "#ffffff",
+        "--frame-line": "#161616",
+        "--frame-ink": "#161616",
+      },
+    },
+    4: {
+      chip: "Library",
+      title: "YOUR WHOLE<br>LIBRARY",
+      sub: "Past papers, books and revision guides.<br>Download them for offline study.",
+      screen: "./assets/screens/library.jpg",
+      alt: "GoStudy library screen showing past papers and books",
+      vars: {
+        "--bg": "#a3ddf6",
+        "--ink": "#161616",
+        "--title": "#161616",
+        "--sub": "#161616",
+        "--chip-bg": "#f7f0e4",
+        "--chip-fg": "#161616",
+        "--frame-outer": "#f7f0e4",
+        "--frame-line": "#161616",
+        "--frame-ink": "#161616",
+      },
+    },
+  };
+
+  const params = new URLSearchParams(location.search);
+  const id = params.get("id") || "1";
+  const data = SLIDES[id];
+  if (!data) throw new Error("Unknown slide id: " + id);
+
+  const slide = document.getElementById("slide");
+  Object.entries(data.vars).forEach(([k, v]) => slide.style.setProperty(k, v));
+  document.documentElement.style.setProperty("--bg", data.vars["--bg"]);
+  document.getElementById("chip").textContent = data.chip;
+  document.getElementById("title").innerHTML = data.title;
+  const sub = document.getElementById("sub");
+  sub.innerHTML = data.sub;
+  const screen = document.getElementById("screen");
+  screen.src = data.screen;
+  screen.alt = data.alt;
+  screen.style.objectPosition = data.position || "top center";
+
+  // Fit the headline to the safe width if a line runs wide.
+  const fitHeadline = () => {
+    const title = document.getElementById("title");
+    title.style.fontSize = "";
+    const maxWidth = 980;
+    let size = 164;
+    while (title.scrollWidth > maxWidth && size > 110) {
+      size -= 2;
+      title.style.fontSize = size + "px";
+    }
+    const maxSubWidth = 940;
+    sub.style.fontSize = "";
+    let subSize = 46;
+    while (sub.scrollWidth > maxSubWidth && subSize > 38) {
+      subSize -= 1;
+      sub.style.fontSize = subSize + "px";
+    }
+  };
+  window.__ready = document.fonts.ready.then(() => {
+    fitHeadline();
+    return Promise.all(
+      [...document.images].map((img) =>
+        img.complete && img.naturalWidth > 0
+          ? true
+          : new Promise((resolve) => {
+              img.onload = () => { fitHeadline(); resolve(true); };
+              img.onerror = () => resolve(false);
+            })
+      )
+    ).then(() => {
+      fitHeadline();
+      return true;
+    });
+  });
+</script>
+</body>
+</html>

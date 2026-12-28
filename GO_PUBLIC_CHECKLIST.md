@@ -11,7 +11,7 @@
 ## 0. The 10 things that actually block "going public" today
 
 - [ ] **Upload the release** — `releases/GoStudy-1.3.10-v22/` AAB + mapping zip → Play Console → send to **Production 100%** (internal test first, 15 min).
-- [ ] **Play Store visual assets** — 1 feature graphic (1024×500, **missing**) + 4–8 fresh phone screenshots (1080×1920, raw captures exist at 780×1688).
+- [ ] **Play Store visual assets** — 1 feature graphic (1024×500, **missing**) + 4–8 fresh phone screenshots (1080×1920; 4 English frames ready at `presentations/playstore/screenshots/`).
 - [ ] **New Play listing copy** — current doc (`PLAY_STORE_RELEASE_CHECKLIST.md`) is stale **v1.2.0** (French/AEFE/Nigerian/75+ papers). Replace with 1.3.10 APC-only copy below.
 - [ ] **Store compliance forms** — Data safety, content rating, target audience **13+**, ads "No", app access, account deletion path + URL (app has sign-in accounts but **no in-app delete-account** — Play requires this).
 - [ ] **Payment collection decision** — no online gateway exists today. Launch with: **cash at school registry/partners** + **WhatsApp order → mobile money → manual code**. Confirm price grid.
@@ -57,7 +57,7 @@
 |---|---|---|
 | App icon | 512×512, 32-bit PNG | `[x]` `resources/icon.png` is 512×512 ARGB — upload/verify |
 | Feature graphic | 1024×500 PNG/JPG (24-bit, no alpha) | `[ ]` **MISSING — build** |
-| Phone screenshots | 4–8, 1080×1920 (9:16), PNG/JPG, max 8 MB each | `[ ]` raw 780×1688 captures exist at `cible-your-smart-grade-guide/src/assets/app/` |
+| Phone screenshots | 4–8, 1080×1920 (9:16), PNG/JPG, max 8 MB each | `[x]` 4 English frames at `presentations/playstore/screenshots/`; French set optional |
 | 7"/10" tablet screenshots | up to 8 each | `[ ]` optional — skip today; target phones only |
 | Promo video | YouTube URL | skip |
 
@@ -75,10 +75,10 @@
   4. Profil — Tle Série D · cible 14–20 · APC (Afrique de l'Ouest)
   5. (optional) Sujet PDF première page / lecteur hors ligne
   6. (optional) Emploi du temps / Feeds
-- [ ] **English set** — same frames with current English captures (exists in `src/assets/app/`); French default listing + English translation covers both.
-- [ ] Re-capture at 1080×1920 (or recompose 780×1688 into a 1080×1920 branded frame with short French caption). Each caption ≤ 5 words, real feature, e.g. « Moyenne APC en direct », « Simulez vos notes », « Sujets Tle D hors ligne », « Cible 14–20 ».
-- [ ] Keep captions legible at thumbnail (~230 px tall); no tiny text.
-- [ ] Save final set to `releases/GoStudy-1.3.10-v22/store/` and upload in Play Console.
+- [x] **English set** — 4 frames built at 1080×1920 in `presentations/playstore/screenshots/` (`01-grades`, `02-simulator`, `03-target`, `04-library`); French default listing + English translation covers both.
+- [ ] Re-capture at 1080×1920 or recompose into 1080×1920 framed flyers (done for EN; optional FR pass with short French captions). Each caption ≤ 5 words, real feature, e.g. « Moyenne APC en direct », « Simulez vos notes », « Sujets Tle D hors ligne », « Cible 14–20 ».
+- [x] Keep captions legible at thumbnail (~230 px tall); headline 164 px, subtitle 46 px.
+- [ ] Upload the final English set (`presentations/playstore/screenshots/*.png`) in Play Console, in order 01 → 04. (Checklist previously targeted `releases/GoStudy-1.3.10-v22/store/`.)
 
 ### 2.3 App content / compliance (Play Console → Policy → App content)
 - [ ] **Privacy policy:** `https://goostudy.vercel.app/privacy` (currently 200 OK).
@@ -157,7 +157,7 @@
 |---|---|---|
 | AAB v22 (1.3.10) + mapping zip + APK + notes | `releases/GoStudy-1.3.10-v22/` | `[x]` built & signed |
 | App icon 512×512 32-bit PNG | `resources/icon.png` | `[x]` ready for Play upload |
-| Current real app screenshots (780×1688) | `cible-your-smart-grade-guide/src/assets/app/app-{home,simulator,library,profile}.jpg` | `[x]` raw; needs 1080×1920 store framing |
+| Current real app screenshots (780×1688) | `cible-your-smart-grade-guide/src/assets/app/app-{home,simulator,library,profile}.jpg` | `[x]` raw; 4 branded 1080×1920 frames in `presentations/playstore/screenshots/` |
 | Feature graphic 1024×500 | — | `[ ]` **missing** |
 | Play listing copy 1.3.10 | — | `[ ]` **missing** (old doc is v1.2.0) |
 | Old 5-format flyer set | `presentations/flyers/` + `render/1x/` | `[!]` **stale**: shows streak 7 days, French + Nigerian GPA, "Android & Web", "60+ papers", old name/claims |
