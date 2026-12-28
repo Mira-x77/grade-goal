@@ -118,7 +118,7 @@ Each card includes:
   2. Go to Library → Subscription Badge
   3. Tap "I Have a Code"
   4. Enter code and activate
-- **Support contact**: WhatsApp +228 90676722
+- **Support contact**: WhatsApp +228 93330335
 
 ---
 
@@ -192,7 +192,7 @@ Possible additions:
 ## Support
 
 For issues or questions:
-- WhatsApp: +228 90676722
+- WhatsApp: +228 93330335
 - Admin Panel: Subscription Codes page
 - Check database: `subscription_codes` table
 

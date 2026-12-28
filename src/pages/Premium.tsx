@@ -20,7 +20,7 @@ import { FREE_SUBJECT_LIMIT } from "@/lib/premium-constants";
 import { APP_FEATURES } from "@/config/app-features";
 import { quotaEvents } from "@/lib/quotaEvents";
 
-const WHATSAPP_NUMBER = "22890676722";
+const WHATSAPP_NUMBER = "22893330335";
 
 function CompareRow({
   label,

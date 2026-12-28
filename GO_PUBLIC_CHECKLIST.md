@@ -3,7 +3,7 @@
 > **Created:** 26 Dec 2026 · **Deadline:** 27 Dec 2026 (24h)
 > **Release:** GoStudy **1.3.10** (versionCode **22**) · `com.gostudy.student` · Android 7.0+ (minSdk 24)
 > **Positioning:** APC grading + Tle D past papers & books · West Africa · **APC only** (JAMB/WAEC = "Coming soon")
-> **Live website:** https://goostudy.vercel.app · **Support:** WhatsApp **+228 90 67 67 22** · **Email:** techmira77@gmail.com
+> **Live website:** https://goostudy.vercel.app · **Support:** WhatsApp **+228 93 33 03 35** · **Email:** techmira77@gmail.com
 > **Notation:** `[x]` already built · `[ ]` to do today · `[!]` decision/risk to settle
 
 ---
@@ -17,7 +17,7 @@
 - [ ] **Payment collection decision** — no online gateway exists today. Launch with: **cash at school registry/partners** + **WhatsApp order → mobile money → manual code**. Confirm price grid.
 - [ ] **Code stock + end-to-end redemption test** — generate printable codes in admin panel, redeem ONE unused code on a signed-in non-anonymous account (never done live yet).
 - [ ] **Country availability** — set Play Console countries. Recommendation for today: **Togo first** (see §4).
-- [ ] **Standardize the WhatsApp number** — site/app use `+228 90 67 67 22`; old Christmas flyer uses `+228 93 33 03 35`. Pick one (use **90 67 67 22**) and fix every asset.
+- [ ] **Standardize the WhatsApp number** — site/app/flyers all use `+228 93 33 03 35`. Keep it everywhere.
 - [ ] **Redeploy the website** — prod currently serves an **old 14.4 MB APK**; current commit `e5c6e36` has 12.5 MB `1.3.10`. `vercel --prod` + verify.
 - [ ] **Launch kit** — fresh flyers + QR + FR/EN student group-chat messages + partner/registry pitch (copy blocks below).
 
@@ -101,7 +101,7 @@
 - Codes are generated in **admin panel** (`exam-library-admin` → subscription → generate/print codes) and stored in Supabase `subscription_codes`; printed as tear-off sheets.
 - App instructions (`How to get code`) tell students: **go to school registry/secretary**, say you use GoStudy, give your profile name, **pay the registry**, receive code, enter it in app.
 - Redemption needs a **signed-in (non-guest) account**; premium is server-enforced, **2-device limit**; expiry preserved.
-- Premium page also has a **"WhatsApp order" button** → `wa.me/22890676722`.
+- Premium page also has a **"WhatsApp order" button** → `wa.me/22893330335`.
 
 **Decide today (pick one primary, keep it simple):**
 - [ ] **Option A (recommended for 24h, 0 setup cost):** codes sold **for cash at school registry/partners** (printed sheets) + **WhatsApp direct order** → student pays **T-Money / Flooz (Togo mobile money)** to your merchant number → you verify → generate code in admin → send code. Track in a ledger.
@@ -109,7 +109,7 @@
 - [ ] **Option C (post-launch):** Google Play Billing subscriptions for in-app purchase (15% fee) if you want Play-native payments.
 - [ ] Confirm final price grid (1/3/6/12 months) and set it in admin → App Settings (matches `DEFAULT_CODE_PRICING`).
 - [ ] Confirm **who collects cash** (your number/agent), **receipt template**, refund/duplicate policy, and write it in Terms (currently Terms have **no payment/refund clause** — add one for paid codes, expiry, 2-device limit, no-sharing, lost code).
-- [ ] Prepare WhatsApp Business profile (name "GoStudy", number +228 90 67 67 22, FR/EN greeting + away message, order flow message in §7).
+- [ ] Prepare WhatsApp Business profile (name "GoStudy", number +228 93 33 03 35, FR/EN greeting + away message, order flow message in §7).
 - [ ] Stock: generate and print code sheets in admin **only from your own login**; record serial ranges per partner/registry; keep a simple sheet: date · name · phone · plan · amount · payment ref · code · sent (yes/no) · redeemed (yes/no).
 - [ ] **Live redemption test (P0):** signed-in non-guest test account + 1 unused code → Premium active + expiry correct + second phone blocked by 2-device limit + invalid code error. Use a test code; mark it as used/test in ledger.
 - [ ] [!] **Play policy risk:** a "buy a code on WhatsApp / mobile money" CTA inside the Play build can be read as steering to an external payment method for digital goods. Safe today: keep the in-app flow as **"I have a code / Enter code"** and sell the **prepaid code** as a voucher from schools/partners; if Play flags the WhatsApp purchase button, submit an update hiding purchase CTAs (redeem only). Do not link to a mobile-money checkout page inside the Play app until using Play Billing.
@@ -161,7 +161,7 @@
 | Feature graphic 1024×500 | — | `[ ]` **missing** |
 | Play listing copy 1.3.10 | — | `[ ]` **missing** (old doc is v1.2.0) |
 | Old 5-format flyer set | `presentations/flyers/` + `render/1x/` | `[!]` **stale**: shows streak 7 days, French + Nigerian GPA, "Android & Web", "60+ papers", old name/claims |
-| Christmas flyer (1080², 2160², PDF) | `presentations/flyers/christmas/render/` | `[!]` Dec-only offer, wrong number **93 33 03 35**, "1 mois offert" promise; valid until **31 Dec** or retire |
+| Christmas flyer (1080², 2160², PDF) | `presentations/flyers/christmas/render/` | `[!]` Dec-only offer, number **93 33 03 35** now correct, "1 mois offert" promise; valid until **31 Dec** or retire |
 | Website (live) | https://goostudy.vercel.app | `[!]` prod serves **old APK 14,461,749 B**; latest commit `1.3.10` APK = **12,536,141 B** (SHA-256 `721B7F36…62C846`) |
 | Access-code admin panel | `exam-library-admin/` (localhost 3001) | `[x]` generate/print 1/3/6/12-month codes |
 | Premium pricing default | 1,500 / 4,500 / 9,000 / 18,000 FCFA | `[x]` editable in admin |
@@ -273,7 +273,7 @@ GoStudy 1.3.10 — prêt pour la rentrée :
 ```
 💡 Besoin de télécharger plus de 5 sujets par mois ?
 Code prépayé GoStudy : 1 mois = 1 500 FCFA (3/6/12 mois dispo).
-Disponible au secrétariat de ton école ou sur WhatsApp : https://wa.me/22890676722
+Disponible au secrétariat de ton école ou sur WhatsApp : https://wa.me/22893330335
 ```
 
 **EN — WhatsApp / Telegram groups:**
@@ -293,7 +293,7 @@ Disponible au secrétariat de ton école ou sur WhatsApp : https://wa.me/2289067
 ```
 💡 Need more than 5 downloads a month?
 GoStudy prepaid code: 1 month = 1,500 FCFA (3/6/12 months available).
-Ask at your school registry or on WhatsApp: https://wa.me/22890676722
+Ask at your school registry or on WhatsApp: https://wa.me/22893330335
 ```
 
 **Status / Story caption (FR):**
@@ -318,14 +318,14 @@ Salut [Prénom] 👋 J'ai vu que tu prépares le BAC. GoStudy calcule ta moyenne
 ```
 **DM follow-up:**
 ```
-Tu as pu essayer GoStudy ? Si tu veux plus de 5 téléchargements par mois, un code 1 mois est à 1 500 FCFA — je peux t'aider ici : https://wa.me/22890676722
+Tu as pu essayer GoStudy ? Si tu veux plus de 5 téléchargements par mois, un code 1 mois est à 1 500 FCFA — je peux t'aider ici : https://wa.me/22893330335
 ```
 
 ### 7.5 Partner / school-registry outreach
 
 **School registry / partner pitch (FR, WhatsApp):**
 ```
-Bonjour [Nom], GoStudy est l'application APC utilisée par les élèves pour suivre leur moyenne et télécharger les sujets Tle D (5 téléchargements gratuits/mois). Nous proposons à votre établissement de vendre des codes prépayés à vos élèves (1 500 FCFA/mois, 3/6/12 mois), avec fiches de codes imprimées et affiche pour le secrétariat. Puis-je vous envoyer le document partenaire et passer 10 minutes cette semaine ? — [Votre nom], SkyDrake / GoStudy, WhatsApp +228 90 67 67 22.
+Bonjour [Nom], GoStudy est l'application APC utilisée par les élèves pour suivre leur moyenne et télécharger les sujets Tle D (5 téléchargements gratuits/mois). Nous proposons à votre établissement de vendre des codes prépayés à vos élèves (1 500 FCFA/mois, 3/6/12 mois), avec fiches de codes imprimées et affiche pour le secrétariat. Puis-je vous envoyer le document partenaire et passer 10 minutes cette semaine ? — [Votre nom], SkyDrake / GoStudy, WhatsApp +228 93 33 03 35.
 ```
 **Partner follow-up / launch share:**
 ```
@@ -344,13 +344,13 @@ Nous vous envoyons votre code d'accès GoStudy dès vérification. (Le code s'ac
 
 ## 8. Flyers / graphics to build today
 
-**Rules:** brand "Go Study! / GoStudy · a SkyDrake product" · APC only · Android 7+ · correct WhatsApp **+228 90 67 67 22** · current screenshots only (no streak, no French/AEFE/Nigerian systems, no "web version", no fake stats) · QR + Play link.
+**Rules:** brand "Go Study! / GoStudy · a SkyDrake product" · APC only · Android 7+ · correct WhatsApp **+228 93 33 03 35** · current screenshots only (no streak, no French/AEFE/Nigerian systems, no "web version", no fake stats) · QR + Play link.
 
-- [ ] **A4 FR poster** (2480×3508 → PDF 300 dpi) — school noticeboards / registry counters. Headline: « Ta moyenne APC. Ton objectif. Tes sujets Tle D. » · 3 bullets (suivi moyenne / simulateur / bibliothèque) · phone mockup with Home screen · QR Play Store + `play.google.com/store/apps/...` + "Gratuit · Android 7+" · WhatsApp +228 90 67 67 22 · SkyDrake footer.
+- [ ] **A4 FR poster** (2480×3508 → PDF 300 dpi) — school noticeboards / registry counters. Headline: « Ta moyenne APC. Ton objectif. Tes sujets Tle D. » · 3 bullets (suivi moyenne / simulateur / bibliothèque) · phone mockup with Home screen · QR Play Store + `play.google.com/store/apps/...` + "Gratuit · Android 7+" · WhatsApp +228 93 33 03 35 · SkyDrake footer.
 - [ ] **Square 1080×1080 FR + EN** — WhatsApp status/feed, Instagram, Facebook. Headline FR: « Ton BAC commence par ta moyenne. » + Play badge/QR.
 - [ ] **Story 1080×1920 FR** — WhatsApp/Instagram/TikTok story. Short 3-line hook + link sticker/QR.
 - [ ] **School / registry one-pager A4** — what GoStudy is, pricing tiers (1/3/6/12 months), how code sales work (printed sheets, record serials), what the school gets, 3 steps to start, contact WhatsApp/email.
-- [ ] **Christmas flyer:** decide today — either (a) keep 1-month free trial until **31 Dec** but replace number `+228 93 33 03 35` → `+228 90 67 67 22` and re-render, or (b) retire it and post the new evergreen square/story. Do not advertise if you can't fulfill free codes.
+- [ ] **Christmas flyer:** decide today — either (a) keep 1-month free trial until **31 Dec** with the current number `+228 93 33 03 35`, or (b) retire it and post the new evergreen square/story. Do not advertise if you can't fulfill free codes.
 - [ ] **New QR code** → `https://play.google.com/store/apps/details?id=com.gostudy.student` (test scan from a phone). Keep a small "ou goostudy.vercel.app" text fallback; mention Android 7+.
 - [ ] Social profile kit (if accounts are created/reactivated): profile = app icon, bio FR/EN: « GoStudy — moyenne APC, objectif et sujets Tle D. Gratuit sur Google Play. Appli de SkyDrake. », same link, same WhatsApp.
 - [ ] Export platform sizes: `flyer-*-fr-1080.png`, `story-fr-1080x1920.png`, `poster-a4-fr.pdf`, `registry-onepager.pdf` into a single `launch/` folder for easy sharing.
@@ -366,7 +366,7 @@ Nous vous envoyons votre code d'accès GoStudy dès vérification. (Le code s'ac
 - [ ] **Terms:** add paid access codes section — prices, duration, 1-time use, 2-device limit, no sharing, expiry, refund/duplicate policy, lost-code policy, contact.
 - [ ] Add optional `public/sitemap.xml` and update `WEBSITE-UPDATES-SUMMARY.md`/README only if time (not blocking).
 - [ ] Support readiness: WhatsApp Business auto-reply (§7.6), email `techmira77@gmail.com` monitored, response template for "code doesn't work / payment sent / app won't install".
-- [ ] Confirm **One WhatsApp number** everywhere: site, app, flyers, WhatsApp Business = **+228 90 67 67 22** (old flyer number 93 33 03 35 removed).
+- [ ] Confirm **One WhatsApp number** everywhere: site, app, flyers, WhatsApp Business = **+228 93 33 03 35**.
 
 ---
 

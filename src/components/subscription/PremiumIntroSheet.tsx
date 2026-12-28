@@ -25,7 +25,7 @@ export function PremiumIntroSheet({
   const [showRedeem, setShowRedeem] = useState(false);
 
   const handleWhatsApp = () => {
-    const phoneNumber = "22890676722";
+    const phoneNumber = "22893330335";
     const message = encodeURIComponent("Hello! I would like a Go Study! premium access code.");
     window.open(`https://wa.me/${phoneNumber}?text=${message}`, "_blank");
   };

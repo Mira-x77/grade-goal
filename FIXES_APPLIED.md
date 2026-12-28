@@ -29,7 +29,7 @@
 
 **Problem:** Users had no way to request premium codes.
 
-**Solution:** Added WhatsApp contact button with your number (+228 90676722) in both premium dialogs.
+**Solution:** Added WhatsApp contact button with your number (+228 93330335) in both premium dialogs.
 
 **Changes Made:**
 
