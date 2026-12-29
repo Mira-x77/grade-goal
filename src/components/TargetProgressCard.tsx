@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import { Sparkles, CheckCircle2, AlertTriangle, TrendingUp, ArrowUpRight } from "lucide-react";
 import { Subject, GradingSystem } from "@/types/exam";
 import { analyzeTargetProgress } from "@/lib/target-advisor";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface TargetProgressCardProps {
   subjects: Subject[];
@@ -16,7 +17,8 @@ export default function TargetProgressCard({
   gradingSystem = "apc",
   weightedSplit = false,
 }: TargetProgressCardProps) {
-  const analysis = analyzeTargetProgress(subjects, targetMin, gradingSystem, weightedSplit);
+  const { t, language } = useLanguage();
+  const analysis = analyzeTargetProgress(subjects, targetMin, gradingSystem, weightedSplit, language);
 
   if (analysis.status === "no_data") {
     // Empty-state prompt removed — it duplicated the onboarding checklist.
@@ -63,7 +65,7 @@ export default function TargetProgressCard({
         <div className="pt-2 border-t border-border space-y-2">
           <div className="flex items-center gap-1.5 text-xs font-black text-muted-foreground uppercase tracking-wider">
             <TrendingUp className="h-3.5 w-3.5 text-primary" />
-            <span>What Needs Improvement</span>
+            <span>{t("advisorImproveTitle")}</span>
           </div>
 
           <div className="space-y-1.5">
@@ -76,7 +78,7 @@ export default function TargetProgressCard({
                   <div className="flex items-center gap-2">
                     <span className="font-black text-xs text-foreground">{item.subjectName}</span>
                     <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-foreground/10 text-muted-foreground">
-                      Coef {item.coefficient}
+                      {t("advisorCoef").replace("{n}", String(item.coefficient))}
                     </span>
                   </div>
                   <p className="text-[11px] font-medium text-muted-foreground mt-0.5">
@@ -90,7 +92,7 @@ export default function TargetProgressCard({
                       +{item.impactOnTotalAvg.toFixed(2)} pts
                       <ArrowUpRight className="h-3 w-3" />
                     </span>
-                    <span className="text-[9px] font-semibold text-muted-foreground">Impact on Avg</span>
+                    <span className="text-[9px] font-semibold text-muted-foreground">{t("advisorImpact")}</span>
                   </div>
                 )}
               </div>

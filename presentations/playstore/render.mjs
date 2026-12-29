@@ -3,7 +3,8 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const OUT = path.join(HERE, "screenshots");
+const FR = process.argv.includes("--fr") || process.env.SET === "fr";
+const OUT = path.join(HERE, "screenshots", ...(FR ? ["fr"] : []));
 const PREVIEW = path.join(HERE, "preview");
 fs.mkdirSync(OUT, { recursive: true });
 fs.mkdirSync(PREVIEW, { recursive: true });
@@ -11,12 +12,20 @@ fs.mkdirSync(PREVIEW, { recursive: true });
 const CDP = process.env.CDP_URL || "http://127.0.0.1:9225";
 const WIDTH = 1080;
 const HEIGHT = 1920;
-const SLIDES = [
-  { id: 1, name: "01-grades" },
-  { id: 2, name: "02-simulator" },
-  { id: 3, name: "03-target" },
-  { id: 4, name: "04-library" },
-];
+const SLIDES = FR
+  ? [
+      { id: "fr1", name: "01-notes" },
+      { id: "fr2", name: "02-simulateur" },
+      { id: "fr3", name: "03-cible" },
+      { id: "fr4", name: "04-bibliotheque" },
+    ]
+  : [
+      { id: 1, name: "01-grades" },
+      { id: 2, name: "02-simulator" },
+      { id: 3, name: "03-target" },
+      { id: 4, name: "04-library" },
+    ];
+const SHEET_NAME = FR ? "contact-sheet-fr.png" : "contact-sheet.png";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -123,7 +132,7 @@ async function main() {
   // Contact sheet preview (4-up)
   const sheetPath = path.join(PREVIEW, "contact-sheet.html");
   const imgs = SLIDES.map(
-    (s) => `<figure><img src="../screenshots/${s.name}.png" alt="" /><figcaption>${s.name}</figcaption></figure>`
+    (s) => `<figure><img src="../screenshots/${FR ? "fr/" : ""}${s.name}.png" alt="" /><figcaption>${s.name}</figcaption></figure>`
   ).join("\n");
   fs.writeFileSync(
     sheetPath,
@@ -160,9 +169,9 @@ async function main() {
     captureBeyondViewport: false,
     clip: { x: 0, y: 0, width: 2400, height: 1160, scale: 1 },
   });
-  fs.writeFileSync(path.join(PREVIEW, "contact-sheet.png"), Buffer.from(sheetPng.data, "base64"));
+  fs.writeFileSync(path.join(PREVIEW, SHEET_NAME), Buffer.from(sheetPng.data, "base64"));
   fs.rmSync(sheetPath, { force: true });
-  console.log("contact sheet ->", path.join(PREVIEW, "contact-sheet.png"));
+  console.log("contact sheet ->", path.join(PREVIEW, SHEET_NAME));
   process.exit(0);
 }
 

@@ -1,0 +1,1022 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=1920, initial-scale=1" />
+<title>Go Study! — Guide de l'app (FR)</title>
+<style>
+  @font-face {
+    font-family: 'Anton';
+    font-style: normal;
+    font-weight: 400;
+    font-display: block;
+    src: url('../playstore/fonts/anton-latin.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'DM Sans';
+    font-style: normal;
+    font-weight: 400 800;
+    font-display: block;
+    src: url('../playstore/fonts/dmsans-latin.woff2') format('woff2');
+  }
+
+  :root {
+    --ink: #161616;
+    --cream: #efeae4;
+    --paper: #f7f0e4;
+    --white: #ffffff;
+    --yellow: #f5c842;
+    --sky: #a3ddf6;
+    --green: #d8f3dc;
+    --amber: #ffe8b3;
+    --blue-soft: #d7effc;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1920px; background: var(--ink); }
+  body {
+    font-family: 'DM Sans', system-ui, sans-serif;
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: geometricPrecision;
+  }
+
+  .slide {
+    --bg: var(--cream);
+    position: relative;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: var(--bg);
+    padding: 62px 104px 0;
+    display: flex;
+    flex-direction: column;
+    break-after: page;
+    page-break-after: always;
+  }
+  .slide:last-child { break-after: auto; page-break-after: auto; }
+
+  .slide.yellow { --bg: var(--yellow); }
+  .slide.cream { --bg: var(--cream); }
+  .slide.ink { --bg: var(--ink); color: var(--paper); }
+  .slide.sky { --bg: var(--sky); }
+  .slide.paper { --bg: var(--paper); }
+
+  /* Top bar / footer */
+  .topbar {
+    flex: none;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    z-index: 4;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: 0.17em;
+    text-transform: uppercase;
+    line-height: 1;
+  }
+  .brand img { width: 44px; height: 44px; border-radius: 11px; object-fit: cover; display: block; }
+  .tagpill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 50px;
+    padding: 0 26px;
+    border-radius: 999px;
+    background: var(--paper);
+    color: var(--ink);
+    border: 3px solid var(--ink);
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .slide.ink .tagpill { background: var(--yellow); border-color: var(--yellow); }
+  .slide.ink .brand { color: var(--paper); }
+  .slide.yellow .tagpill, .slide.sky .tagpill { background: var(--paper); }
+
+  .foot {
+    position: absolute;
+    left: 104px;
+    right: 104px;
+    bottom: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    opacity: 0.58;
+    z-index: 5;
+  }
+  .slide.ink .foot { color: var(--paper); opacity: 0.7; }
+  .foot .pageno { font-family: 'Anton', Impact, sans-serif; font-weight: 400; font-size: 28px; letter-spacing: 0.04em; opacity: 1; }
+  .foot .mid { letter-spacing: 0.14em; }
+
+  /* Typography */
+  .display {
+    font-family: 'Anton', Impact, sans-serif;
+    font-weight: 400;
+    line-height: 0.88;
+    letter-spacing: 0.005em;
+    text-transform: uppercase;
+  }
+  .kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--ink);
+    background: var(--paper);
+    border: 3px solid var(--ink);
+    border-radius: 999px;
+    padding: 12px 24px;
+    line-height: 1;
+  }
+  .slide.ink .kicker { background: var(--yellow); border-color: var(--yellow); }
+  .slide.sky .kicker { background: var(--white); }
+  .lead { font-size: 30px; line-height: 1.34; font-weight: 500; }
+  .lead strong { font-weight: 800; }
+  .slide.ink .lead { color: rgba(247, 240, 228, 0.92); }
+
+  /* Cards */
+  .card {
+    background: var(--white);
+    border: 4px solid var(--ink);
+    border-radius: 28px;
+    box-shadow: 10px 10px 0 var(--ink);
+    color: var(--ink);
+  }
+  .slide.ink .card { box-shadow: 10px 10px 0 var(--yellow); border-color: var(--ink); }
+  .card-head { font-size: 31px; font-weight: 800; line-height: 1.12; letter-spacing: -0.01em; }
+  .card-body { font-size: 24px; line-height: 1.34; font-weight: 500; color: rgba(22, 22, 22, 0.74); }
+
+  .numchip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 66px;
+    height: 66px;
+    border-radius: 18px;
+    background: var(--yellow);
+    border: 3px solid var(--ink);
+    font-family: 'Anton', Impact, sans-serif;
+    font-size: 32px;
+    line-height: 1;
+    flex: none;
+  }
+  .numchip.sky { background: var(--sky); }
+  .numchip.ink { background: var(--ink); color: var(--yellow); }
+
+  .sticker {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--paper);
+    border: 4px solid var(--ink);
+    border-radius: 999px;
+    padding: 14px 28px;
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    box-shadow: 7px 7px 0 var(--ink);
+    transform: rotate(-5deg);
+    z-index: 3;
+    white-space: nowrap;
+    color: var(--ink);
+  }
+  .sticker.yellow { background: var(--yellow); }
+  .sticker.sky { background: var(--sky); }
+  .sticker.cream { background: var(--paper); }
+
+  /* Phone mockup */
+  .phone {
+    position: absolute;
+    background: var(--ring, var(--paper));
+    padding: 9px;
+    border-radius: 80px 80px 0 0;
+    box-shadow: 0 0 0 8px var(--ink), 18px 20px 0 rgba(22, 22, 22, 0.2);
+    z-index: 2;
+  }
+  .slide.ink .phone { box-shadow: 0 0 0 8px var(--ring, var(--paper)), 18px 20px 0 rgba(0, 0, 0, 0.35); }
+  .phone .bezel {
+    background: var(--ink);
+    padding: 13px 13px 0;
+    border-radius: 72px 72px 0 0;
+    height: 100%;
+    box-sizing: border-box;
+  }
+  .phone .screen {
+    width: 100%;
+    height: 100%;
+    border-radius: 60px 60px 0 0;
+    overflow: hidden;
+    background: #edeae5;
+  }
+  .phone img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+  }
+  .phone img.pos30 { object-position: center 30%; }
+
+  .body {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 64px;
+    position: relative;
+    z-index: 3;
+    padding: 26px 0 92px;
+  }
+  .col { min-width: 0; }
+
+  .underline { position: relative; display: inline-block; }
+  .underline svg { position: absolute; left: 0; right: 0; bottom: -0.06em; width: 100%; height: 0.16em; overflow: visible; }
+  .underline svg path { fill: none; stroke: var(--yellow); stroke-width: 10; stroke-linecap: round; }
+
+  /* ============ 01 COVER ============ */
+  .s1 { padding-top: 58px; }
+  .s1 .cover-left { width: 1060px; position: relative; z-index: 4; padding-top: 26px; }
+  .s1 .kicker { background: var(--paper); border-color: var(--ink); font-size: 21px; padding: 14px 28px; }
+  .s1 h1 { font-size: 156px; margin-top: 32px; }
+  .s1 .cover-sub { margin-top: 30px; font-size: 34px; line-height: 1.3; font-weight: 600; max-width: 850px; }
+  .s1 .cover-tags { display: flex; gap: 14px; margin-top: 38px; }
+  .s1 .cover-tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    height: 52px; padding: 0 24px; border-radius: 999px;
+    background: var(--ink); color: var(--paper);
+    font-size: 20px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+  }
+  .s1 .cover-tag.alt { background: var(--paper); color: var(--ink); border: 3px solid var(--ink); }
+  .s1 .phone { right: 128px; top: 178px; width: 548px; height: 1010px; }
+  .s1 .strokes { position: absolute; right: 88px; top: 128px; width: 632px; height: 120px; z-index: 3; pointer-events: none; overflow: visible; }
+  .s1 .strokes path { fill: none; stroke: var(--ink); stroke-width: 8; stroke-linecap: round; }
+  .s1 .cover-dot { position: absolute; right: 76px; bottom: 88px; width: 190px; height: 190px; border-radius: 50%; border: 4px solid var(--ink); z-index: 4; display: flex; align-items: center; justify-content: center; text-align: center; font-family: 'Anton'; font-size: 26px; line-height: 0.95; text-transform: uppercase; transform: rotate(8deg); background: var(--sky); }
+  .s1 .foot { right: 880px; opacity: 0.66; }
+
+  /* ============ 02 SOMMAIRE ============ */
+  .s2 .body { align-items: flex-start; padding-top: 44px; gap: 50px; }
+  .s2 .left { width: 640px; flex: none; }
+  .s2 h2 { font-size: 152px; line-height: 0.86; }
+  .s2 .left p { margin-top: 26px; font-size: 27px; line-height: 1.36; font-weight: 500; max-width: 560px; color: rgba(22,22,22,.78); }
+  .s2 .quote {
+    margin-top: 30px; background: var(--yellow); border: 4px solid var(--ink); border-radius: 24px;
+    padding: 22px 26px; font-size: 24px; line-height: 1.32; font-weight: 700; box-shadow: 8px 8px 0 var(--ink);
+  }
+  .s2 .toc { flex: 1; display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; row-gap: 18px; padding-top: 14px; }
+  .s2 .toc-item { display: flex; align-items: center; gap: 14px; height: 98px; border-bottom: 2px solid rgba(22,22,22,.18); }
+  .s2 .toc-item .n { font-family: 'Anton'; font-size: 34px; width: 48px; flex: none; color: rgba(22,22,22,.55); }
+  .s2 .toc-item .t { font-size: 25px; font-weight: 800; line-height: 1.12; flex: 1; }
+  .s2 .toc-item .pg { font-family: 'Anton'; font-size: 30px; flex: none; background: var(--paper); border: 3px solid var(--ink); border-radius: 12px; padding: 3px 10px; line-height: 1; }
+
+  /* ============ 03 CONSTAT ============ */
+  .s3 .body { gap: 74px; align-items: center; padding-top: 20px; }
+  .s3 .left { width: 720px; flex: none; }
+  .s3 h2 { font-size: 122px; margin-top: 28px; }
+  .s3 .left p { margin-top: 28px; font-size: 29px; line-height: 1.34; font-weight: 500; color: rgba(247,240,228,.86); max-width: 620px; }
+  .s3 .left .result {
+    margin-top: 30px; display: inline-block; background: var(--yellow); color: var(--ink);
+    border-radius: 20px; padding: 18px 24px; font-size: 26px; line-height: 1.28; font-weight: 800; max-width: 610px;
+  }
+  .s3 .cards { flex: 1; display: flex; flex-direction: column; gap: 26px; }
+  .s3 .card { display: flex; gap: 24px; align-items: flex-start; padding: 27px 30px; }
+  .s3 .card .numchip { margin-top: 2px; }
+  .s3 .card-head { font-size: 31px; margin-bottom: 6px; }
+  .s3 .card-body { font-size: 24px; }
+
+  /* ============ 04 SOLUTION ============ */
+  .s4 .body { gap: 70px; align-items: center; padding-top: 18px; }
+  .s4 .left { width: 620px; flex: none; }
+  .s4 h2 { font-size: 128px; margin-top: 30px; }
+  .s4 .left p { margin-top: 28px; font-size: 29px; line-height: 1.34; font-weight: 500; max-width: 560px; color: rgba(22,22,22,.78); }
+  .s4 .freebar {
+    margin-top: 32px; display: inline-flex; align-items: center; gap: 14px;
+    background: var(--ink); color: var(--yellow); border-radius: 999px; padding: 15px 28px;
+    font-size: 21px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+  }
+  .s4 .grid { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+  .s4 .pillar { padding: 30px 30px 28px; min-height: 318px; display: flex; flex-direction: column; }
+  .s4 .pillar .icon {
+    width: 66px; height: 66px; border-radius: 18px; border: 3px solid var(--ink);
+    display: flex; align-items: center; justify-content: center; margin-bottom: 20px;
+    background: var(--yellow);
+  }
+  .s4 .pillar:nth-child(2) .icon { background: var(--sky); }
+  .s4 .pillar:nth-child(3) .icon { background: var(--ink); color: var(--yellow); }
+  .s4 .pillar:nth-child(4) .icon { background: var(--paper); }
+  .s4 .pillar .icon svg { width: 34px; height: 34px; }
+  .s4 .pillar h3 { font-family: 'Anton'; font-weight: 400; font-size: 44px; text-transform: uppercase; line-height: 0.95; letter-spacing: 0.01em; margin-bottom: 12px; }
+  .s4 .pillar p { font-size: 24px; line-height: 1.33; font-weight: 500; color: rgba(22,22,22,.74); }
+
+  /* ============ SPLIT FEATURE SLIDES ============ */
+  .split .body { gap: 64px; align-items: center; padding-top: 12px; }
+  .split .copy { flex: 1; min-width: 0; }
+  .split h2 { margin-top: 26px; }
+  .split .copy > p.lead { margin-top: 24px; max-width: 960px; }
+  .slide.has-phone .foot { right: 640px; }
+  .s6 .foot { left: 660px; right: 104px; }
+
+  /* 05 APC */
+  .s5 .copy { max-width: 1030px; }
+  .s5 h2 { font-size: 122px; }
+  .s5 .formula { margin-top: 26px; padding: 24px 28px; box-shadow: 8px 8px 0 var(--ink); }
+  .s5 .formula-row { display: flex; align-items: center; gap: 16px; font-size: 24px; font-weight: 700; line-height: 1.25; }
+  .s5 .formula-row + .formula-row { margin-top: 12px; padding-top: 12px; border-top: 2px solid rgba(22,22,22,.14); }
+  .s5 .formula-row .tag { flex: none; background: var(--ink); color: var(--yellow); border-radius: 9px; font-size: 16px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; padding: 7px 11px; }
+  .s5 .formula-row .frac { font-size: 22px; color: rgba(22,22,22,.72); font-weight: 600; }
+  .s5 .splitnote { margin-top: 14px; font-size: 21px; font-weight: 700; color: rgba(22,22,22,.72); }
+  .s5 .bullets { margin-top: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px 26px; }
+  .s5 .bullets li { list-style: none; display: flex; align-items: flex-start; gap: 10px; font-size: 23px; font-weight: 700; line-height: 1.24; }
+  .s5 .bullets li::before { content: ""; flex: none; width: 13px; height: 13px; border-radius: 50%; background: var(--ink); margin-top: 7px; }
+  .s5 .phone { right: 118px; top: 156px; width: 492px; height: 1004px; }
+  .s5 .sticker { right: 88px; top: 132px; }
+
+  /* 06 SIMULATEUR */
+  .s6 .phone { left: 116px; top: 152px; width: 492px; height: 1008px; }
+  .s6 .copy { margin-left: 610px; max-width: 1060px; }
+  .s6 h2 { color: var(--yellow); font-size: 140px; }
+  .s6 .steps { margin-top: 28px; display: flex; flex-direction: column; gap: 16px; }
+  .s6 .step { display: flex; align-items: flex-start; gap: 18px; background: rgba(247,240,228,.08); border: 2px solid rgba(247,240,228,.22); border-radius: 22px; padding: 16px 22px; }
+  .s6 .step .n { font-family: 'Anton'; font-size: 32px; color: var(--yellow); width: 40px; flex: none; line-height: 1.1; }
+  .s6 .step p { font-size: 25px; font-weight: 600; line-height: 1.28; color: rgba(247,240,228,.94); }
+  .s6 .sticker { left: 440px; top: 128px; }
+
+  /* 07 OBJECTIF */
+  .s7 .copy { max-width: 1000px; }
+  .s7 h2 { font-size: 128px; }
+  .s7 .statuses { margin-top: 26px; display: flex; gap: 14px; flex-wrap: wrap; }
+  .s7 .badge { display: inline-flex; align-items: center; gap: 10px; padding: 13px 20px; border: 3px solid var(--ink); border-radius: 16px; font-size: 23px; font-weight: 800; box-shadow: 5px 5px 0 var(--ink); background: var(--white); }
+  .s7 .badge i { width: 14px; height: 14px; border-radius: 50%; background: var(--ink); display: inline-block; flex: none; }
+  .s7 .badge.g { background: #c9f0d2; }
+  .s7 .badge.b { background: var(--blue-soft); }
+  .s7 .badge.a { background: var(--amber); }
+  .s7 .advice { margin-top: 26px; padding: 24px 28px; box-shadow: 8px 8px 0 var(--ink); }
+  .s7 .advice h3 { font-size: 28px; font-weight: 800; margin-bottom: 8px; }
+  .s7 .advice p { font-size: 24px; line-height: 1.34; font-weight: 500; color: rgba(22,22,22,.76); }
+  .s7 .advice p strong { color: var(--ink); font-weight: 800; }
+  .s7 .phone { right: 118px; top: 138px; width: 492px; height: 1014px; }
+  .s7 .phone .screen { }
+  .s7 .sticker { right: 84px; bottom: 118px; transform: rotate(4deg); }
+
+  /* 08 BIBLIOTHÈQUE */
+  .s8 .copy { max-width: 990px; }
+  .s8 h2 { font-size: 118px; }
+  .s8 .feature-list { margin-top: 26px; display: flex; flex-direction: column; gap: 13px; }
+  .s8 .feature-list li { list-style: none; display: flex; align-items: center; gap: 14px; font-size: 25px; font-weight: 700; }
+  .s8 .feature-list .dot { flex: none; width: 42px; height: 42px; border-radius: 12px; background: var(--ink); color: var(--yellow); display: inline-flex; align-items: center; justify-content: center; }
+  .s8 .feature-list .dot svg { width: 23px; height: 23px; }
+  .s8 .statbar { margin-top: 26px; display: flex; align-items: center; gap: 18px; background: var(--ink); color: var(--paper); border-radius: 22px; padding: 18px 24px; max-width: 780px; }
+  .s8 .statbar b { font-family: 'Anton'; font-weight: 400; font-size: 50px; line-height: 1; color: var(--yellow); flex: none; }
+  .s8 .statbar span { font-size: 22px; line-height: 1.25; font-weight: 600; }
+  .s8 .phone { right: 104px; top: 156px; width: 512px; height: 1010px; }
+  .s8 .sticker { right: 84px; top: 128px; transform: rotate(4deg); }
+
+  /* 09 AU QUOTIDIEN */
+  .s9 .body { display: block; padding-top: 32px; }
+  .s9 .headrow { display: flex; align-items: flex-end; justify-content: space-between; gap: 50px; }
+  .s9 h2 { font-size: 120px; margin-top: 22px; }
+  .s9 .headrow p { font-size: 28px; line-height: 1.34; font-weight: 500; max-width: 640px; color: rgba(22,22,22,.78); padding-bottom: 8px; }
+  .s9 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 30px; }
+  .s9 .daily { display: flex; align-items: flex-start; gap: 22px; padding: 24px 28px; background: var(--white); border: 4px solid var(--ink); border-radius: 26px; box-shadow: 8px 8px 0 var(--ink); }
+  .s9 .daily .ic { flex: none; width: 62px; height: 62px; border-radius: 16px; background: var(--sky); border: 3px solid var(--ink); display: flex; align-items: center; justify-content: center; }
+  .s9 .daily:nth-child(2) .ic { background: var(--yellow); }
+  .s9 .daily:nth-child(3) .ic { background: var(--ink); color: var(--yellow); }
+  .s9 .daily:nth-child(4) .ic { background: var(--paper); }
+  .s9 .daily .ic svg { width: 32px; height: 32px; }
+  .s9 .daily h3 { font-size: 29px; font-weight: 800; margin-bottom: 5px; }
+  .s9 .daily p { font-size: 23px; line-height: 1.3; font-weight: 500; color: rgba(22,22,22,.74); }
+
+  /* 10 ÉTAPES */
+  .s10 .body { display: block; padding-top: 26px; }
+  .s10 h2 { font-size: 102px; margin-top: 20px; }
+  .s10 .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 30px; }
+  .s10 .stepcard { padding: 24px 26px; min-height: 250px; display: flex; flex-direction: column; gap: 12px; background: var(--white); border: 4px solid var(--ink); border-radius: 26px; box-shadow: 8px 8px 0 var(--ink); }
+  .s10 .stepcard .top { display: flex; align-items: center; gap: 14px; }
+  .s10 .stepcard .n { font-family: 'Anton'; font-size: 40px; line-height: 1; background: var(--yellow); border: 3px solid var(--ink); border-radius: 14px; padding: 4px 12px; }
+  .s10 .stepcard:nth-child(2) .n, .s10 .stepcard:nth-child(5) .n { background: var(--sky); }
+  .s10 .stepcard h3 { font-size: 29px; font-weight: 800; line-height: 1.15; }
+  .s10 .stepcard p { font-size: 22px; line-height: 1.3; font-weight: 500; color: rgba(22,22,22,.74); }
+
+  /* 11 SYSTÈMES */
+  .s11 .body { display: block; padding-top: 22px; }
+  .s11 .headrow { display: flex; align-items: flex-end; gap: 54px; }
+  .s11 h2 { font-size: 146px; color: var(--yellow); flex: none; }
+  .s11 .headrow p { font-size: 28px; line-height: 1.34; font-weight: 500; max-width: 720px; color: rgba(247,240,228,.9); padding-bottom: 10px; }
+  .s11 .systems { display: grid; grid-template-columns: 1.55fr 1fr 1fr; gap: 24px; margin-top: 30px; align-items: stretch; }
+  .s11 .sys { border-radius: 26px; padding: 24px 26px; border: 4px solid rgba(247,240,228,.22); background: rgba(247,240,228,.07); display: flex; flex-direction: column; }
+  .s11 .sys.active { background: var(--yellow); color: var(--ink); border-color: var(--yellow); box-shadow: 9px 9px 0 rgba(247,240,228,.24); }
+  .s11 .sys .syshead { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .s11 .sys h3 { font-family: 'Anton'; font-weight: 400; font-size: 52px; line-height: 1; letter-spacing: 0.01em; }
+  .s11 .sys .state { font-size: 15px; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase; border-radius: 999px; padding: 7px 12px; border: 2px solid currentColor; white-space: nowrap; }
+  .s11 .sys .sub { font-size: 19px; font-weight: 700; opacity: 0.72; margin-bottom: 10px; }
+  .s11 .sys ul { list-style: none; display: flex; flex-direction: column; gap: 7px; margin-top: 4px; }
+  .s11 .sys li { display: flex; gap: 9px; align-items: flex-start; font-size: 21px; font-weight: 600; line-height: 1.26; }
+  .s11 .sys li::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; background: currentColor; margin-top: 9px; }
+  .s11 .sys:not(.active) { opacity: 0.7; }
+  .s11 .sys:not(.active) .state { color: #ffb4a8; }
+  .s11 .compat { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
+  .s11 .compat span { display: inline-flex; align-items: center; gap: 8px; border: 2px solid rgba(247,240,228,.34); border-radius: 999px; padding: 11px 20px; font-size: 20px; font-weight: 700; color: var(--paper); }
+
+  /* 12 PREMIUM */
+  .s12 .body { display: block; padding-top: 18px; }
+  .s12 .headrow { display: flex; align-items: flex-end; justify-content: space-between; gap: 50px; }
+  .s12 h2 { font-size: 128px; margin-top: 22px; }
+  .s12 .headrow p { max-width: 640px; font-size: 27px; line-height: 1.34; font-weight: 500; color: rgba(22,22,22,.78); padding-bottom: 8px; }
+  .s12 .cols { display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 34px; margin-top: 26px; align-items: stretch; }
+  .s12 .table { padding: 24px 28px; }
+  .s12 .trow { display: grid; grid-template-columns: 1.25fr 1fr 1fr; align-items: center; padding: 13px 0; border-top: 2px solid rgba(22,22,22,.13); font-size: 23px; font-weight: 700; }
+  .s12 .trow:first-of-type { border-top: 0; padding-top: 2px; }
+  .s12 .trow .h { font-size: 17px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 800; color: rgba(22,22,22,.56); }
+  .s12 .trow .v { text-align: center; padding: 0 6px; }
+  .s12 .trow .v.prem { font-weight: 800; }
+  .s12 .trow .v small { display: block; font-size: 17px; font-weight: 600; opacity: 0.62; margin-top: 2px; }
+  .s12 .pricing { background: var(--ink); color: var(--paper); border-radius: 28px; padding: 24px 28px; box-shadow: 10px 10px 0 var(--ink); display: flex; flex-direction: column; }
+  .s12 .pricing h3 { font-family: 'Anton'; font-weight: 400; text-transform: uppercase; font-size: 36px; line-height: 1; color: var(--yellow); margin-bottom: 12px; letter-spacing: 0.01em; }
+  .s12 .price-row { display: flex; justify-content: space-between; align-items: baseline; padding: 9px 0; border-top: 2px solid rgba(247,240,228,.16); }
+  .s12 .price-row:first-of-type { border-top: 0; }
+  .s12 .price-row .m { font-size: 24px; font-weight: 700; }
+  .s12 .price-row .p { font-family: 'Anton'; font-weight: 400; font-size: 34px; line-height: 1; color: var(--yellow); }
+  .s12 .pricing p.note { margin-top: 10px; font-size: 19px; line-height: 1.32; font-weight: 500; color: rgba(247,240,228,.74); }
+  .s12 .pricing .codeflow { margin-top: 12px; background: var(--yellow); color: var(--ink); border-radius: 16px; padding: 12px 16px; font-size: 19px; font-weight: 800; line-height: 1.3; }
+
+  /* 13 CONFIANCE */
+  .s13 .body { gap: 70px; align-items: center; padding-top: 14px; }
+  .s13 .left { width: 930px; flex: none; }
+  .s13 h2 { font-size: 104px; margin-top: 26px; }
+  .s13 .left p.lead { margin-top: 24px; max-width: 830px; font-size: 28px; }
+  .s13 .founder { margin-top: 24px; display: inline-flex; align-items: center; gap: 16px; background: var(--white); border: 4px solid var(--ink); border-radius: 22px; box-shadow: 8px 8px 0 var(--ink); padding: 16px 24px; }
+  .s13 .founder img { width: 58px; height: 58px; border-radius: 50%; object-fit: cover; border: 3px solid var(--ink); }
+  .s13 .founder b { display: block; font-size: 24px; font-weight: 800; line-height: 1.15; }
+  .s13 .founder span { display: block; font-size: 20px; font-weight: 600; color: rgba(22,22,22,.68); margin-top: 2px; }
+  .s13 .stats { flex: 1; display: flex; flex-direction: column; gap: 24px; }
+  .s13 .stat { display: flex; align-items: center; gap: 24px; padding: 24px 28px; }
+  .s13 .stat .big { font-family: 'Anton'; font-weight: 400; font-size: 82px; line-height: 0.9; min-width: 170px; color: var(--ink); }
+  .s13 .stat .txt b { display: block; font-size: 28px; font-weight: 800; line-height: 1.15; }
+  .s13 .stat .txt span { display: block; margin-top: 4px; font-size: 21px; font-weight: 500; color: rgba(22,22,22,.7); line-height: 1.28; }
+  .s13 .source { margin-top: 4px; font-size: 18px; font-weight: 600; color: rgba(22,22,22,.62); }
+
+  /* 14 TÉLÉCHARGER */
+  .s14 .body { gap: 64px; align-items: center; padding-top: 16px; }
+  .s14 .left { width: 840px; flex: none; }
+  .s14 h2 { font-size: 140px; margin-top: 28px; }
+  .s14 .left p.lead { margin-top: 24px; max-width: 720px; font-size: 29px; }
+  .s14 .actions { margin-top: 30px; display: flex; flex-direction: column; gap: 16px; max-width: 760px; }
+  .s14 .action { display: flex; align-items: center; gap: 18px; border: 4px solid var(--ink); border-radius: 22px; padding: 18px 22px; background: var(--paper); box-shadow: 7px 7px 0 var(--ink); }
+  .s14 .action.primary { background: var(--ink); color: var(--paper); }
+  .s14 .action .ic { flex: none; width: 56px; height: 56px; border-radius: 15px; background: var(--yellow); color: var(--ink); display: flex; align-items: center; justify-content: center; border: 2px solid var(--ink); }
+  .s14 .action .ic svg { width: 30px; height: 30px; }
+  .s14 .action b { display: block; font-size: 26px; font-weight: 800; line-height: 1.15; }
+  .s14 .action span { display: block; font-size: 20px; font-weight: 600; opacity: 0.72; margin-top: 3px; word-break: break-all; }
+  .s14 .contact { flex: 1; background: var(--ink); color: var(--paper); border-radius: 30px; padding: 34px 36px; box-shadow: 12px 12px 0 var(--paper); border: 4px solid var(--ink); }
+  .s14 .contact h3 { font-family: 'Anton'; font-weight: 400; font-size: 54px; line-height: 0.95; color: var(--yellow); text-transform: uppercase; margin-bottom: 22px; }
+  .s14 .crow { padding: 18px 0; border-top: 2px solid rgba(247,240,228,.18); }
+  .s14 .crow:first-of-type { border-top: 0; padding-top: 0; }
+  .s14 .crow .lbl { font-size: 16px; font-weight: 800; letter-spacing: 0.13em; text-transform: uppercase; color: var(--yellow); margin-bottom: 5px; }
+  .s14 .crow .val { font-size: 27px; font-weight: 800; line-height: 1.22; word-break: break-word; }
+  .s14 .crow .val.small { font-size: 23px; }
+  .s14 .contact .fine { margin-top: 20px; padding-top: 16px; border-top: 2px solid rgba(247,240,228,.18); font-size: 18px; font-weight: 500; line-height: 1.34; color: rgba(247,240,228,.68); }
+
+  /* 15 CLÔTURE */
+  .s15 { padding-top: 62px; align-items: center; text-align: center; }
+  .s15 .closing { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-bottom: 54px; position: relative; z-index: 2; }
+  .s15 .brand-big { display: inline-flex; align-items: center; gap: 14px; font-size: 28px; font-weight: 800; letter-spacing: 0.17em; text-transform: uppercase; color: var(--paper); opacity: 0.8; }
+  .s15 .brand-big img { width: 50px; height: 50px; border-radius: 12px; }
+  .s15 h2 { font-size: 178px; color: var(--yellow); margin-top: 32px; }
+  .s15 p { margin-top: 26px; font-size: 31px; line-height: 1.3; font-weight: 500; max-width: 900px; color: rgba(247,240,228,.92); }
+  .s15 .endtags { margin-top: 30px; display: flex; gap: 14px; }
+  .s15 .endtags span { border: 2px solid rgba(247,240,228,.34); color: var(--paper); border-radius: 999px; padding: 11px 22px; font-size: 19px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+  .s15 .deco1 { position: absolute; left: 80px; top: 350px; width: 190px; height: 190px; border-radius: 50%; border: 4px solid var(--yellow); opacity: 0.5; }
+  .s15 .deco2 { position: absolute; right: 90px; top: 250px; width: 130px; height: 130px; background: var(--sky); border-radius: 50%; opacity: 0.9; }
+  .s15 .foot { color: var(--paper); opacity: 0.7; }
+
+  @media print {
+    html, body { width: 1920px; height: auto; background: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .slide { margin: 0; }
+  }
+</style>
+</head>
+<body>
+<main id="book">
+
+  <!-- 01 COUVERTURE -->
+  <section class="slide s1 yellow" data-name="01-couverture">
+    <div class="topbar">
+      <div class="brand"><img src="../playstore/assets/app-icon.jpeg" alt="" /><span>Go Study!</span></div>
+      <div class="tagpill">Guide de l'app · Édition 2026</div>
+    </div>
+    <div class="cover-left">
+      <div class="kicker">Suivre · Viser · Réussir</div>
+      <h1 class="display">Suivez.<br>Visez.<br>Réussissez.</h1>
+      <p class="cover-sub">L'appli qui calcule votre moyenne APC, simule vos examens et vous donne les sujets pour réussir.</p>
+      <div class="cover-tags">
+        <span class="cover-tag">APC · Afrique de l'Ouest</span>
+        <span class="cover-tag alt">Android 7+</span>
+        <span class="cover-tag alt">Hors ligne</span>
+      </div>
+    </div>
+    <svg class="strokes" viewBox="0 0 632 120" aria-hidden="true">
+      <path d="M22 108 C 18 52, 52 14, 108 8" />
+      <path d="M610 108 C 614 52, 580 14, 524 8" />
+    </svg>
+    <div class="phone">
+      <div class="bezel">
+        <div class="screen"><img src="../playstore/assets/screens-fr/grades.jpg" alt="Écran d'accueil Go Study! affichant la moyenne APC" /></div>
+      </div>
+    </div>
+    <div class="cover-dot">Moyenne APC<br>en direct</div>
+    <div class="foot"><span class="pageno">01</span><span class="mid">Guide de l'app Go Study!</span><span>SkyDrake · Lomé, Togo</span></div>
+  </section>
+
+  <!-- 02 SOMMAIRE -->
+  <section class="slide s2 cream" data-name="02-sommaire">
+    <div class="topbar">
+      <div class="brand"><img src="../playstore/assets/app-icon.jpeg" alt="" /><span>Go Study!</span></div>
+      <div class="tagpill">Sommaire</div>
+    </div>
+    <div class="body">
+      <div class="left">
+        <h2 class="display">Sommaire</h2>
+        <p>Un mini-guide en 12 chapitres pour comprendre Go Study! et l'utiliser au quotidien.</p>
+        <div class="quote">« Suivre sa moyenne APC, viser sa cible, réviser avec les bons sujets. »</div>
+      </div>
+      <div class="toc">
+        <div class="toc-item"><span class="n">01</span><span class="t">Le constat</span><span class="pg">03</span></div>
+        <div class="toc-item"><span class="n">07</span><span class="t">Hors ligne &amp; au quotidien</span><span class="pg">09</span></div>
+        <div class="toc-item"><span class="n">02</span><span class="t">La solution</span><span class="pg">04</span></div>
+        <div class="toc-item"><span class="n">08</span><span class="t">En 6 étapes</span><span class="pg">10</span></div>
+        <div class="toc-item"><span class="n">03</span><span class="t">La moyenne APC</span><span class="pg">05</span></div>
+        <div class="toc-item"><span class="n">09</span><span class="t">Systèmes &amp; compatibilité</span><span class="pg">11</span></div>
+        <div class="toc-item"><span class="n">04</span><span class="t">La Stratégie de Notes</span><span class="pg">06</span></div>
+        <div class="toc-item"><span class="n">10</span><span class="t">Gratuit &amp; Premium</span><span class="pg">12</span></div>
+        <div class="toc-item"><span class="n">05</span><span class="t">Objectif &amp; conseiller</span><span class="pg">07</span></div>
+        <div class="toc-item"><span class="n">11</span><span class="t">Confiance &amp; partenaires</span><span class="pg">13</span></div>
+        <div class="toc-item"><span class="n">06</span><span class="t">La bibliothèque</span><span class="pg">08</span></div>
+        <div class="toc-item"><span class="n">12</span><span class="t">Télécharger &amp; contact</span><span class="pg">14</span></div>
+      </div>
+    </div>
+    <div class="foot"><span class="pageno">02</span><span class="mid">Guide de l'app Go Study!</span><span>Sommaire</span></div>
+  </section>
+
+  <!-- 03 CONSTAT -->
+  <section class="slide s3 ink" data-name="03-constat">
+    <div class="topbar">
+      <div class="brand"><img src="../playstore/assets/app-icon.jpeg" alt="" /><span>Go Study!</span></div>
+      <div class="tagpill">Le constat</div>
+    </div>
+    <div class="body">
+      <div class="left">
+        <h2 class="display">Les notes<br>s'accumulent.<br>La méthode<br>manque.</h2>
+        <p>Entre les interros, les devoirs et les compositions, suivre sa vraie moyenne APC devient un calcul à plein temps.</p>
+        <div class="result">On travaille dur. Mais pas toujours au bon endroit.</div>
+      </div>
+      <div class="cards">
+        <div class="card">
+          <span class="numchip">01</span>
+          <div><div class="card-head">Calculs à la main</div><p class="card-body">40/60, coefficients, compositions : une erreur et la moyenne est fausse.</p></div>
+        </div>
+        <div class="card">
+          <span class="numchip sky">02</span>
+          <div><div class="card-head">Objectif flou</div><p class="card-body">Vous savez que vous visez 14/20. Vous ne savez pas quelle matière peut vraiment vous y amener.</p></div>
+        </div>
+        <div class="card">
+          <span class="numchip">03</span>
+          <div><div class="card-head">Sujets introuvables</div><p class="card-body">Anciens devoirs et compositions dispersés entre le téléphone, l'école et les camarades.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="foot"><span class="pageno">03</span><span class="mid">Guide de l'app Go Study!</span><span>Le constat</span></div>
+  </section>
+
+  <!-- 04 SOLUTION -->
+  <section class="slide s4 cream" data-name="04-solution">
+    <div class="topbar">
+      <div class="brand"><img src="../playstore/assets/app-icon.jpeg" alt="" /><span>Go Study!</span></div>
+      <div class="tagpill">La solution</div>
+    </div>
+    <div class="body">
+      <div class="left">
+        <h2 class="display">Un seul<br>endroit<br>pour tout<br>suivre.</h2>
+        <p>Go Study! réunit votre moyenne APC, votre objectif et votre bibliothèque dans une seule appli pensée pour les élèves d'Afrique de l'Ouest.</p>
+        <div class="freebar">Gratuit pour commencer · 5 téléchargements / mois</div>
+      </div>
+      <div class="grid">
+        <div class="card pillar">
+          <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2.5" width="16" height="19" rx="2.5"/><path d="M8 7h8M8 12h2M12 12h2M16 12h.01M8 16h2M12 16h2M16 16h.01"/></svg></span>
+          <h3>Calculer</h3>
+          <p>La moyenne APC réelle, matière par matière, sur 20.</p>
+        </div>
+        <div class="card pillar">
+          <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18V9M10 18V5M16 18v-6M22 18V7"/><path d="M2 21h20"/></svg></span>
+          <h3>Simuler</h3>
+          <p>Les notes qu'il vous faut avant le jour de l'examen.</p>
+        </div>
+        <div class="card pillar">
+          <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg></span>
+          <h3>Viser</h3>
+          <p>Votre objectif de fin d'année, suivi en direct.</p>
+        </div>
+        <div class="card pillar">
+          <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 21.5V5.5M8 7h8M8 11h6"/></svg></span>
+          <h3>Réviser</h3>
+          <p>Anciens sujets et livres, même sans connexion.</p>
+        </div>
+      </div>
+    </div>
+    <div class="foot"><span class="pageno">04</span><span class="mid">Guide de l'app Go Study!</span><span>La solution</span></div>
+  </section>
+
+  <!-- 05 MOYENNE APC -->
+  <section class="slide s5 yellow has-phone" data-name="05-moyenne-apc">
+    <div class="topbar">
+      <div class="brand"><img src="../playstore/assets/app-icon.jpeg" alt="" /><span>Go Study!</span></div>
+      <div class="tagpill">Chapitre 03 · Moyenne APC</div>
+    </div>
+    <div class="body split">
+      <div class="copy">
+        <h2 class="display">Votre moyenne<br>APC, en clair.</h2>
+        <p class="lead">Go Study! applique la formule APC et affiche votre moyenne réelle sur 20, sans tableur ni calcul mental.</p>
+        <div class="card formula">
+          <div class="formula-row"><span class="tag">Étape 1</span><span>Moyenne de classe = <span class="frac">(interro + devoir) ÷ 2</span></span></div>
+          <div class="formula-row"><span class="tag">Étape 2</span><span>Moyenne de la matière = <span class="frac">(moyenne de classe + composition) ÷ 2</span></span></div>
+        </div>
+        <div class="splitnote">Option disponible : répartition 40/60 — 40 % contrôle continu, 60 % composition.</div>
+        <ul class="bullets">
+          <li>Coefficients par matière</li>
+          <li>Sous-totaux par groupe</li>
+          <li>Appréciations : Très Bien, Bien, Passable…</li>
+          <li>Moyenne annuelle S1 + S2</li>
+        </ul>
+      </div>
+    </div>
+    <div class="sticker yellow">14.5/20 · TRÈS BIEN</div>
+    <div class="phone">
+      <div class="bezel">
+        <div class="screen"><img src="../playstore/assets/screens-fr/grades.jpg" alt="Écran Go Study! montrant la moyenne APC et le conseiller d'objectif" /></div>
+      </div>
+    </div>
+    <div class="foot"><span class="pageno">05</span><span class="mid">Chapitre 03 · La moyenne APC</span><span>Go Study!</span></div>
+  </section>
+
+  <!-- 06 SIMULATEUR -->
+  <section class="slide s6 ink has-phone" data-name="06-simulateur">
+    <div class="topbar">
+      <div class="brand"><img src="../playstore/assets/app-icon.jpeg" alt="" /><span>Go Study!</span></div>
+      <div class="tagpill">Chapitre 04 · Simulateur</div>
+    </div>
+    <div class="phone">
+      <div class="bezel">
+        <div class="screen"><img src="../playstore/assets/screens-fr/simulator.jpg" alt="Écran Stratégie de Notes affichant une moyenne simulée" /></div>
+      </div>
+    </div>
+    <div class="sticker yellow">Moyenne simulée 14.64/20</div>
+    <div class="body split">
+      <div class="copy">
+        <h2 class="display">Simulez<br>avant<br>l'examen.</h2>
+        <p class="lead">La Stratégie de Notes vous laisse tester des notes hypothétiques : la moyenne simulée se met à jour instantanément face à votre objectif.</p>
+        <div class="steps">
+          <div class="step"><span class="n">1</span><p>Choisissez une matière et une évaluation : interro, devoir ou composition.</p></div>
+          <div class="step"><span class="n">2</span><p>Ajustez la note visée pour voir la moyenne simulée évoluer.</p></div>
+          <div class="step"><span class="n">3</span><p>Comparez le résultat à votre objectif et planifiez les notes à obtenir.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="foot"><span class="pageno">06</span><span class="mid">Chapitre 04 · La Stratégie de Notes</span><span>Go Study!</span></div>
+  </section>
+
+  <!-- 07 OBJECTIF -->
+  <section class="slide s7 sky has-phone" data-name="07-objectif">
+    <div class="topbar">
+      <div class="brand"><img src="../playstore/assets/app-icon.jpeg" alt="" /><span>Go Study!</span></div>
+      <div class="tagpill">Chapitre 05 · Objectif</div>
+    </div>
+    <div class="body split">
+      <div class="copy">
+        <h2 class="display">Une cible.<br>Un plan clair.</h2>
+        <p class="lead">Fixez votre objectif de fin d'année. Go Study! vous dit si vous êtes sur la bonne voie et quelles matières travailler en priorité.</p>
+        <div class="statuses">
+          <span class="badge g"><i></i>Objectif dépassé</span>
+          <span class="badge b"><i></i>Sur la bonne voie</span>
+          <span class="badge a"><i></i>En retard sur l'objectif</span>
+        </div>
+        <div class="card advice">
+          <h3>Vos 3 matières à plus fort impact</h3>
+          <p>Le conseiller croise le <strong>coefficient</strong> et l'<strong>écart à la cible</strong> pour estimer les points gagnables sur votre moyenne, puis classe les matières à travailler en premier.</p>
+        </div>
+      </div>
+    </div>
+    <div class="sticker yellow">Objectif 14–20 / 20</div>
+    <div class="phone">
+      <div class="bezel">
+        <div class="screen"><img class="pos30" src="../playstore/assets/screens-fr/target.jpg" alt="Écran Profil montrant la fourchette cible" /></div>
+      </div>
+    </div>
+    <div class="foot"><span class="pageno">07</span><span class="mid">Chapitre 05 · Objectif &amp; conseiller</span><span>Go Study!</span></div>
+  </section>
+
+  <!-- 08 BIBLIOTHÈQUE -->
+  <section class="slide s8 cream has-phone" data-name="08-bibliotheque">
+    <div class="topbar">
+      <div class="brand"><img src="../playstore/assets/app-icon.jpeg" alt="" /><span>Go Study!</span></div>
+      <div class="tagpill">Chapitre 06 · Bibliothèque</div>
+    </div>
+    <div class="body split">
+      <div class="copy">
+        <h2 class="display">Toute la<br>bibliothèque,<br>dans la poche.</h2>
+        <p class="lead">Anciens sujets d'examen, livres et guides de révision, classés par classe, matière, année et type de document.</p>
+        <ul class="feature-list">
+          <li><span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8v5l-4 2v-7z"/></svg></span>Filtres par classe, matière, année et type de document</li>
+          <li><span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M8 7h8M8 11h6"/></svg></span>Lecteur PDF intégré avec navigation au doigt</li>
+          <li><span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg></span>Téléchargement pour réviser hors ligne</li>
+          <li><span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>Parcourir le téléphone pour ajouter vos propres PDF</li>
+        </ul>
+        <div class="statbar"><b>100+</b><span>anciens sujets et livres disponibles dans la bibliothèque Go Study!.</span></div>
+      </div>
+    </div>
+    <div class="sticker yellow">5 téléchargements gratuits / mois</div>
+    <div class="phone">
+      <div class="bezel">
+        <div class="screen"><img src="../playstore/assets/screens-fr/library.jpg" alt="Écran Bibliothèque de Go Study! avec les anciens sujets" /></div>
+      </div>
+    </div>
+    <div class="foot"><span class="pageno">08</span><span class="mid">Chapitre 06 · La bibliothèque</span><span>Go Study!</span></div>
+  </section>
+
+  <!-- 09 AU QUOTIDIEN -->
+  <section class="slide s9 paper" data-name="09-au-quotidien">
+    <div class="topbar">
+      <div class="brand"><img src="../playstore/assets/app-icon.jpeg" alt="" /><span>Go Study!</span></div>
+      <div class="tagpill">Au quotidien</div>
+    </div>
+    <div class="body">
+      <div class="headrow">
+        <div>
+          <div class="kicker">Toujours avec vous</div>
+          <h2 class="display">Révisez même<br>hors ligne.</h2>
+        </div>
+        <p>Vos sujets téléchargés restent sur le téléphone. Et l'appli continue de fonctionner sans réseau, où que vous soyez.</p>
+      </div>
+      <div class="grid">
+        <div class="daily">
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg></span>
+          <div><h3>Téléchargez une fois</h3><p>Vos sujets et livres sont enregistrés dans vos téléchargements.</p></div>
+        </div>
+        <div class="daily">
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.5A16 16 0 0 1 22 8.5M5 12.5a11 11 0 0 1 14 0M8.5 16.5a6 6 0 0 1 7 0M12 20h.01"/><path d="M3 3l18 18"/></svg></span>
+          <div><h3>Révisez partout</h3><p>Le lecteur PDF fonctionne hors ligne : chambre, trajet ou coupure réseau.</p></div>
+        </div>
+        <div class="daily">
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v12H4z"/><path d="M8 10h8M8 14h5"/><path d="M8 3v3M16 3v3"/></svg></span>
+          <div><h3>Cours &amp; actus</h3><p>Une bannière défilante met en avant cours promus, annonces et supports d'étude.</p></div>
+        </div>
+        <div class="daily">
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span>
+          <div><h3>Ajoutez vos PDF</h3><p>Parcourez les dossiers du téléphone et importez vos propres documents.</p></div>
+        </div>
+      </div>
+      <div class="statbar" style="margin-top:26px; display:inline-flex; align-items:center; gap:18px; background:var(--yellow); border:4px solid var(--ink); border-radius:22px; padding:14px 24px; font-size:23px; font-weight:800;">
+        <b style="font-family:'Anton'; font-weight:400; font-size:36px; line-height:1;">5</b>
+        <span>téléchargements gratuits par mois — illimités avec un code d'accès prémium.</span>
+      </div>
+    </div>
+    <div class="foot"><span class="pageno">09</span><span class="mid">Hors ligne &amp; au quotidien</span><span>Go Study!</span></div>
+  </section>
+
+  <!-- 10 COMMENT ÇA MARCHE -->
+  <section class="slide s10 yellow" data-name="10-comment-ca-marche">
+    <div class="topbar">
+      <div class="brand"><img src="../playstore/assets/app-icon.jpeg" alt="" /><span>Go Study!</span></div>
+      <div class="tagpill">En 6 étapes</div>
+    </div>
+    <div class="body">
+      <h2 class="display">De l'inscription<br>aux résultats.</h2>
+      <div class="steps-grid">
+        <div class="stepcard">
+          <div class="top"><span class="n">01</span></div>
+          <h3>Créez votre profil</h3>
+          <p>Choisissez votre classe, votre série, le système APC et votre moyenne cible.</p>
+        </div>
+        <div class="stepcard">
+          <div class="top"><span class="n">02</span></div>
+          <h3>Ajoutez vos matières</h3>
+          <p>Saisissez les coefficients et les évaluations : interros, devoirs, compositions.</p>
+        </div>
+        <div class="stepcard">
+          <div class="top"><span class="n">03</span></div>
+          <h3>Saisissez vos notes</h3>
+          <p>Dès qu'un résultat tombe, votre moyenne et votre progression se mettent à jour.</p>
+        </div>
+        <div class="stepcard">
+          <div class="top"><span class="n">04</span></div>
+          <h3>Consultez votre conseiller</h3>
+          <p>Statut en direct et matières à plus fort impact pour atteindre votre objectif.</p>
+        </div>
+        <div class="stepcard">
+          <div class="top"><span class="n">05</span></div>
+          <h3>Simulez vos examens</h3>
+          <p>Testez les notes nécessaires avant l'examen et ajustez votre stratégie.</p>
+        </div>
+        <div class="stepcard">
+          <div class="top"><span class="n">06</span></div>
+          <h3>Révisez avec la bibliothèque</h3>
+          <p>Anciens sujets et livres à lire en ligne ou hors ligne, à votre rythme.</p>
+        </div>
+      </div>
+    </div>
+    <div class="foot"><span class="pageno">10</span><span class="mid">Comment ça marche</span><span>Go Study!</span></div>
+  </section>
+
+  <!-- 11 SYSTÈMES & COMPATIBILITÉ -->
+  <section class="slide s11 ink" data-name="11-systemes">
+    <div class="topbar">
+      <div class="brand"><img src="../playstore/assets/app-icon.jpeg" alt="" /><span>Go Study!</span></div>
+      <div class="tagpill">Systèmes &amp; compatibilité</div>
+    </div>
+    <div class="body">
+      <div class="headrow">
+        <h2 class="display">Pensé pour<br>l'APC.</h2>
+        <p>Go Study! suit le système APC (Approche Par Compétences) utilisé en Afrique de l'Ouest. JAMB et WAEC arrivent bientôt.</p>
+      </div>
+      <div class="systems">
+        <div class="sys active">
+          <div class="syshead"><h3>APC</h3><span class="state">Disponible</span></div>
+          <div class="sub">Afrique de l'Ouest</div>
+          <ul>
+            <li>Moyenne automatique sur 20 points</li>
+            <li>Répartition 40/60 contrôle continu / examen</li>
+            <li>Sous-totaux par groupe de matières</li>
+            <li>Appréciations des enseignants</li>
+            <li>Moyenne annuelle S1 + S2</li>
+            <li>Collège, lycée et écoles AEFE</li>
+          </ul>
+        </div>
+        <div class="sys">
+          <div class="syshead"><h3>JAMB</h3><span class="state">Bientôt</span></div>
+          <div class="sub">Nigeria</div>
+          <ul>
+            <li>Calcul du score UTME</li>
+            <li>En développement</li>
+          </ul>
+        </div>
+        <div class="sys">
+          <div class="syshead"><h3>WAEC</h3><span class="state">Bientôt</span></div>
+          <div class="sub">Afrique de l'Ouest</div>
+          <ul>
+            <li>Calcul des notes WASSCE</li>
+            <li>En développement</li>
+          </ul>
+        </div>
+      </div>
+      <div class="compat">
+        <span>Android 7.0 ou plus récent</span>
+        <span>Fonctionne hors ligne</span>
+        <span>Français &amp; anglais</span>
+        <span>Google Play ou APK direct</span>
+        <span>Go Study! · SkyDrake</span>
+      </div>
+    </div>
+    <div class="foot"><span class="pageno">11</span><span class="mid">Systèmes &amp; compatibilité</span><span>Go Study!</span></div>
+  </section>
+
+  <!-- 12 GRATUIT VS PREMIUM -->
+  <section class="slide s12 cream" data-name="12-gratuit-premium">
+    <div class="topbar">
+      <div class="brand"><img src="../playstore/assets/app-icon.jpeg" alt="" /><span>Go Study!</span></div>
+      <div class="tagpill">Offres</div>
+    </div>
+    <div class="body">
+      <div class="headrow">
+        <div>
+          <div class="kicker">Gratuit &amp; Premium</div>
+          <h2 class="display">Gratuit pour<br>commencer.</h2>
+        </div>
+        <p>5 téléchargements par mois pour démarrer. Un code d'accès prépayé débloque la bibliothèque et les outils premium.</p>
+      </div>
+      <div class="cols">
+        <div class="card table">
+          <div class="trow"><span class="h">Ce que vous obtenez</span><span class="h v">Gratuit</span><span class="h v">Premium</span></div>
+          <div class="trow"><span>Téléchargements</span><span class="v">5 <small>/ mois</small></span><span class="v prem">Illimités</span></div>
+          <div class="trow"><span>Matières</span><span class="v">Jusqu'à 3</span><span class="v prem">Toutes les matières</span></div>
+          <div class="trow"><span>Semestres passés</span><span class="v">Verrouillés</span><span class="v prem">Débloqués</span></div>
+          <div class="trow"><span>Codes d'accès</span><span class="v">—</span><span class="v prem">Activation sur 2 appareils max.</span></div>
+        </div>
+        <div class="pricing">
+          <h3>Codes prépayés</h3>
+          <div class="price-row"><span class="m">1 mois</span><span class="p">1 500 FCFA</span></div>
+          <div class="price-row"><span class="m">3 mois</span><span class="p">4 500 FCFA</span></div>
+          <div class="price-row"><span class="m">6 mois</span><span class="p">9 000 FCFA</span></div>
+          <div class="price-row"><span class="m">12 mois</span><span class="p">18 000 FCFA</span></div>
+          <p class="note">Codes vendus dans les écoles et par nos partenaires. Tarifs affichés dans l'application.</p>
+          <div class="codeflow">École ou partenaire → payez → recevez votre code → activez-le dans l'app.</div>
+        </div>
+      </div>
+    </div>
+    <div class="foot"><span class="pageno">12</span><span class="mid">Gratuit &amp; Premium</span><span>Go Study!</span></div>
+  </section>
+
+  <!-- 13 CONFIANCE -->
+  <section class="slide s13 sky" data-name="13-confiance">
+    <div class="topbar">
+      <div class="brand"><img src="../playstore/assets/app-icon.jpeg" alt="" /><span>Go Study!</span></div>
+      <div class="tagpill">Confiance</div>
+    </div>
+    <div class="body">
+      <div class="left">
+        <div class="kicker">SkyDrake · Lomé, Togo</div>
+        <h2 class="display">Fait à Lomé,<br>pour les élèves<br>d'Afrique<br>de l'Ouest.</h2>
+        <p class="lead">Go Study! est développé par <strong>SkyDrake</strong> pour les élèves du collège et du lycée sur le système APC — en français et en anglais.</p>
+        <div class="founder">
+          <img src="./assets/founder.jpg" alt="Miracle Chidera, fondateur et CEO de SkyDrake" />
+          <div><b>Miracle Chidera</b><span>Fondateur &amp; CEO, SkyDrake</span></div>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="card stat"><span class="big">10</span><div class="txt"><b>Collèges partenaires</b><span>au Togo</span></div></div>
+        <div class="card stat"><span class="big">1</span><div class="txt"><b>Université partenaire</b><span>LBS</span></div></div>
+        <div class="card stat"><span class="big">100+</span><div class="txt"><b>Anciens sujets &amp; livres</b><span>des ressources pour réviser tout au long de l'année</span></div></div>
+        <div class="source">Chiffres publiés sur le site officiel Go Study!.</div>
+      </div>
+    </div>
+    <div class="foot"><span class="pageno">13</span><span class="mid">Confiance &amp; partenaires</span><span>Go Study!</span></div>
+  </section>
+
+  <!-- 14 TÉLÉCHARGER & CONTACT -->
+  <section class="slide s14 yellow" data-name="14-telecharger-contact">
+    <div class="topbar">
+      <div class="brand"><img src="../playstore/assets/app-icon.jpeg" alt="" /><span>Go Study!</span></div>
+      <div class="tagpill">Télécharger &amp; contact</div>
+    </div>
+    <div class="body">
+      <div class="left">
+        <h2 class="display">Prêt à<br>progresser ?</h2>
+        <p class="lead">Téléchargez Go Study! sur Google Play, ou l'APK officiel depuis le site. Android 7.0 ou plus récent, fonctionne hors ligne.</p>
+        <div class="actions">
+          <div class="action primary">
+            <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3l16 9-16 9z"/></svg></span>
+            <div><b>Google Play</b><span>play.google.com/store/apps/details?id=com.gostudy.student</span></div>
+          </div>
+          <div class="action">
+            <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg></span>
+            <div><b>APK direct · version 1.3.10</b><span>cible-your-smart-grade-guide.vercel.app</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="contact">
+        <h3>Contact<br>&amp; support</h3>
+        <div class="crow">
+          <div class="lbl">WhatsApp</div>
+          <div class="val">+228 93 33 03 35</div>
+        </div>
+        <div class="crow">
+          <div class="lbl">E-mail</div>
+          <div class="val small">techmira77@gmail.com</div>
+        </div>
+        <div class="crow">
+          <div class="lbl">Site officiel</div>
+          <div class="val small">cible-your-smart-grade-guide.vercel.app</div>
+        </div>
+        <div class="fine">Go Study! est une application Android éditée par SkyDrake. APC (Afrique de l'Ouest) disponible aujourd'hui ; JAMB et WAEC bientôt.</div>
+      </div>
+    </div>
+    <div class="foot"><span class="pageno">14</span><span class="mid">Télécharger &amp; contact</span><span>Go Study!</span></div>
+  </section>
+
+  <!-- 15 CLÔTURE -->
+  <section class="slide s15 ink" data-name="15-cloture">
+    <div class="deco1"></div>
+    <div class="deco2"></div>
+    <div class="topbar">
+      <div class="brand"><img src="../playstore/assets/app-icon.jpeg" alt="" /><span>Go Study!</span></div>
+      <div class="tagpill">Guide de l'app</div>
+    </div>
+    <div class="closing">
+      <div class="brand-big"><img src="../playstore/assets/app-icon.jpeg" alt="" /><span>Go Study!</span></div>
+      <h2 class="display">Suivez.<br>Visez.<br>Réussissez.</h2>
+      <p>Votre moyenne APC, votre objectif et vos sujets d'examen — au même endroit.</p>
+      <div class="endtags">
+        <span>APC · Afrique de l'Ouest</span>
+        <span>Android 7+</span>
+        <span>Hors ligne</span>
+      </div>
+    </div>
+    <div class="foot"><span class="pageno">15</span><span class="mid">SkyDrake · Lomé, Togo · techmira77@gmail.com</span><span>Go Study!</span></div>
+  </section>
+
+</main>
+</body>
+</html>

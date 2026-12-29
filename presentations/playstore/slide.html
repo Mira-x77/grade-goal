@@ -301,12 +301,90 @@
         "--frame-ink": "#161616",
       },
     },
+    fr1: {
+      lang: "fr",
+      chip: "Moyenne APC",
+      title: "VOTRE<br>MOYENNE APC",
+      sub: "Ajoutez vos notes.<br>Votre moyenne APC en direct.",
+      screen: "./assets/screens-fr/grades.jpg",
+      alt: "Écran d’accueil GoStudy affichant une moyenne APC",
+      vars: {
+        "--bg": "#f5c842",
+        "--ink": "#161616",
+        "--title": "#161616",
+        "--sub": "#161616",
+        "--chip-bg": "#f7f0e4",
+        "--chip-fg": "#161616",
+        "--frame-outer": "#f7f0e4",
+        "--frame-line": "#161616",
+        "--frame-ink": "#161616",
+      },
+    },
+    fr2: {
+      lang: "fr",
+      chip: "Simulateur",
+      title: "SIMULEZ<br>VOS EXAMENS",
+      sub: "Testez les notes qu'il vous faut<br>avant le jour de l'examen.",
+      screen: "./assets/screens-fr/simulator.jpg",
+      alt: "Écran Stratégie de Notes de GoStudy affichant une moyenne simulée",
+      vars: {
+        "--bg": "#161616",
+        "--ink": "#161616",
+        "--title": "#f5c842",
+        "--sub": "#f4efe7",
+        "--chip-bg": "#f4efe7",
+        "--chip-fg": "#161616",
+        "--frame-outer": "#f4efe7",
+        "--frame-line": "#161616",
+        "--frame-ink": "#161616",
+      },
+    },
+    fr3: {
+      lang: "fr",
+      chip: "Objectif",
+      title: "ATTEIGNEZ<br>VOTRE CIBLE",
+      sub: "Fixez votre objectif et suivez<br>votre progression vers la cible.",
+      screen: "./assets/screens-fr/target.jpg",
+      alt: "Écran Profil de GoStudy affichant la moyenne cible",
+      position: "center 30%",
+      vars: {
+        "--bg": "#efeae4",
+        "--ink": "#161616",
+        "--title": "#161616",
+        "--sub": "#161616",
+        "--chip-bg": "#f5c842",
+        "--chip-fg": "#161616",
+        "--frame-outer": "#ffffff",
+        "--frame-line": "#161616",
+        "--frame-ink": "#161616",
+      },
+    },
+    fr4: {
+      lang: "fr",
+      chip: "Bibliothèque",
+      title: "TOUTE VOTRE<br>BIBLIOTHÈQUE",
+      sub: "Anciens sujets, livres et guides.<br>Téléchargez pour réviser hors ligne.",
+      screen: "./assets/screens-fr/library.jpg",
+      alt: "Écran Bibliothèque de GoStudy affichant des anciens sujets et des livres",
+      vars: {
+        "--bg": "#a3ddf6",
+        "--ink": "#161616",
+        "--title": "#161616",
+        "--sub": "#161616",
+        "--chip-bg": "#f7f0e4",
+        "--chip-fg": "#161616",
+        "--frame-outer": "#f7f0e4",
+        "--frame-line": "#161616",
+        "--frame-ink": "#161616",
+      },
+    },
   };
 
   const params = new URLSearchParams(location.search);
   const id = params.get("id") || "1";
   const data = SLIDES[id];
   if (!data) throw new Error("Unknown slide id: " + id);
+  document.documentElement.lang = data.lang || "en";
 
   const slide = document.getElementById("slide");
   Object.entries(data.vars).forEach(([k, v]) => slide.style.setProperty(k, v));

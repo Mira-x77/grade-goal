@@ -11,7 +11,7 @@
 ## 0. The 10 things that actually block "going public" today
 
 - [ ] **Upload the release** — `releases/GoStudy-1.3.10-v22/` AAB + mapping zip → Play Console → send to **Production 100%** (internal test first, 15 min).
-- [ ] **Play Store visual assets** — 1 feature graphic (1024×500, **missing**) + 4–8 fresh phone screenshots (1080×1920; 4 English frames ready at `presentations/playstore/screenshots/`).
+- [ ] **Play Store visual assets** — 1 feature graphic (1024×500, **missing**) + 4–8 fresh phone screenshots (1080×1920; 4 English frames at `presentations/playstore/screenshots/` + 4 French frames at `presentations/playstore/screenshots/fr/`). French app presentation deck ready at `presentations/app-book/GoStudy-guide-fr.pdf` (15 slides, FR).
 - [ ] **New Play listing copy** — current doc (`PLAY_STORE_RELEASE_CHECKLIST.md`) is stale **v1.2.0** (French/AEFE/Nigerian/75+ papers). Replace with 1.3.10 APC-only copy below.
 - [ ] **Store compliance forms** — Data safety, content rating, target audience **13+**, ads "No", app access, account deletion path + URL (app has sign-in accounts but **no in-app delete-account** — Play requires this).
 - [ ] **Payment collection decision** — no online gateway exists today. Launch with: **cash at school registry/partners** + **WhatsApp order → mobile money → manual code**. Confirm price grid.
@@ -57,7 +57,7 @@
 |---|---|---|
 | App icon | 512×512, 32-bit PNG | `[x]` `resources/icon.png` is 512×512 ARGB — upload/verify |
 | Feature graphic | 1024×500 PNG/JPG (24-bit, no alpha) | `[ ]` **MISSING — build** |
-| Phone screenshots | 4–8, 1080×1920 (9:16), PNG/JPG, max 8 MB each | `[x]` 4 English frames at `presentations/playstore/screenshots/`; French set optional |
+| Phone screenshots | 4–8, 1080×1920 (9:16), PNG/JPG, max 8 MB each | `[x]` 4 English frames at `presentations/playstore/screenshots/` + 4 French frames at `presentations/playstore/screenshots/fr/` |
 | 7"/10" tablet screenshots | up to 8 each | `[ ]` optional — skip today; target phones only |
 | Promo video | YouTube URL | skip |
 
@@ -67,18 +67,13 @@
 - Right: tilted phone mockup with current Home screen (`app-home.jpg`), safe-zone margins ~60px.
 - No Play badges, no "best app" claims, no fake stats, no French/AEFE/Nigerian mentions.
 
-**Screenshots to ship (rebuild from real current app — light theme, APC, English/French):**
-- [ ] **French set (primary for Togo)** — 4–6 × 1080×1920:
-  1. Home — "Hey Ama · Tle · Série D · 1er Semestre" — 14.5/20 · Très Bien · On Track · cible 14–20
-  2. Score Strategizer — « Simulez vos notes avant l'examen » (14.22/20 screen)
-  3. Bibliothèque — 87 sujets Tle D + aperçus PDF · 5 téléchargements gratuits/mois
-  4. Profil — Tle Série D · cible 14–20 · APC (Afrique de l'Ouest)
-  5. (optional) Sujet PDF première page / lecteur hors ligne
-  6. (optional) Emploi du temps / Feeds
+**Screenshots to ship (built from real current app — light theme, APC, English/French):**
+- [x] **French set (primary for Togo)** — 4 frames built at 1080×1920 in `presentations/playstore/screenshots/fr/` (`01-notes`, `02-simulateur`, `03-cible`, `04-bibliotheque`), from fresh French UI captures in `presentations/playstore/assets/screens-fr/` (real French app UI; source strings localized in `i18n.ts` + `target-advisor.ts`). Preview: `presentations/playstore/preview/contact-sheet-fr.png`.
 - [x] **English set** — 4 frames built at 1080×1920 in `presentations/playstore/screenshots/` (`01-grades`, `02-simulator`, `03-target`, `04-library`); French default listing + English translation covers both.
-- [ ] Re-capture at 1080×1920 or recompose into 1080×1920 framed flyers (done for EN; optional FR pass with short French captions). Each caption ≤ 5 words, real feature, e.g. « Moyenne APC en direct », « Simulez vos notes », « Sujets Tle D hors ligne », « Cible 14–20 ».
+- [x] Recomposed into branded 1080×1920 framed flyers (EN + FR); captions are real features: « Moyenne APC en direct », « Simulez vos notes », « Objectif 14–20 », « Toute votre bibliothèque ».
 - [x] Keep captions legible at thumbnail (~230 px tall); headline 164 px, subtitle 46 px.
-- [ ] Upload the final English set (`presentations/playstore/screenshots/*.png`) in Play Console, in order 01 → 04. (Checklist previously targeted `releases/GoStudy-1.3.10-v22/store/`.)
+- [ ] Upload the final sets in Play Console (FR default listing + EN translation) in order 01 → 04. Re-render with `node presentations/playstore/render.mjs` (EN) / `--fr` (FR). (Checklist previously targeted `releases/GoStudy-1.3.10-v22/store/`.)
+- [x] **French app presentation deck** — 15-slide 16:9 FR mini-book (`presentations/app-book/GoStudy-guide-fr.pdf`, slides + contact sheet in `presentations/app-book/`), all-French, bold screenshot theme, Sommaire included; facts from the live site and app source.
 
 ### 2.3 App content / compliance (Play Console → Policy → App content)
 - [ ] **Privacy policy:** `https://goostudy.vercel.app/privacy` (currently 200 OK).
@@ -157,7 +152,8 @@
 |---|---|---|
 | AAB v22 (1.3.10) + mapping zip + APK + notes | `releases/GoStudy-1.3.10-v22/` | `[x]` built & signed |
 | App icon 512×512 32-bit PNG | `resources/icon.png` | `[x]` ready for Play upload |
-| Current real app screenshots (780×1688) | `cible-your-smart-grade-guide/src/assets/app/app-{home,simulator,library,profile}.jpg` | `[x]` raw; 4 branded 1080×1920 frames in `presentations/playstore/screenshots/` |
+| Current real app screenshots (780×1688) | `cible-your-smart-grade-guide/src/assets/app/app-{home,simulator,library,profile}.jpg` + FR captures `presentations/playstore/assets/screens-fr/*.jpg` | `[x]` raw; 4 branded 1080×1920 EN frames at `presentations/playstore/screenshots/` + 4 FR frames at `presentations/playstore/screenshots/fr/` |
+| French app guide (15 slides + PDF) | `presentations/app-book/` | `[x]` `GoStudy-guide-fr.pdf` + per-slide PNG + contact sheet |
 | Feature graphic 1024×500 | — | `[ ]` **missing** |
 | Play listing copy 1.3.10 | — | `[ ]` **missing** (old doc is v1.2.0) |
 | Old 5-format flyer set | `presentations/flyers/` + `render/1x/` | `[!]` **stale**: shows streak 7 days, French + Nigerian GPA, "Android & Web", "60+ papers", old name/claims |

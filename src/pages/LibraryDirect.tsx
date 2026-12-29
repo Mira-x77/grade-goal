@@ -531,7 +531,7 @@ export default function LibraryDirect() {
                             {paper.fileSizeFormatted || paper.file_size_formatted || "PDF"}
                           </span>
                           <span className="text-[10px] font-black text-primary flex items-center gap-1 hover:underline">
-                            <Eye className="h-3 w-3" /> View PDF
+                            <Eye className="h-3 w-3" /> {t("viewPdf")}
                           </span>
                         </div>
                       </div>

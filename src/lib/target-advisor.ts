@@ -12,6 +12,8 @@ import { Subject, GradingSystem } from "@/types/exam";
 import { calcYearlyAverage } from "./exam-logic";
 import { calcAPCYearlyAverage, calcAPCSubjectAverage } from "./grading-apc";
 
+export type AdvisorLang = "en" | "fr";
+
 export interface SubjectImprovementAdvice {
   subjectId: string;
   subjectName: string;
@@ -38,18 +40,23 @@ export function analyzeTargetProgress(
   subjects: Subject[],
   targetMin: number,
   gradingSystem: GradingSystem = "apc",
-  weightedSplit: boolean = false
+  weightedSplit: boolean = false,
+  lang: AdvisorLang = "en"
 ): TargetProgressAnalysis {
+  const fr = lang === "fr";
+
   if (!subjects || subjects.length === 0) {
     return {
       status: "no_data",
       currentAvg: null,
       targetMin,
       gap: 0,
-      badgeText: "No Subjects",
+      badgeText: fr ? "Aucune matière" : "No Subjects",
       badgeVariant: "muted",
-      headline: "Add your subjects to start tracking",
-      summary: "Enter your marks to get personalized end-of-year predictions.",
+      headline: fr ? "Ajoutez vos matières pour commencer le suivi" : "Add your subjects to start tracking",
+      summary: fr
+        ? "Saisissez vos notes pour obtenir des prévisions personnalisées de fin d’année."
+        : "Enter your marks to get personalized end-of-year predictions.",
       improvements: [],
     };
   }
@@ -65,10 +72,12 @@ export function analyzeTargetProgress(
       currentAvg: null,
       targetMin,
       gap: 0,
-      badgeText: "No Marks Logged",
+      badgeText: fr ? "Aucune note" : "No Marks Logged",
       badgeVariant: "muted",
-      headline: "Log your first marks to see predictions",
-      summary: `Your end-of-year target is ${targetMin.toFixed(1)}/20. Enter test or exam marks to calculate progress.`,
+      headline: fr ? "Saisissez vos premières notes pour voir les prévisions" : "Log your first marks to see predictions",
+      summary: fr
+        ? `Votre objectif de fin d’année est de ${targetMin.toFixed(1)}/20. Saisissez des notes de test ou d’examen pour calculer votre progression.`
+        : `Your end-of-year target is ${targetMin.toFixed(1)}/20. Enter test or exam marks to calculate progress.`,
       improvements: [],
     };
   }
@@ -84,22 +93,28 @@ export function analyzeTargetProgress(
 
   if (gap >= 0.5) {
     status = "surpassing";
-    badgeText = "🌟 Surpassing Target";
+    badgeText = fr ? "📈 Objectif dépassé" : "📈 Surpassing Target";
     badgeVariant = "emerald";
-    headline = "Outstanding Performance!";
-    summary = `Your current average of ${currentAvg.toFixed(2)}/20 is surpassing your end-of-year goal of ${targetMin.toFixed(2)}/20 by +${gap.toFixed(2)} points.`;
+    headline = fr ? "Excellent travail !" : "Outstanding Performance!";
+    summary = fr
+      ? `Votre moyenne actuelle de ${currentAvg.toFixed(2)}/20 dépasse votre objectif de fin d’année de ${targetMin.toFixed(2)}/20 de +${gap.toFixed(2)} points.`
+      : `Your current average of ${currentAvg.toFixed(2)}/20 is surpassing your end-of-year goal of ${targetMin.toFixed(2)}/20 by +${gap.toFixed(2)} points.`;
   } else if (gap >= -0.5) {
     status = "on_track";
-    badgeText = "✅ On Track";
+    badgeText = fr ? "✅ Sur la bonne voie" : "✅ On Track";
     badgeVariant = "blue";
-    headline = "You're On Track!";
-    summary = `Your current average of ${currentAvg.toFixed(2)}/20 is on target for your end-of-year goal of ${targetMin.toFixed(2)}/20.`;
+    headline = fr ? "Vous êtes sur la bonne voie !" : "You're On Track!";
+    summary = fr
+      ? `Votre moyenne actuelle de ${currentAvg.toFixed(2)}/20 est dans la cible pour votre objectif de fin d’année de ${targetMin.toFixed(2)}/20.`
+      : `Your current average of ${currentAvg.toFixed(2)}/20 is on target for your end-of-year goal of ${targetMin.toFixed(2)}/20.`;
   } else {
     status = "behind";
-    badgeText = "⚠️ Behind Target";
+    badgeText = fr ? "⚠️ En retard sur l’objectif" : "⚠️ Behind Target";
     badgeVariant = "amber";
-    headline = "Needs Improvement";
-    summary = `Your current average of ${currentAvg.toFixed(2)}/20 is ${Math.abs(gap).toFixed(2)} points below your end-of-year goal of ${targetMin.toFixed(2)}/20.`;
+    headline = fr ? "À améliorer" : "Needs Improvement";
+    summary = fr
+      ? `Votre moyenne actuelle de ${currentAvg.toFixed(2)}/20 est ${Math.abs(gap).toFixed(2)} points en dessous de votre objectif de fin d’année de ${targetMin.toFixed(2)}/20.`
+      : `Your current average of ${currentAvg.toFixed(2)}/20 is ${Math.abs(gap).toFixed(2)} points below your end-of-year goal of ${targetMin.toFixed(2)}/20.`;
   }
 
   // Calculate high-impact improvements (focus on subjects with high coefficient & lowest score)
@@ -108,20 +123,28 @@ export function analyzeTargetProgress(
       const avg = gradingSystem === "apc"
         ? calcAPCSubjectAverage(sub.marks, weightedSplit, sub.markStatuses)
         : calcAPCSubjectAverage(sub.marks, false, sub.markStatuses);
-      
+
       const val = avg ?? 0;
       const targetGap = Math.max(0, targetMin - val);
       const impactOnTotalAvg = (targetGap * sub.coefficient) / (totalCoeff || 1);
 
       let reason = "";
       if (avg === null) {
-        reason = `No marks logged yet (Coef ${sub.coefficient}).`;
+        reason = fr
+          ? `Aucune note saisie pour l’instant (Coef ${sub.coefficient}).`
+          : `No marks logged yet (Coef ${sub.coefficient}).`;
       } else if (val < 10) {
-        reason = `Below passing mark (${val.toFixed(2)}/20, Coef ${sub.coefficient}).`;
+        reason = fr
+          ? `En dessous de la moyenne (${val.toFixed(2)}/20, Coef ${sub.coefficient}).`
+          : `Below passing mark (${val.toFixed(2)}/20, Coef ${sub.coefficient}).`;
       } else if (val < targetMin) {
-        reason = `Currently ${val.toFixed(2)}/20 (below your target of ${targetMin.toFixed(1)}/20).`;
+        reason = fr
+          ? `Actuellement ${val.toFixed(2)}/20 (en dessous de votre objectif de ${targetMin.toFixed(1)}/20).`
+          : `Currently ${val.toFixed(2)}/20 (below your target of ${targetMin.toFixed(1)}/20).`;
       } else {
-        reason = `Solid score (${val.toFixed(2)}/20).`;
+        reason = fr
+          ? `Note solide (${val.toFixed(2)}/20).`
+          : `Solid score (${val.toFixed(2)}/20).`;
       }
 
       return {
