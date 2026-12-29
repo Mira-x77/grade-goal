@@ -145,8 +145,35 @@ async function main() {
     console.log(`${s.name}  top=${s.top} overflowX=${info.overflowX} phoneCrop=${info.phoneCrop} badImgs=${info.badImgs.length} textOverflow=${info.textOverflow.length} elOverflow=${info.elementOverflow.length}`);
   }
 
-  // Print-ready PDF (15 pages, 20in x 11.25in = 1920x1080 at 96 dpi)
-  await evalJs("window.scrollTo(0, 0); true");
+  // Print-ready PDF (15 pages, 20in x 11.25in). Print the rendered slide PNGs
+  // rather than the live DOM: Chrome's print layout drops the phone screenshots
+  // inside overflow-hidden pseudo-bezels, while raster pages are exact.
+  const printPath = path.join(HERE, "_print.html");
+  const pagesHtml = slides
+    .map((s) => `<div class="page"><img src="./slides/${s.name}.png" alt="" /></div>`)
+    .join("\n");
+  fs.writeFileSync(
+    printPath,
+    `<!doctype html><html><head><meta charset="utf-8"><style>
+      @page { size: 20in 11.25in; margin: 0; }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body { width: 1920px; background: #161616; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .page { width: 1920px; height: 1080px; overflow: hidden; break-after: page; page-break-after: always; }
+      .page:last-child { break-after: auto; page-break-after: auto; }
+      img { display: block; width: 1920px; height: 1080px; }
+    </style></head><body>${pagesHtml}</body></html>`
+  );
+  await cdp.send("Page.navigate", { url: pathToFileURL(printPath).href });
+  await evalJs(`(async () => {
+    await Promise.all([...document.images].map((img) =>
+      img.complete && img.naturalWidth > 0 ? true : new Promise((resolve) => {
+        img.onload = () => resolve(true);
+        img.onerror = () => resolve(false);
+      })
+    ));
+    return [...document.images].every((img) => img.complete && img.naturalWidth > 0);
+  })()`);
+  await sleep(300);
   await cdp.send("Emulation.setEmulatedMedia", { media: "print" });
   await sleep(250);
   const pdf = await cdp.send("Page.printToPDF", {
@@ -162,6 +189,7 @@ async function main() {
     transferMode: "ReturnAsBase64",
   });
   fs.writeFileSync(PDF, Buffer.from(pdf.data, "base64"));
+  fs.rmSync(printPath, { force: true });
   console.log(`PDF -> ${PDF} (${(fs.statSync(PDF).size / 1024).toFixed(0)} KB)`);
   await cdp.send("Emulation.setEmulatedMedia", { media: "" });
 

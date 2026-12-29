@@ -29,7 +29,7 @@ Tous les faits viennent du site officiel (`cible-your-smart-grade-guide` : Index
 - `book.html` — source unique des 15 diapositives (polices et captures réutilisent `../playstore/`).
 - `slides/NN-nom.png` — rendu 1920×1080 de chaque diapositive.
 - `preview/contact-sheet.png` — aperçu 4 colonnes des 15 diapositives.
-- `GoStudy-guide-fr.pdf` — PDF fusionné 15 pages, 20 × 11,25 in (1440 × 810 pt), fonds imprimés.
+- `GoStudy-guide-fr.pdf` — PDF fusionné 15 pages, 20 × 11,25 in (1440 × 810 pt), fonds imprimés. Généré à partir des PNG des diapositives (une page = une diapositive), pour que les captures restent visibles dans les cadres téléphone à l'impression.
 - `assets/founder.jpg` — portrait du fondateur repris du site.
 - `render.mjs` — rendu headless (CDP) : PNG par diapositive, PDF et planche contact.
 
