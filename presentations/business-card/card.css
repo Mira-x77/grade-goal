@@ -1,0 +1,366 @@
+@font-face {
+  font-family: "Anton";
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url("./assets/anton-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-weight: 100 1000;
+  font-display: block;
+  src: url("./assets/dmsans-latin.woff2") format("woff2");
+}
+
+:root {
+  --ink: #161616;
+  --ink-soft: #2c2a27;
+  --pattern: #34312d;
+  --cream: #efeae4;
+  --paper: #f7f0e4;
+  --yellow: #f5c842;
+  --sky: #a3ddf6;
+
+  /* 3.5 x 2 in at 300 dpi */
+  --trim-w: 1050px;
+  --trim-h: 600px;
+  --bleed: 0px;
+
+  --font-display: "Anton", Impact, "Arial Narrow", sans-serif;
+  --font-body: "DM Sans", system-ui, -apple-system, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: #ffffff;
+  font-family: var(--font-body);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+}
+
+/* ──────────────────────────────────────────────────────────────
+   Card stage: trimmed artwork is always 1050 × 600 design pixels.
+   Bleed simply grows the stage around the trim box so pattern and
+   background run off the edge.
+   ────────────────────────────────────────────────────────────── */
+.stage {
+  position: relative;
+  width: calc(var(--trim-w) + 2 * var(--bleed));
+  height: calc(var(--trim-h) + 2 * var(--bleed));
+  overflow: hidden;
+  flex: none;
+}
+
+.trim {
+  position: absolute;
+  left: var(--bleed);
+  top: var(--bleed);
+  width: var(--trim-w);
+  height: var(--trim-h);
+}
+
+/* ── FRONT ───────────────────────────────────────────────────── */
+.card-front {
+  background: var(--ink);
+}
+
+.pattern-svg {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1125px;
+  height: 675px;
+  transform: translate(-50%, -50%);
+  color: var(--pattern);
+  display: block;
+}
+
+.front-wordmark {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 144px;
+  gap: 14px;
+  user-select: none;
+}
+
+.wm-go {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 438px;
+  line-height: 0.72;
+  letter-spacing: 0.005em;
+  color: var(--paper);
+  text-transform: uppercase;
+  white-space: nowrap;
+  /* optical trim so Anton's tall caps sit right on the badge baseline */
+  margin-bottom: -6px;
+}
+
+.wm-badge {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 108px;
+  line-height: 0.84;
+  letter-spacing: 0.008em;
+  color: var(--ink);
+  background: var(--yellow);
+  padding: 19px 21px 11px 23px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  margin-bottom: 4px;
+}
+
+/* ── BACK ────────────────────────────────────────────────────── */
+.card-back {
+  background: var(--cream);
+}
+
+.back-grid {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 460px 1px minmax(0, 1fr);
+  column-gap: 32px;
+  align-items: center;
+  padding: 0 60px;
+}
+
+.back-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+
+.lockup {
+  position: relative;
+  width: 326px;
+  height: 370px;
+  flex: none;
+}
+
+.lockup-mascot {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.lockup-wordmark {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 163px;
+  user-select: none;
+}
+
+.lk-go {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 102px;
+  line-height: 0.8;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+  text-transform: uppercase;
+}
+
+.lk-study {
+  display: inline-flex;
+  align-items: flex-end;
+  margin-top: 2px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 58px;
+  line-height: 0.84;
+  letter-spacing: 0.008em;
+  color: var(--ink);
+  text-transform: uppercase;
+}
+
+.lk-bang {
+  display: inline-block;
+  background: var(--yellow);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 58px;
+  line-height: 0.84;
+  padding: 8px 10px 2px 11px;
+  margin-left: 5px;
+  margin-bottom: -1px;
+}
+
+.back-divider {
+  width: 1px;
+  height: 258px;
+  background: rgba(22, 22, 22, 0.32);
+  align-self: center;
+  justify-self: center;
+}
+
+.back-info {
+  align-self: center;
+  padding-top: 4px;
+  min-width: 0;
+}
+
+.back-info-head {
+  padding-bottom: 20px;
+  border-bottom: 2px solid transparent;
+}
+
+.back-name {
+  margin: 0;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 31px;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.back-role {
+  margin: 5px 0 0;
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 23px;
+  line-height: 1.2;
+  letter-spacing: 0.002em;
+  color: rgba(22, 22, 22, 0.62);
+}
+
+.back-rule {
+  width: 30px;
+  height: 3px;
+  background: var(--ink);
+  margin: 20px 0 27px;
+}
+
+.back-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+}
+
+.back-row {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 28px;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.back-row svg {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  display: block;
+  color: var(--ink);
+}
+
+/* ──────────────────────────────────────────────────────────────
+   Mockup view (presentation sheet, echoes the reference layout)
+   ────────────────────────────────────────────────────────────── */
+body.view-mockup {
+  width: 1104px;
+  height: 1375px;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.mockup {
+  position: relative;
+  width: 1104px;
+  height: 1375px;
+  background: #ffffff;
+}
+
+.mockup-shadow {
+  position: absolute;
+  background: transparent;
+  border-radius: 42px;
+}
+
+.mockup-card {
+  position: absolute;
+  width: 525px;
+  height: 300px;
+  border-radius: 39px;
+  overflow: hidden;
+  box-shadow:
+    0 22px 26px rgba(0, 0, 0, 0.24),
+    0 6px 10px rgba(0, 0, 0, 0.1),
+    0 2px 3px rgba(0, 0, 0, 0.06);
+}
+
+.mockup-card .stage {
+  transform: scale(0.5);
+  transform-origin: top left;
+}
+
+.mockup-front {
+  left: 289px;
+  top: 300px;
+}
+
+.mockup-back {
+  left: 289px;
+  top: 750px;
+}
+
+/* ──────────────────────────────────────────────────────────────
+   Print document (2 pages, trim or bleed)
+   ────────────────────────────────────────────────────────────── */
+.print-page {
+  position: relative;
+  overflow: hidden;
+  background: var(--ink);
+  break-after: page;
+  page-break-after: always;
+}
+
+.print-page:last-child {
+  break-after: auto;
+  page-break-after: auto;
+}
+
+.print-page .stage {
+  transform: scale(0.32);
+  transform-origin: top left;
+}
+
+@media screen {
+  body.view-print {
+    background: #d9d5cf;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    align-items: center;
+  }
+}
+
