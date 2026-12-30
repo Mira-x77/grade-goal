@@ -1,4 +1,4 @@
-/* Renders the 1440 × 704 version of the Go Study! guide cover. */
+/* Renders the 1024 × 500 version of the Go Study! guide cover. */
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -6,11 +6,11 @@ import { spawn } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const SOURCE = path.join(HERE, "cover-1440x704.html");
-const OUT = path.join(HERE, "GoStudy-cover-1440x704.png");
-const WIDTH = 1440;
-const HEIGHT = 704;
-const PORT = Number(process.env.CDP_PORT || 9334);
+const SOURCE = path.join(HERE, "cover-1024x500.html");
+const OUT = path.join(HERE, "GoStudy-cover-1024x500.png");
+const WIDTH = 1024;
+const HEIGHT = 500;
+const PORT = Number(process.env.CDP_PORT || 9335);
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -184,8 +184,8 @@ async function main() {
     if (overflow) problems.push(`scroll size ${info.scroll.join("x")}`);
     if (!info.fonts.includes("Anton") || !info.fonts.includes("DM Sans")) problems.push("missing fonts");
     if (info.clippedText.length) problems.push(`clipped text: ${info.clippedText.join(", ")}`);
-    if (tags && foot && tags.bottom > foot.y - 20) problems.push(`tags too close to footer (${tags.bottom} vs ${foot.y})`);
-    if (headline && phone && info.headlineTextRight > phone.x - 24) problems.push("headline overlaps phone");
+    if (tags && foot && tags.bottom > foot.y - 14) problems.push(`tags too close to footer (${tags.bottom} vs ${foot.y})`);
+    if (headline && phone && info.headlineTextRight > phone.x - 17) problems.push("headline overlaps phone");
     const dotOverlapsFoot = dot && foot && dot.x < foot.x + foot.w && dot.x + dot.w > foot.x && dot.y < foot.bottom && dot.bottom > foot.y;
     if (dotOverlapsFoot) problems.push("dot overlaps footer");
     if (problems.length) {

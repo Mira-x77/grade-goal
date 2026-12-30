@@ -2,8 +2,8 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=1440, initial-scale=1" />
-<title>Go Study! — Couverture 1440 × 704</title>
+<meta name="viewport" content="width=1024, initial-scale=1" />
+<title>Go Study! — Couverture 1024 × 500</title>
 <style>
   @font-face {
     font-family: 'Anton';
@@ -29,8 +29,8 @@
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
-    width: 1440px;
-    height: 704px;
+    width: 1024px;
+    height: 500px;
     overflow: hidden;
     background: var(--yellow);
   }
@@ -43,18 +43,18 @@
 
   .cover {
     position: relative;
-    width: 1440px;
-    height: 704px;
+    width: 1024px;
+    height: 500px;
     overflow: hidden;
     background: var(--yellow);
-    padding: 34px 78px 0;
+    padding: 24px 55px 0;
   }
 
   /* Top bar */
   .topbar {
     position: relative;
     z-index: 4;
-    height: 38px;
+    height: 27px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -62,30 +62,30 @@
   .brand {
     display: flex;
     align-items: center;
-    gap: 10.5px;
-    font-size: 17.5px;
+    gap: 7.5px;
+    font-size: 12.4px;
     font-weight: 800;
     letter-spacing: 0.17em;
     text-transform: uppercase;
     line-height: 1;
   }
   .brand img {
-    width: 32px;
-    height: 32px;
-    border-radius: 8px;
+    width: 23px;
+    height: 23px;
+    border-radius: 6px;
     object-fit: cover;
     display: block;
   }
   .tagpill {
     display: inline-flex;
     align-items: center;
-    height: 37px;
-    padding: 0 20px;
+    height: 26px;
+    padding: 0 14px;
     border-radius: 999px;
     background: var(--paper);
     color: var(--ink);
-    border: 2.25px solid var(--ink);
-    font-size: 14.25px;
+    border: 1.6px solid var(--ink);
+    font-size: 10.1px;
     font-weight: 800;
     letter-spacing: 0.09em;
     text-transform: uppercase;
@@ -96,54 +96,54 @@
   .cover-left {
     position: relative;
     z-index: 4;
-    width: 900px;
-    padding-top: 15px;
+    width: 640px;
+    padding-top: 11px;
   }
   .kicker {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    font-size: 15.75px;
+    gap: 5.5px;
+    font-size: 11.2px;
     font-weight: 800;
     letter-spacing: 0.13em;
     text-transform: uppercase;
     color: var(--ink);
     background: var(--paper);
-    border: 2.25px solid var(--ink);
+    border: 1.6px solid var(--ink);
     border-radius: 999px;
-    padding: 10px 21px;
+    padding: 7px 15px;
     line-height: 1;
   }
   h1.display {
     font-family: 'Anton', Impact, sans-serif;
     font-weight: 400;
-    font-size: 116px;
+    font-size: 82.5px;
     line-height: 0.88;
     letter-spacing: 0.005em;
     text-transform: uppercase;
-    margin-top: 17px;
+    margin-top: 12px;
   }
   .cover-sub {
-    margin-top: 17px;
-    font-size: 25.5px;
+    margin-top: 12px;
+    font-size: 18.1px;
     line-height: 1.3;
     font-weight: 600;
-    max-width: 640px;
+    max-width: 455px;
   }
   .cover-tags {
     display: flex;
-    gap: 10.5px;
-    margin-top: 19px;
+    gap: 7.5px;
+    margin-top: 13.5px;
   }
   .cover-tag {
     display: inline-flex;
     align-items: center;
-    height: 39px;
-    padding: 0 18px;
+    height: 27.7px;
+    padding: 0 12.8px;
     border-radius: 999px;
     background: var(--ink);
     color: var(--paper);
-    font-size: 15px;
+    font-size: 10.7px;
     font-weight: 800;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -152,16 +152,16 @@
   .cover-tag.alt {
     background: var(--paper);
     color: var(--ink);
-    border: 2.25px solid var(--ink);
+    border: 1.6px solid var(--ink);
   }
 
   /* Phone stage */
   .strokes {
     position: absolute;
-    right: 66px;
-    top: 80px;
-    width: 474px;
-    height: 90px;
+    right: 47px;
+    top: 57px;
+    width: 337px;
+    height: 64px;
     z-index: 3;
     pointer-events: none;
     overflow: visible;
@@ -169,31 +169,31 @@
   .strokes path {
     fill: none;
     stroke: var(--ink);
-    stroke-width: 6;
+    stroke-width: 4.3;
     stroke-linecap: round;
   }
   .phone {
     position: absolute;
-    right: 96px;
-    top: 116px;
-    width: 411px;
-    height: 760px;
+    right: 68px;
+    top: 82.5px;
+    width: 292px;
+    height: 540px;
     background: var(--paper);
-    padding: 6.75px;
-    border-radius: 60px 60px 0 0;
-    box-shadow: 0 0 0 6px var(--ink), 13.5px 15px 0 rgba(22, 22, 22, 0.2);
+    padding: 4.8px;
+    border-radius: 42.7px 42.7px 0 0;
+    box-shadow: 0 0 0 4.3px var(--ink), 9.6px 10.7px 0 rgba(22, 22, 22, 0.2);
     z-index: 2;
   }
   .phone .bezel {
     background: var(--ink);
-    padding: 9.75px 9.75px 0;
-    border-radius: 54px 54px 0 0;
+    padding: 6.9px 6.9px 0;
+    border-radius: 38.4px 38.4px 0 0;
     height: 100%;
   }
   .phone .screen {
     width: 100%;
     height: 100%;
-    border-radius: 45px 45px 0 0;
+    border-radius: 32px 32px 0 0;
     overflow: hidden;
     background: #edeae5;
   }
@@ -206,12 +206,12 @@
   }
   .cover-dot {
     position: absolute;
-    right: 57px;
-    bottom: 58px;
-    width: 142.5px;
-    height: 142.5px;
+    right: 40.5px;
+    bottom: 41.2px;
+    width: 101.3px;
+    height: 101.3px;
     border-radius: 50%;
-    border: 3px solid var(--ink);
+    border: 2.1px solid var(--ink);
     background: var(--sky);
     z-index: 4;
     display: flex;
@@ -219,7 +219,7 @@
     justify-content: center;
     text-align: center;
     font-family: 'Anton', Impact, sans-serif;
-    font-size: 19.5px;
+    font-size: 13.9px;
     line-height: 0.95;
     text-transform: uppercase;
     transform: rotate(8deg);
@@ -228,13 +228,13 @@
   /* Footer */
   .foot {
     position: absolute;
-    left: 78px;
-    right: 660px;
-    bottom: 26px;
+    left: 55px;
+    right: 469px;
+    bottom: 18.5px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    font-size: 13.5px;
+    font-size: 9.6px;
     font-weight: 700;
     letter-spacing: 0.1em;
     text-transform: uppercase;
@@ -244,7 +244,7 @@
   .foot .pageno {
     font-family: 'Anton', Impact, sans-serif;
     font-weight: 400;
-    font-size: 21px;
+    font-size: 14.9px;
     letter-spacing: 0.04em;
     opacity: 1;
   }
