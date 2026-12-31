@@ -35,6 +35,7 @@ export interface SupabasePaperRow {
 }
 
 import type { FeedPost } from "@/lib/feed-posts";
+import type { PodcastEpisode } from "@/types/podcast";
 
 /** Mirror of the library_books table columns used by the app. */
 export interface SupabaseBookRow {
@@ -65,6 +66,7 @@ export const staticCatalogEnabled = BASE.length > 0;
 
 let papersPromise: Promise<SupabasePaperRow[]> | null = null;
 let booksPromise: Promise<SupabaseBookRow[]> | null = null;
+let podcastsPromise: Promise<PodcastEpisode[]> | null = null;
 let feedPromise: Promise<FeedPost[]> | null = null;
 
 async function fetchJson<T>(name: string): Promise<T | null> {
@@ -102,6 +104,16 @@ export function fetchStaticBookRows(): Promise<SupabaseBookRow[]> {
   return booksPromise;
 }
 
+/** Raw podcast rows, published as catalog/podcasts.json. */
+export function fetchStaticPodcastRows(): Promise<PodcastEpisode[]> {
+  if (!podcastsPromise) {
+    podcastsPromise = fetchJson<{ podcasts?: PodcastEpisode[] }>("podcasts.json")
+      .then((data) => (Array.isArray(data?.podcasts) ? data!.podcasts : []))
+      .catch(() => []);
+  }
+  return podcastsPromise;
+}
+
 /**
  * Feed/Actus posts, same shape as `course_posts`.
  *
@@ -122,5 +134,6 @@ export function fetchStaticFeedPosts(): Promise<FeedPost[]> {
 export function resetStaticCatalog(): void {
   papersPromise = null;
   booksPromise = null;
+  podcastsPromise = null;
   feedPromise = null;
 }

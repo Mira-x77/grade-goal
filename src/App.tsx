@@ -34,6 +34,9 @@ import PaperDetail from "./pages/PaperDetail";
 import BookDetail from "./pages/BookDetail";
 import MyDownloads from "./pages/MyDownloads";
 import BooksLibrary from "./pages/BooksLibrary";
+import PodcastsLibrary from "./pages/PodcastsLibrary";
+import PodcastDetail from "./pages/PodcastDetail";
+import { AudioPlayerProvider } from "@/contexts/AudioPlayerContext";
 import Profile from "./pages/Profile";
 import NotFound from "./pages/NotFound";
 import FeedbackBoard from "./pages/FeedbackBoard";
@@ -195,6 +198,7 @@ function AppInner() {
         <AnalyticsInitializer />
         <ReminderRefreshInitializer />
         <AppConfigProvider>
+        <AudioPlayerProvider>
         <ErrorBoundary>
           <Routes>
             {/* Public */}
@@ -216,6 +220,8 @@ function AppInner() {
             <Route path="/library" element={<ProtectedRoute requireOnboarding><LibraryDirect /></ProtectedRoute>} />
             <Route path="/library/papers" element={<ProtectedRoute requireOnboarding><LibraryDirect /></ProtectedRoute>} />
             <Route path="/library/books" element={<ProtectedRoute requireOnboarding><BooksLibrary /></ProtectedRoute>} />
+            <Route path="/library/podcasts" element={<ProtectedRoute requireOnboarding><PodcastsLibrary /></ProtectedRoute>} />
+            <Route path="/library/podcasts/:episodeId" element={<ProtectedRoute requireOnboarding><PodcastDetail /></ProtectedRoute>} />
             <Route path="/library/:paperId" element={<ProtectedRoute requireOnboarding><PaperDetail /></ProtectedRoute>} />
             <Route path="/book/:bookId" element={<ProtectedRoute requireOnboarding><BookDetail /></ProtectedRoute>} />
             {/* Deep link entry point — /paper/:id redirects to /library/:id */}
@@ -241,6 +247,7 @@ function AppInner() {
         </ErrorBoundary>
         {/* Must live inside Auth + AppConfig: phone PDFs are not library quota. */}
         <ExternalPdfViewerHost />
+        </AudioPlayerProvider>
         </AppConfigProvider>
       </AuthProvider>
 

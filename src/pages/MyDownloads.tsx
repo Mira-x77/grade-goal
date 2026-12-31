@@ -11,6 +11,7 @@ import {
   Circle,
   CloudDownload,
   BookOpen,
+  Headphones,
   Crown,
   Download,
   Check,
@@ -64,6 +65,9 @@ import {
 } from "@/components/DownloadQuotaDisplay";
 import { BookCard } from "@/components/library/BookCard";
 import { externalPdfService } from "@/services/externalPdfService";
+import { podcastDownloadService } from "@/services/podcastDownloadService";
+import type { DownloadedPodcast } from "@/types/podcast";
+import { formatPodcastDuration, podcastSubjectTheme } from "@/lib/podcast-utils";
 
 const MyDownloads = () => {
   const navigate = useNavigate();
@@ -76,6 +80,7 @@ const MyDownloads = () => {
   const quotaDisplayRef = useRef<DownloadQuotaDisplayRef>(null);
   const [downloadedPapers, setDownloadedPapers] = useState<CachedPaper[]>([]);
   const [downloadedBooks, setDownloadedBooks] = useState<CachedBook[]>([]);
+  const [downloadedPodcasts, setDownloadedPodcasts] = useState<DownloadedPodcast[]>([]);
   const [cloudOnlyDownloads, setCloudOnlyDownloads] = useState<
     CloudDownloadType[]
   >([]);
@@ -89,7 +94,7 @@ const MyDownloads = () => {
   const [revealedDelete, setRevealedDelete] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
-  const [filterType, setFilterType] = useState<"all" | "papers" | "books">(
+  const [filterType, setFilterType] = useState<"all" | "papers" | "books" | "podcasts">(
     "all",
   );
   const [examTypeFilter, setExamTypeFilter] = useState("");
@@ -155,10 +160,12 @@ const MyDownloads = () => {
     window.addEventListener("online", handleOnline);
     window.addEventListener("offline", handleOffline);
     window.addEventListener("gostudy-downloads-updated", handleDownloadsUpdated);
+    window.addEventListener("gostudy-podcasts-updated", handleDownloadsUpdated);
     return () => {
       window.removeEventListener("online", handleOnline);
       window.removeEventListener("offline", handleOffline);
       window.removeEventListener("gostudy-downloads-updated", handleDownloadsUpdated);
+      window.removeEventListener("gostudy-podcasts-updated", handleDownloadsUpdated);
     };
   }, []);
 
@@ -181,9 +188,11 @@ const MyDownloads = () => {
 
       const downloadedPapersData = cachedPapers.filter((p) => p.isDownloaded);
       const downloadedBooksData = cachedBooks.filter((b) => b.isDownloaded);
+      const downloadedPodcastsData = podcastDownloadService.getDownloadedPodcasts();
 
       setDownloadedPapers(downloadedPapersData);
       setDownloadedBooks(downloadedBooksData);
+      setDownloadedPodcasts(downloadedPodcastsData);
 
       let totalUsedBytes = 0;
       for (const paper of downloadedPapersData) {
@@ -191,6 +200,9 @@ const MyDownloads = () => {
       }
       for (const book of downloadedBooksData) {
         totalUsedBytes += book.fileSize || 0;
+      }
+      for (const podcast of downloadedPodcastsData) {
+        totalUsedBytes += podcast.fileSize || 0;
       }
 
       // Storage info is best-effort — don't let it block the page
@@ -524,6 +536,32 @@ const MyDownloads = () => {
     }, 300);
   };
 
+  const handleDeletePodcast = async (episodeId: string) => {
+    setDeletingId(episodeId);
+    try {
+      await podcastDownloadService.deleteDownload(episodeId);
+      toast.success(t("podcastsDownloadRemoved"));
+      setRevealedDelete(null);
+      await loadDownloads();
+      await refreshQuota();
+    } catch (error) {
+      console.error("Failed to delete podcast download:", error);
+      toast.error(t("podcastsDownloadRemoveFailed"));
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
+  const filteredPodcasts = downloadedPodcasts.filter((item) => {
+    if (filterType !== "all" && filterType !== "podcasts") return false;
+    const q = search.trim().toLowerCase();
+    if (!q) return true;
+    return `${item.episode.title} ${item.episode.subject}`.toLowerCase().includes(q);
+  });
+
+  const totalDownloadedCount =
+    downloadedPapers.length + downloadedBooks.length + downloadedPodcasts.length;
+
   const getFilteredItems = () => {
     const allItems: Array<{
       id: string;
@@ -604,7 +642,7 @@ const MyDownloads = () => {
                   {t("downloads")}
                 </h1>
                 <p className="truncate text-xs font-bold text-muted-foreground">
-                  {downloadedPapers.length + downloadedBooks.length}{" "}
+                  {totalDownloadedCount}{" "}
                   {t("items")} · {formatBytes(storageInfo?.used ?? 0)}
                 </p>
               </div>
@@ -685,7 +723,7 @@ const MyDownloads = () => {
                       <div className="h-8 w-px shrink-0 bg-border mx-0.5 sm:mx-1" />
                       <div className="text-center shrink-0 px-1 sm:px-2">
                         <p className="text-xl sm:text-2xl font-black text-foreground leading-none">
-                          {downloadedPapers.length + downloadedBooks.length}
+                          {totalDownloadedCount}
                         </p>
                         <p className="text-[9px] sm:text-[10px] font-bold text-muted-foreground mt-0.5 whitespace-nowrap">
                           {t("items")}
@@ -713,7 +751,7 @@ const MyDownloads = () => {
           </div>
           )}
 
-          {!headerCollapsed && (downloadedPapers.length > 0 || downloadedBooks.length > 0) && (
+          {!headerCollapsed && totalDownloadedCount > 0 && (
             <div className="mt-2 space-y-2">
               <div className="flex gap-2 overflow-x-auto hide-scrollbar pb-0.5">
                 <button
@@ -745,6 +783,16 @@ const MyDownloads = () => {
                   }`}
                 >
                   {t("bookLibrary") || "Books"}
+                </button>
+                <button
+                  onClick={() => setFilterType("podcasts")}
+                  className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-black border-2 transition-all active:scale-95 ${
+                    filterType === "podcasts"
+                      ? "bg-foreground text-background border-foreground"
+                      : "bg-card text-foreground border-foreground/30"
+                  }`}
+                >
+                  {t("podcastsTitle") || "Podcasts"}
                 </button>
               </div>
 
@@ -838,7 +886,7 @@ const MyDownloads = () => {
         style={{ paddingTop: headerHeight + 12 + (isOffline ? 80 : 0) }}
         onClick={() => setRevealedDelete(null)}
       >
-        {downloadedPapers.length === 0 && downloadedBooks.length === 0 ? (
+        {totalDownloadedCount === 0 ? (
           <div className="text-center py-16">
             <FileText className="h-16 w-16 text-muted-foreground mx-auto mb-4 opacity-50" />
             <p className="text-lg font-bold text-muted-foreground mb-2">
@@ -854,7 +902,7 @@ const MyDownloads = () => {
               {t("browseLibrary")}
             </button>
           </div>
-        ) : filteredItems.length === 0 ? (
+        ) : filteredItems.length === 0 && filteredPodcasts.length === 0 ? (
           <div className="text-center py-12">
             <p className="text-sm font-bold text-muted-foreground">
               {t("noResultsFor")} "{search}"
@@ -952,6 +1000,62 @@ const MyDownloads = () => {
                           </div>
                         </div>
                       </motion.div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* 3. Podcasts Section */}
+            {filteredPodcasts.length > 0 && (
+              <div>
+                {filterType === "all" && (
+                  <h2 className="text-base font-black text-foreground mb-3 flex items-center gap-2">
+                    <Headphones className="h-4 w-4 text-primary" />
+                    {t("podcastsTitle")}
+                    <span className="text-xs text-muted-foreground font-bold">
+                      ({filteredPodcasts.length})
+                    </span>
+                  </h2>
+                )}
+
+                <div className="space-y-3">
+                  {filteredPodcasts.map((item) => {
+                    const theme = podcastSubjectTheme(item.episode.subject);
+                    return (
+                      <div
+                        key={item.episodeId}
+                        className="flex items-center gap-3 rounded-2xl border-2 border-foreground bg-card p-3 card-shadow cursor-pointer active:scale-[0.99] transition-transform"
+                        onClick={() => navigate(`/library/podcasts/${item.episodeId}`)}
+                      >
+                        <div
+                          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border-2 border-foreground"
+                          style={{ background: theme.bg, color: theme.ink }}
+                        >
+                          <Headphones className="h-5 w-5" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <h3 className="truncate text-sm font-black text-foreground">
+                            {item.episode.title}
+                          </h3>
+                          <p className="mt-0.5 text-[10px] font-bold text-muted-foreground">
+                            {item.episode.subject} · {formatPodcastDuration(item.episode.duration_seconds)} · {formatBytes(item.fileSize)}
+                          </p>
+                        </div>
+                        {!isMultiSelectMode && (
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              void handleDeletePodcast(item.episodeId);
+                            }}
+                            disabled={deletingId === item.episodeId}
+                            aria-label={t("podcastsRemoveDownload")}
+                            className="p-2 bg-destructive/15 border border-destructive/20 text-destructive rounded-xl active:scale-90 transition-all shrink-0 disabled:opacity-50"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        )}
+                      </div>
                     );
                   })}
                 </div>

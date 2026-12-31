@@ -5,6 +5,7 @@ import { ReactNode, useState } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Haptics, ImpactStyle } from "@capacitor/haptics";
 import LibraryChoiceSheet from "@/components/LibraryChoiceSheet";
+import PodcastMiniPlayer from "@/components/PodcastMiniPlayer";
 
 const HOME_ROUTES = ["/", "/profile", "/settings", "/simulator", "/planner", "/subject"];
 
@@ -132,6 +133,7 @@ const TaskBar = ({ action, backAction, showBack }: TaskBarProps) => {
           )}
         </div>
 
+        <PodcastMiniPlayer />
         <LibraryChoiceSheet open={showLibrarySheet} onClose={() => setShowLibrarySheet(false)} />
       </div>
     );
@@ -222,6 +224,7 @@ const TaskBar = ({ action, backAction, showBack }: TaskBarProps) => {
         )}
       </div>
 
+      <PodcastMiniPlayer />
       <LibraryChoiceSheet open={showLibrarySheet} onClose={() => setShowLibrarySheet(false)} />
     </div>
   );

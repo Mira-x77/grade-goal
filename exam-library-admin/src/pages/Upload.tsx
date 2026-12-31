@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import MassUpload from '../components/MassUpload';
 import BookUploadForm from '../components/BookUploadForm';
-import { BookOpen, GraduationCap, Globe, School } from 'lucide-react';
+import PodcastUploadForm from '../components/PodcastUploadForm';
+import { BookOpen, GraduationCap, Globe, Headphones, School } from 'lucide-react';
 
-type UploadTab = 'apc' | 'french' | 'nigerian' | 'books';
+type UploadTab = 'apc' | 'french' | 'nigerian' | 'books' | 'podcasts';
 
 export default function Upload() {
   const [activeTab, setActiveTab] = useState<UploadTab>('apc');
@@ -16,7 +17,7 @@ export default function Upload() {
       </div>
 
       {/* System-specific Tabs */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-6">
         {/* APC (Togo) Tab */}
         <button
           onClick={() => setActiveTab('apc')}
@@ -80,6 +81,22 @@ export default function Upload() {
             <div className="text-xs opacity-80">Study Materials</div>
           </div>
         </button>
+
+        {/* Podcasts Tab */}
+        <button
+          onClick={() => setActiveTab('podcasts')}
+          className={`flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all ${
+            activeTab === 'podcasts'
+              ? 'bg-teal-600 border-teal-500 text-white shadow-lg shadow-teal-600/20'
+              : 'bg-[#1a1d2e] border-gray-700 text-gray-400 hover:border-teal-500 hover:bg-teal-500/5'
+          }`}
+        >
+          <Headphones className="h-6 w-6" />
+          <div className="text-center">
+            <div className="font-bold text-sm">Podcasts</div>
+            <div className="text-xs opacity-80">Audio Lessons</div>
+          </div>
+        </button>
       </div>
 
       {/* Content */}
@@ -88,6 +105,7 @@ export default function Upload() {
         {activeTab === 'french' && <MassUpload systemFilter="french" systemLabel="French (AEFE)" />}
         {activeTab === 'nigerian' && <MassUpload systemFilter="english" systemLabel="Nigerian University" />}
         {activeTab === 'books' && <BookUploadForm />}
+        {activeTab === 'podcasts' && <PodcastUploadForm />}
       </div>
     </div>
   );

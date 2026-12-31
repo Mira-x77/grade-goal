@@ -3,9 +3,11 @@ import {
   fetchCatalogue,
   fetchCataloguePapers,
   fetchCatalogueSummary,
+  fetchCataloguePodcasts,
   mutateCatalogueRows,
   type RawPaper,
   type RawBook,
+  type RawPodcast,
   type LibraryBook,
 } from '../lib/r2-catalog';
 import {
@@ -61,6 +63,23 @@ export interface NewLibraryBook {
   contentHash: string;
   tags: string[];
   publishedYear?: number | null;
+}
+
+export interface NewPodcastEpisode {
+  title: string;
+  description: string;
+  subject: string;
+  author?: string;
+  system: string;
+  classLevel: string;
+  classLevels?: string[];
+  audioUrl: string;
+  fileName: string;
+  fileSize: number;
+  durationSeconds: number;
+  coverUrl?: string | null;
+  tags?: string[];
+  language?: string;
 }
 
 export interface PaperUpdates {
@@ -565,6 +584,68 @@ class AdminService {
       bytesTransferred: 0,
       downloadCount: 0,
     };
+  }
+
+  /** All podcast episodes from the R2 catalogue. */
+  async getAllPodcasts(): Promise<RawPodcast[]> {
+    const podcasts = await fetchCataloguePodcasts();
+    console.info(`?? Admin: R2 catalogue - ${podcasts.length} podcasts`);
+    return podcasts;
+  }
+
+  /** Append a podcast episode to catalog/podcasts.json. */
+  async createPodcast(episode: NewPodcastEpisode): Promise<string> {
+    console.log(`?? Creating podcast in R2 catalogue: ${episode.title}`);
+
+    const classes = resolveClassLevels([episode.classLevels, episode.classLevel]);
+    const now = new Date().toISOString();
+    const id = `pod-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+    const description = episode.description.trim().slice(0, 600);
+
+    await mutateCatalogueRows('podcasts', (rows) => {
+      const nextNumber =
+        rows.reduce((max, row) => Math.max(max, row.episode_number ?? 0), 0) + 1;
+      const row: RawPodcast = {
+        id,
+        title: episode.title.trim(),
+        description,
+        subject: episode.subject.trim(),
+        author: episode.author?.trim() || 'Go Study',
+        system: episode.system || 'apc',
+        class_level: bookClassScalar(classes),
+        class_levels: classes,
+        audio_url: episode.audioUrl,
+        file_name: episode.fileName,
+        file_size: episode.fileSize,
+        file_size_formatted: formatBytes(episode.fileSize),
+        duration_seconds: Math.max(0, Math.round(episode.durationSeconds * 10) / 10),
+        cover_url: episode.coverUrl ?? null,
+        tags: (episode.tags ?? []).filter(Boolean),
+        language: episode.language || 'fr',
+        episode_number: nextNumber,
+        downloads: 0,
+        published_at: now,
+        created_at: now,
+      };
+      rows.push(row);
+      return id;
+    });
+
+    return id;
+  }
+
+  /** Remove a podcast episode from the R2 catalogue and clean up its objects. */
+  async deletePodcast(episodeId: string): Promise<void> {
+    const removed = await mutateCatalogueRows('podcasts', (rows) => {
+      const index = rows.findIndex((item) => item.id === episodeId);
+      if (index === -1) throw new Error('Podcast episode not found');
+      return rows.splice(index, 1)[0];
+    });
+
+    await this.cleanupStoredObjects([
+      { label: 'podcast audio', url: removed.audio_url },
+      { label: 'podcast cover', url: removed.cover_url },
+    ]);
   }
 
   /** Get a single paper by catalogue ID. */

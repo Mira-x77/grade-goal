@@ -107,11 +107,35 @@ export interface RawBook {
   created_at: string;
 }
 
-export type CatalogueField = 'papers' | 'books';
+export interface RawPodcast {
+  id: string;
+  title: string;
+  description: string;
+  subject: string;
+  author: string;
+  system: string;
+  class_level: string | null;
+  class_levels: string[];
+  audio_url: string;
+  file_name: string;
+  file_size: number;
+  file_size_formatted: string;
+  duration_seconds: number;
+  cover_url: string | null;
+  tags: string[];
+  language: string;
+  episode_number: number | null;
+  downloads: number;
+  published_at: string;
+  created_at: string;
+}
+
+export type CatalogueField = 'papers' | 'books' | 'podcasts';
 
 interface RawRowByField {
   papers: RawPaper;
   books: RawBook;
+  podcasts: RawPodcast;
 }
 
 interface CatalogueDocument<Row> {
@@ -119,6 +143,7 @@ interface CatalogueDocument<Row> {
   count?: number;
   papers?: Row[];
   books?: Row[];
+  podcasts?: Row[];
 }
 
 const publicBase = (import.meta.env.VITE_R2_PUBLIC_URL || '').replace(/\/+$/, '');
@@ -261,6 +286,12 @@ export async function fetchCataloguePapers(): Promise<ExamPaper[]> {
 
 export async function fetchCatalogueBooks(): Promise<LibraryBook[]> {
   return (await fetchCatalogue()).books;
+}
+
+/** Podcast episode rows published as catalog/podcasts.json. */
+export async function fetchCataloguePodcasts(): Promise<RawPodcast[]> {
+  const doc = await fetchJson<CatalogueDocument<RawPodcast>>('podcasts.json');
+  return Array.isArray(doc?.podcasts) ? doc!.podcasts : [];
 }
 
 /**
