@@ -27,6 +27,15 @@ export interface UpdateCheckResponse {
 class UpdateService {
   private readonly CURRENT_VERSION_CODE = 1; // Current app version - update needs higher number
 
+  /** Full R2 URL, or resolve an older relative key against the R2 catalogue base. */
+  private resolveApkUrl(filePath: string): string {
+    if (/^https?:\/\//i.test(filePath)) return filePath;
+    const catalogUrl = (import.meta.env.VITE_CATALOG_URL || '').replace(/\/+$/, '');
+    const r2Base = catalogUrl.replace(/\/catalog$/, '');
+    if (!r2Base) return filePath;
+    return `${r2Base}/${filePath.replace(/^\/+/, '')}`;
+  }
+
   /**
    * Check if there's an update available
    */
@@ -63,12 +72,10 @@ class UpdateService {
         return { hasUpdate: false };
       }
 
-      // Get download URL from Supabase Storage
-      const { data: urlData } = supabase.storage
-        .from('app-updates')
-        .getPublicUrl(update.apk_file_path);
+      // APK files live on Cloudflare R2; apk_file_path is stored as the full public URL
+      const downloadUrl = this.resolveApkUrl(update.apk_file_path);
 
-      console.log('🔗 Download URL:', urlData.publicUrl);
+      console.log('🔗 Download URL:', downloadUrl);
 
       return {
         hasUpdate: true,
@@ -80,7 +87,7 @@ class UpdateService {
           bugFixes: update.bug_fixes,
           newFeatures: update.new_features,
           isMandatory: update.is_mandatory,
-          downloadUrl: urlData.publicUrl,
+          downloadUrl,
           fileSize: update.apk_file_size
         }
       };

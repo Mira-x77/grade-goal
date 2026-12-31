@@ -207,24 +207,55 @@ exists on R2 — so the last copy of a file can never be removed by accident.
 
 ---
 
-## Deleting the Supabase originals
+## Deleting the Supabase originals (done 29 Dec 2026)
 
-Order matters, because the Supabase project is currently read/write blocked by
-the storage-quota restriction (HTTP 402):
+Completed with `scripts/r2/move_supabase_originals.py`:
 
-1. R2 holds every file (`rekey.py` prints the object count).
-2. In the Supabase dashboard (Storage, not the API), delete the paths listed in
-   `scripts/r2/output/catalog/supabase-delete-list.txt` — or the whole
-   `edusocial/` folder, which is the same set.
-3. Deleting ~1.4 GB drops the project back under the 1 GB free allowance, so the
-   quota restriction lifts on the next request.
-4. Run `repoint-prefix.sql` (or `repoint.sql`) in the SQL editor.
-5. `VITE_CATALOG_URL` can stay set: it is only used when Supabase fails.
+```powershell
+python scripts/r2/move_supabase_originals.py --execute --repoint-db --delete-supabase
+```
+
+The script mirrors only objects missing from R2 under the exact same key, keeps
+newer R2 thumbnails when sizes differ, verifies every Supabase key exists on R2,
+then deletes all Supabase objects in batches. Final state: **0 objects / 0 B in
+Supabase Storage**, R2 at 3,014 objects / 2.88 GB, 47 database rows re-pointed
+from Supabase image URLs to R2, and no `supabase.co/storage` URLs left in the
+app/admin tables. `VITE_CATALOG_URL` can stay set: it is only used as a fallback.
 
 Rows without a local copy are now resolved in one of two ways: `fetch_missing.py`
 pulled the 98 downloadable catalogue entries (library is at 674 documents), and
 the remaining ~101 database rows that were never EduSocial documents are dropped
 by decision — they have no R2 object, so there is nothing to serve or delete.
+
+### Why the dashboard still shows ~0.77 / 1 GB
+
+Supabase Storage is billed in GB-hours: the dashboard shows the **average over
+the billing cycle**, not the live bucket size, so it declines slowly after a
+delete and resets at the next billing cycle. Verify the live state with:
+
+```powershell
+python scripts/r2/check_supabase_storage.py   # lists every bucket; exits 1 if non-empty
+```
+
+Result on 29 Dec 2026: `exam-papers` 0 objects, `app-updates` 0 objects,
+**0 B total**. The average cannot rise again while live storage stays at zero.
+App Updates APKs now also upload to R2 (via `storageAdapter`), so no app/admin
+runtime code writes to Supabase Storage anymore.
+
+### Admin servers report
+
+The admin panel has a **Servers** page (`/servers`, `exam-library-admin/src/pages/ServersReport.tsx`).
+It builds a live report for both providers in the browser:
+
+- **Supabase**: bucket list, recursive object count/size per bucket, free-plan
+  1 GB usage, REST/Storage reachability, and a URL audit of the app/library/
+  feed/notification/update/config tables (Supabase Storage URLs vs R2 URLs).
+- **Cloudflare R2**: paginated SigV4 `ListObjectsV2` inventory (object count,
+  bytes, folders, file types, largest objects, oldest/newest), 10 GB free-plan
+  usage, and a catalogue cross-check (papers, books, missing/unreferenced keys).
+- **Health checks** summarising both servers, plus **Export JSON** for the full
+  report. The data logic lives in `exam-library-admin/src/lib/server-report.ts`
+  and `r2ListAllObjects()` in `exam-library-admin/src/lib/r2Client.ts`.
 
 ---
 
@@ -232,6 +263,9 @@ by decision — they have no R2 object, so there is nothing to serve or delete.
 
 | File | Purpose |
 |---|---|
+| `scripts/r2/delete_supabase_originals.py` | report/delete Supabase objects that exist on R2 (old, superseded by `move_supabase_originals.py`) |
+| `scripts/r2/move_supabase_originals.py` | copy remaining Supabase objects to R2, re-point DB URLs, delete Supabase originals |
+| `scripts/r2/check_supabase_storage.py` | live object count / bytes for every Supabase bucket (read-only; exits 1 if non-empty) |
 | `scripts/r2/publish.py` | thumbnails + catalogue + upload (dry-run by default) |
 | `scripts/r2/rekey.py` | moves the bucket to the exact Supabase Storage paths |
 | `scripts/r2/classify.py` | paper/book + subject/class/year rules, copied from the existing uploader |

@@ -1,8 +1,8 @@
 # 1. Move PDFs to Cloudflare R2
 
 **Type:** infrastructure / migration
-**Status:** In progress — level 1 live (app reads R2, 395 papers + 415 books,
-5 Actus posts); waiting on Supabase to lift the 402 before deleting the originals
+**Status:** Done (29 Dec 2026) — Supabase Storage emptied (0 objects / 0 B);
+R2 holds 3,014 objects / 2.88 GB; every app/admin DB URL points at R2
 **Owner:** —
 
 ## Goal
@@ -294,6 +294,62 @@ the fallback while the project is restricted, and the admin shows it read-only
 (no "Add post", no edit/delete) behind the same `SupabaseNotice` banner as the
 library.
 
+## What the 0.75 / 1 GB was actually holding (29 Dec 2026)
+
+The Supabase dashboard showed **0.75 / 1 GB**, but a direct Storage API listing of
+the `exam-papers` bucket found **1,802 objects / 1.59 GB**:
+
+| Slice | Files | Size |
+|---|---:|---:|
+| `edusocial/` (papers + books PDFs) | 529 | 1.29 GB |
+| `previews/` (JPG thumbnails) | 560 | 101.65 MB |
+| `book-covers/` (JPG covers) | 494 | 69.73 MB |
+| Legacy root uploads (PDFs, preview PNGs, course images) | 219 | ~122 MB |
+
+By file type: 679 PDFs = 1.40 GB, 1,055 JPGs = 171.79 MB, 65 PNGs = 22.69 MB.
+The database no longer needed any of the PDFs: all 420 papers and 259 books
+already had `file_url` on R2. Only **47 files / 8.35 MB** were still referenced
+by Supabase URLs — 40 paper `preview_url`s, 2 book `cover_url`s, 4 Actus
+`course_posts.image_url`s and 1 `admin_notifications.image_url` (mostly the
+newly imported DB-only rows and the feed images).
+
+What was done with `scripts/r2/move_supabase_originals.py`:
+
+1. **817 files / 1.18 GB** already existed at the exact same key on R2.
+2. **985 files / 423.13 MB** existed only on Supabase (including legacy
+   root uploads and the 88 `edusocial/` PDFs whose apostrophes were encoded
+   as `-039-` on R2) — all copied to R2 under their exact Supabase keys.
+   R2 went from 2,029 to 3,014 objects (2.88 GB, well inside the 10 GB free tier).
+3. **376 preview/cover keys** existed on both sides with different bytes:
+   R2 holds the corrected thumbnails from the Dec 19 ORB audit, Supabase held
+   the old wrong ones. R2 was kept as-is (not overwritten).
+4. **47 DB rows** were re-pointed from the Supabase URL prefix to the R2 public
+   URL (same paths, plain domain swap).
+5. **1,802 objects / 1.59 GB** deleted from Supabase Storage in batches; final
+   listing is **0 objects / 0 B**. `app-updates` was already empty.
+
+## Why the dashboard still reads ~0.77 / 1 GB (29 Dec 2026)
+
+Supabase Storage usage is measured in GB-hours and the dashboard shows the
+**average across the billing cycle**, not the live size. The live listing is
+**0 objects / 0 B** across both buckets (`exam-papers` and `app-updates`),
+verified by `python scripts/r2/check_supabase_storage.py`. The historical average
+can only fall from here (it starts from zero at the next billing cycle), so it
+cannot cross 1 GB again unless new files are uploaded to Supabase.
+
+The last remaining runtime Supabase Storage path was App Updates: APK uploads
+went to the `app-updates` bucket and downloads used `supabase.storage.getPublicUrl()`.
+Admin now uploads APKs to R2 via `storageAdapter` (full public URL stored in
+`apk_file_path`) and the app resolves that URL directly/through the R2 catalogue
+base. App/admin runtime code has **zero** `supabase.storage` calls.
+
+The admin panel's **Servers** page (`/servers`) now gives a live report on both
+servers: Supabase buckets/objects/1 GB quota + database URL audit, and R2 full
+`ListObjectsV2` inventory/10 GB quota + catalogue integrity cross-check, with
+health checks and JSON export. Verified in-browser on 29 Dec 2026: 8/8 checks
+passed, Supabase 0 B / 0 objects, R2 3,014 objects / 2.88 GB, 0 missing
+catalogue references.
+
 ## Done when
 
 - [x] 1,152 files + 2 catalogue objects uploaded, public URLs return `200 application/pdf`
@@ -301,13 +357,14 @@ library.
 - [x] App lists 289 papers / 287 books with Supabase still at 402 (verified in browser)
 - [x] One real PDF opens from R2 in the in-app viewer (web; device still untested)
 - [x] The 98 missing documents fetched and mirrored — 319 papers / 355 books, 1,321 objects
-- [x] PDFs recovered from outside the repo — 129 papers + 62 books added, catalogue at 395 / 415
+- [x] PDFs recovered from outside the repo — 129 papers + 62 books added
 - [x] Multi-class / multi-subject classification published and re-verified against the live JSON
-- [x] Admin can upload to R2 or Supabase (destination picker in every upload form); R2 path verified in-browser: PUT `200`, public `200 application/pdf`, HEAD `200`, DELETE `204`, Supabase selection routes to Supabase (still `402` until the plan is upgraded)
+- [x] Admin uploads go to R2 only (papers, books, courses, notifications, app updates); R2 path verified in-browser: PUT `200`, public `200 application/pdf`, HEAD `200`, DELETE `204`; no runtime `supabase.storage` calls remain
 - [x] Admin shows the real library while Supabase is restricted: 319 papers / 355 books / 1.62 GiB from the R2 catalogue, with a status banner and read-only edit/delete
 - [x] Actus/feed served from R2 while Supabase is restricted: `catalog/feed.json` with 5 news posts and their images under `feed/`; app and admin verified in-browser
-- [ ] Supabase originals deleted, usage below 1 GB
-- [ ] `repoint-prefix.sql` run after the project is unblocked
+- [x] Supabase originals deleted, live storage below 1 GB (0 objects / 0 B on 29 Dec 2026 across both buckets)
+- [x] Every database URL re-pointed to R2 (0 rows still containing `supabase.co/storage`)
+- [x] App Updates APKs upload to R2 (stored full public URL); no `supabase.storage` references in app/admin runtime code
 
 ## Notes
 

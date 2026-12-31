@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabaseClient';
+import { storageAdapter } from '../lib/storage-adapter';
 
 export interface AppUpdate {
   id: number;
@@ -98,25 +99,20 @@ class AppUpdatesService {
         throw new Error('Version code already exists');
       }
 
-      // Upload APK file to Supabase Storage
+      // Upload APK file to Cloudflare R2 (Supabase Storage stays empty)
       const fileName = `app-v${updateData.versionName}-${Date.now()}.apk`;
       const filePath = `app-updates/${fileName}`;
+      const apkUrl = await storageAdapter.uploadFile(filePath, updateData.apkFile, {
+        contentType: 'application/vnd.android.package-archive',
+      });
 
-      const { error: uploadError } = await supabase.storage
-        .from('app-updates')
-        .upload(filePath, updateData.apkFile);
-
-      if (uploadError) {
-        throw new Error(`File upload failed: ${uploadError.message}`);
-      }
-
-      // Insert update record
+      // Insert update record (store the full public URL)
       const { data, error: insertError } = await supabase
         .from('app_updates')
         .insert({
           version_name: updateData.versionName,
           version_code: updateData.versionCode,
-          apk_file_path: filePath,
+          apk_file_path: apkUrl,
           apk_file_size: updateData.apkFile.size,
           release_notes: updateData.releaseNotes,
           bug_fixes: updateData.bugFixes || null,
@@ -130,10 +126,10 @@ class AppUpdatesService {
 
       if (insertError) {
         // Clean up uploaded file if database insert fails
-        await supabase.storage
-          .from('app-updates')
-          .remove([filePath]);
-        
+        await storageAdapter.deleteFile(apkUrl).catch((cleanupError) => {
+          console.error('Failed to clean up uploaded APK from R2:', cleanupError);
+        });
+
         throw new Error(`Database insert failed: ${insertError.message}`);
       }
 
@@ -189,14 +185,14 @@ class AppUpdatesService {
         throw new Error('Update not found');
       }
 
-      // Delete from storage
-      const { error: storageError } = await supabase.storage
-        .from('app-updates')
-        .remove([update.apk_file_path]);
-
-      if (storageError) {
+      // Delete from R2 (continue with database deletion even if storage deletion fails)
+      try {
+        const apkUrl = /^https?:\/\//i.test(update.apk_file_path)
+          ? update.apk_file_path
+          : storageAdapter.publicUrl(update.apk_file_path);
+        await storageAdapter.deleteFile(apkUrl);
+      } catch (storageError) {
         console.error('Failed to delete file from storage:', storageError);
-        // Continue with database deletion even if storage deletion fails
       }
 
       // Delete from database
@@ -229,11 +225,9 @@ class AppUpdatesService {
       throw new Error('Update not found or inactive');
     }
 
-    const { data } = supabase.storage
-      .from('app-updates')
-      .getPublicUrl(update.apk_file_path);
-
-    return data.publicUrl;
+    return /^https?:\/\//i.test(update.apk_file_path)
+      ? update.apk_file_path
+      : storageAdapter.publicUrl(update.apk_file_path);
   }
 
   /**

@@ -1,6 +1,6 @@
 import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { BookOpen, LayoutDashboard, Upload, FileText, BarChart3, Ticket, Bell, Settings, Sparkles, GraduationCap, Lightbulb, Smartphone, Users, AlertTriangle, Cloud } from 'lucide-react';
+import { BookOpen, LayoutDashboard, Upload, FileText, BarChart3, Server, Ticket, Bell, Settings, Sparkles, GraduationCap, Lightbulb, Smartphone, Users, AlertTriangle, Cloud } from 'lucide-react';
 import { hasServiceRoleKey } from '../lib/supabaseClient';
 import { getR2Diagnostics } from '../lib/r2Client';
 import { useSupabaseStatus } from '../lib/supabase-status';
@@ -16,7 +16,8 @@ export default function Layout() {
   const pageHasOwnNotice =
     location.pathname === '/' ||
     location.pathname === '/papers' ||
-    location.pathname === '/analytics';
+    location.pathname === '/analytics' ||
+    location.pathname === '/servers';
 
   const navItems = [
     { path: '/', icon: LayoutDashboard, label: 'Dashboard' },
@@ -24,6 +25,7 @@ export default function Layout() {
     { path: '/papers', icon: FileText, label: 'Library' },
     { path: '/courses', icon: GraduationCap, label: 'Feeds / Actus' },
     { path: '/analytics', icon: BarChart3, label: 'Analytics' },
+    { path: '/servers', icon: Server, label: 'Servers' },
     { path: '/notifications', icon: Bell, label: 'Notifications' },
     { path: '/feedback', icon: Lightbulb, label: 'Feedback' },
     { path: '/app-updates', icon: Smartphone, label: 'App Updates' },
@@ -108,6 +110,7 @@ export default function Layout() {
             {location.pathname === '/papers' && 'Manage Library'}
             {location.pathname === '/courses' && 'Feeds / Actus'}
             {location.pathname === '/analytics' && 'Analytics'}
+            {location.pathname === '/servers' && 'Servers Report'}
             {location.pathname === '/notifications' && 'Notifications'}
             {location.pathname === '/feedback' && 'Feedback Management'}
             {location.pathname === '/app-updates' && 'App Updates'}

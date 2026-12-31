@@ -10,6 +10,7 @@ const Upload = lazy(() => import('./pages/Upload'));
 const Papers = lazy(() => import('./pages/Papers'));
 const Courses = lazy(() => import('./pages/Courses'));
 const Analytics = lazy(() => import('./pages/Analytics'));
+const ServersReport = lazy(() => import('./pages/ServersReport'));
 const SubscriptionCodes = lazy(() => import('./pages/SubscriptionCodes'));
 const Debug = lazy(() => import('./pages/Debug'));
 const AppSettings = lazy(() => import('./pages/AppSettings'));
@@ -39,6 +40,7 @@ function App() {
               <Route path="papers" element={<Papers />} />
               <Route path="courses" element={<Courses />} />
               <Route path="analytics" element={<Analytics />} />
+              <Route path="servers" element={<ServersReport />} />
               <Route path="subscription-codes" element={<SubscriptionCodes />} />
               <Route path="users" element={<Users />} />
               <Route path="debug" element={<Debug />} />

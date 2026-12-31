@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { FileText, Download, HardDrive, BookOpen, Upload, BarChart3, AlertTriangle, Ticket, Sparkles } from 'lucide-react';
+import { FileText, Download, HardDrive, BookOpen, Upload, BarChart3, Server, AlertTriangle, Ticket, Sparkles } from 'lucide-react';
 import { ExamPaper } from '../types';
 import { adminService, type ContentSource } from '../services/adminService';
 import { fetchCatalogueSummary } from '../lib/r2-catalog';
@@ -141,11 +141,12 @@ export default function Dashboard() {
       {/* Quick Actions */}
       <div className="bg-[#1a1d2e] border border-gray-800 rounded-xl p-6 mb-8">
         <h2 className="text-xl font-bold text-white mb-4">Quick Actions</h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
           {[
             { href: '/upload', icon: Upload, title: 'Upload Paper', desc: 'Add new exam paper' },
             { href: '/papers', icon: FileText, title: 'Manage Library', desc: `${stats.totalPapers} papers · ${stats.totalBooks} books` },
             { href: '/analytics', icon: BarChart3, title: 'View Analytics', desc: 'Check statistics' },
+            { href: '/servers', icon: Server, title: 'Servers Report', desc: 'Supabase & R2 usage' },
           ].map(({ href, icon: Icon, title, desc }) => (
             <a key={href} href={href} className="flex items-center gap-3 p-4 border border-gray-700 rounded-lg hover:border-indigo-500 hover:bg-indigo-500/5 transition-colors">
               <Icon className="h-6 w-6 text-indigo-400" />

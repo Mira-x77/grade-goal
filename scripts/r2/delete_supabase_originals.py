@@ -59,11 +59,11 @@ def human(n: float) -> str:
     return f"{n:.1f} GB"
 
 
-def api(url: str, key: str, path: str, payload: dict) -> tuple[int, bytes]:
+def api(url: str, key: str, path: str, payload: dict, method: str = "POST") -> tuple[int, bytes]:
     req = urllib.request.Request(
         url + path,
         data=json.dumps(payload).encode(),
-        method="POST",
+        method=method,
         headers={"apikey": key, "Authorization": f"Bearer {key}",
                  "Content-Type": "application/json"},
     )
@@ -177,7 +177,7 @@ def main() -> int:
     for start in range(0, len(targets), BATCH):
         chunk = targets[start:start + BATCH]
         paths = [f["path"] for f in chunk]
-        code, body = api(url, key, f"/storage/v1/object/{BUCKET}", {"prefixes": paths})
+        code, body = api(url, key, f"/storage/v1/object/{BUCKET}", {"prefixes": paths}, method="DELETE")
         if code not in (200, 204):
             print(f"  ! batch {start}-{start + len(chunk)} -> {code} "
                   f"{body[:200].decode('utf-8', 'replace')}")

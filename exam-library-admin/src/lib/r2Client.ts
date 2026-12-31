@@ -112,12 +112,38 @@ interface SignedRequest {
   headers: Record<string, string>;
 }
 
-async function sign(
+type QueryParam = readonly [key: string, value: string];
+
+function encodeQueryComponent(value: string): string {
+  return encodeURIComponent(value).replace(
+    /[!'()*]/g,
+    (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`,
+  );
+}
+
+/** SigV4 canonical query string: encoded, sorted by key then value. */
+function canonicalQueryString(query: readonly QueryParam[]): string {
+  return query
+    .map(([key, value]) => [encodeQueryComponent(key), encodeQueryComponent(value)] as const)
+    .sort((a, b) => {
+      if (a[0] !== b[0]) return a[0] < b[0] ? -1 : 1;
+      if (a[1] !== b[1]) return a[1] < b[1] ? -1 : 1;
+      return 0;
+    })
+    .map(([key, value]) => `${key}=${value}`)
+    .join('&');
+}
+
+async function signRequest(
   method: 'GET' | 'PUT' | 'DELETE' | 'HEAD',
-  key: string,
+  path: string,
+  query: readonly QueryParam[],
   payloadHash: string,
 ): Promise<SignedRequest> {
-  const url = new URL(`${endpoint()}/${BUCKET}/${encodeKeyPath(key)}`);
+  const url = new URL(`${endpoint()}${path}`);
+  const canonicalQuery = canonicalQueryString(query);
+  if (canonicalQuery) url.search = canonicalQuery;
+
   const amzDate = new Date().toISOString().replace(/[:-]|\.\d{3}/g, '');
   const dateStamp = amzDate.slice(0, 8);
 
@@ -129,8 +155,8 @@ async function sign(
 
   const canonicalRequest = [
     method,
-    url.pathname,
-    '', // no query string
+    path,
+    canonicalQuery,
     canonicalHeaders,
     signedHeaders,
     payloadHash,
@@ -156,6 +182,14 @@ async function sign(
         `SignedHeaders=${signedHeaders}, Signature=${signature}`,
     },
   };
+}
+
+function sign(
+  method: 'GET' | 'PUT' | 'DELETE' | 'HEAD',
+  key: string,
+  payloadHash: string,
+): Promise<SignedRequest> {
+  return signRequest(method, `/${BUCKET}/${encodeKeyPath(key)}`, [], payloadHash);
 }
 
 /* ------------------------------------------------------------------ */
@@ -288,6 +322,97 @@ export async function r2Exists(key: string): Promise<boolean> {
   const { url, headers } = await sign('HEAD', key, emptyHash);
   const response = await fetch(url, { method: 'HEAD', headers });
   return response.ok;
+}
+
+export interface R2ListedObject {
+  key: string;
+  size: number;
+  lastModified: string | null;
+  etag: string | null;
+  storageClass: string | null;
+}
+
+export interface R2ListResult {
+  objects: R2ListedObject[];
+  pages: number;
+}
+
+export interface R2ListOptions {
+  prefix?: string;
+  pageSize?: number;
+  onPage?: (page: number, objectsSoFar: number) => void;
+}
+
+function xmlText(parent: Element, tagName: string): string | null {
+  const node = parent.getElementsByTagName(tagName)[0];
+  return node?.textContent ?? null;
+}
+
+/**
+ * List every object in the bucket with S3 ListObjectsV2 (paginated).
+ * Runs in the browser with WebCrypto SigV4, like the other R2 calls.
+ */
+export async function r2ListAllObjects(options: R2ListOptions = {}): Promise<R2ListResult> {
+  assertConfigured();
+
+  const emptyHash = await sha256Hex(new Uint8Array(0));
+  const pageSize = Math.max(1, Math.min(1000, options.pageSize ?? 1000));
+  const objects: R2ListedObject[] = [];
+  let continuationToken: string | null = null;
+  let pages = 0;
+
+  for (;;) {
+    const query: QueryParam[] = [
+      ['list-type', '2'],
+      ['max-keys', String(pageSize)],
+    ];
+    if (options.prefix) query.push(['prefix', options.prefix]);
+    if (continuationToken) query.push(['continuation-token', continuationToken]);
+
+    const { url, headers } = await signRequest('GET', `/${BUCKET}`, query, emptyHash);
+    const response = await fetch(url, { method: 'GET', headers, cache: 'no-store' });
+    if (!response.ok) {
+      throw new Error(`R2 list failed: ${await describeFailure(response)}`);
+    }
+
+    const xml = await response.text();
+    const doc = new DOMParser().parseFromString(xml, 'application/xml');
+    if (doc.documentElement.nodeName === 'Error') {
+      const code = xmlText(doc.documentElement, 'Code') ?? 'UnknownError';
+      const message = xmlText(doc.documentElement, 'Message') ?? 'ListObjectsV2 failed';
+      throw new Error(`R2 list failed: ${code}: ${message}`);
+    }
+
+    for (const item of Array.from(doc.getElementsByTagName('Contents'))) {
+      const key = xmlText(item, 'Key');
+      if (!key) continue;
+      const rawEtag = xmlText(item, 'ETag');
+      objects.push({
+        key,
+        size: Number.parseInt(xmlText(item, 'Size') ?? '0', 10) || 0,
+        lastModified: xmlText(item, 'LastModified'),
+        etag: rawEtag ? rawEtag.replace(/^"|"$/g, '') : null,
+        storageClass: xmlText(item, 'StorageClass'),
+      });
+    }
+
+    pages += 1;
+    options.onPage?.(pages, objects.length);
+
+    const truncated = (xmlText(doc.documentElement, 'IsTruncated') ?? '').toLowerCase() === 'true';
+    if (!truncated) break;
+
+    const nextToken = xmlText(doc.documentElement, 'NextContinuationToken');
+    if (!nextToken) {
+      throw new Error('R2 list response was truncated without a continuation token');
+    }
+    if (pages >= 1000) {
+      throw new Error('R2 list stopped after 1000 pages; refusing to continue');
+    }
+    continuationToken = nextToken;
+  }
+
+  return { objects, pages };
 }
 
 function guessContentType(key: string): string {
