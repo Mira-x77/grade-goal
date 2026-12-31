@@ -134,3 +134,10 @@ The contact sheet is rendered with the same `render.mjs` call using
 - All copy lives in the HTML files — edit there, then re-run the render step.
 - Fonts load from `/public/fonts/nunito-*.woff2`; the renderer waits for
   `document.fonts.ready` and all images before capturing.
+
+---
+
+## Campagnes thématiques
+
+- `christmas/` - flyer de l'offre de Noël (1 mois d'essai premium offert)
+- `podcasts/` - flyer de lancement de la fonctionnalité Podcasts (18 leçons audio, écoute gratuite, hors-ligne)
