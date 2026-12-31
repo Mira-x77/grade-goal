@@ -48,7 +48,11 @@ describe("podcast utils", () => {
     expect(canonicalPodcastSubject("francais")).toBe("Français");
     expect(canonicalPodcastSubject("Geographie")).toBe("Géographie");
     expect(canonicalPodcastSubject("ECM")).toBe("ECM");
-    expect(canonicalPodcastSubject("Mathématiques")).toBeNull();
+    expect(canonicalPodcastSubject("Mathématiques")).toBe("Mathématiques");
+    expect(canonicalPodcastSubject("maths")).toBe("Mathématiques");
+    expect(canonicalPodcastSubject("Physique-Chimie")).toBe("PCT");
+    expect(canonicalPodcastSubject("economie")).toBe("Économie");
+    expect(canonicalPodcastSubject("Inconnu")).toBeNull();
     expect(podcastSubjectLabel("english")).toBe("Anglais");
     expect(podcastSubjectTheme("philosophie").bg).toBe("#E4D9FF");
     expect(podcastSubjectTheme("Inconnu").bg).toBe("#EFEAE4");
@@ -66,6 +70,9 @@ describe("podcast utils", () => {
       "ECM",
       "Allemand",
       "Mathématiques",
+    ]);
+    expect(orderedPodcastSubjects([episode({ subject: "Informatique" })])).toEqual([
+      "Informatique",
     ]);
   });
 

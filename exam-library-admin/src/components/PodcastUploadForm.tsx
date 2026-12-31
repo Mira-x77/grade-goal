@@ -23,6 +23,11 @@ const PODCAST_SUBJECTS = [
   'Anglais',
   'Espagnol',
   'Allemand',
+  'Mathématiques',
+  'SVT',
+  'PCT',
+  'Économie',
+  'Informatique',
   'Autre',
 ];
 

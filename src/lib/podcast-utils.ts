@@ -10,6 +10,11 @@ export const PODCAST_SUBJECTS = [
   "Anglais",
   "Espagnol",
   "Allemand",
+  "Mathématiques",
+  "SVT",
+  "PCT",
+  "Économie",
+  "Informatique",
 ] as const;
 
 export type PodcastSubject = (typeof PODCAST_SUBJECTS)[number];
@@ -39,6 +44,30 @@ const SUBJECT_ALIASES: Record<string, PodcastSubject> = {
   spanish: "Espagnol",
   allemand: "Allemand",
   german: "Allemand",
+  mathématiques: "Mathématiques",
+  mathematiques: "Mathématiques",
+  maths: "Mathématiques",
+  math: "Mathématiques",
+  mathematics: "Mathématiques",
+  svt: "SVT",
+  "sciences de la vie et de la terre": "SVT",
+  biologie: "SVT",
+  biology: "SVT",
+  pct: "PCT",
+  "physique-chimie": "PCT",
+  "physique chimie": "PCT",
+  physique: "PCT",
+  chimie: "PCT",
+  physics: "PCT",
+  chemistry: "PCT",
+  économie: "Économie",
+  economie: "Économie",
+  economics: "Économie",
+  eco: "Économie",
+  informatique: "Informatique",
+  computer: "Informatique",
+  "computer science": "Informatique",
+  info: "Informatique",
 };
 
 export interface PodcastSubjectTheme {
@@ -57,6 +86,11 @@ const THEMES: Record<PodcastSubject, { bg: string; ink: string }> = {
   Anglais: { bg: "#D7E8FF", ink: "#161616" },
   Espagnol: { bg: "#FFD6D0", ink: "#161616" },
   Allemand: { bg: "#E6F0C2", ink: "#161616" },
+  Mathématiques: { bg: "#FFD9A8", ink: "#161616" },
+  SVT: { bg: "#C8F2D4", ink: "#161616" },
+  PCT: { bg: "#C9E7FF", ink: "#161616" },
+  Économie: { bg: "#F6E2A8", ink: "#161616" },
+  Informatique: { bg: "#DDD6FF", ink: "#161616" },
 };
 
 export function canonicalPodcastSubject(subject: string): PodcastSubject | null {

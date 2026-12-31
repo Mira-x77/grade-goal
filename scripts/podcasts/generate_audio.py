@@ -53,8 +53,32 @@ def format_bytes(size: int) -> str:
 
 
 async def synth(text: str, voice: str, dest: Path) -> None:
-    communicate = edge_tts.Communicate(text, voice, rate="+0%")
-    await communicate.save(str(dest))
+    last_error: Exception | None = None
+    tmp = dest.with_suffix(".part.mp3")
+    for attempt in range(1, 6):
+        try:
+            communicate = edge_tts.Communicate(
+                text,
+                voice,
+                rate="+0%",
+                connect_timeout=15,
+                receive_timeout=30,
+                max_retries=2,
+                retry_delay=2,
+            )
+            await communicate.save(str(tmp))
+            if tmp.stat().st_size < 10_000:
+                raise RuntimeError("synthesised audio is empty")
+            tmp.replace(dest)
+            return
+        except Exception as exc:
+            last_error = exc
+            tmp.unlink(missing_ok=True)
+            print(f"  attempt {attempt} failed: {exc!r}")
+            if attempt < 5:
+                await asyncio.sleep(3 * attempt)
+    assert last_error is not None
+    raise last_error
 
 
 async def main() -> None:
