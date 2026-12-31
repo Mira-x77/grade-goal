@@ -18,12 +18,14 @@ const SLIDES = FR
       { id: "fr2", name: "02-simulateur" },
       { id: "fr3", name: "03-cible" },
       { id: "fr4", name: "04-bibliotheque" },
+      { id: "fr5", name: "05-podcasts" },
     ]
   : [
       { id: 1, name: "01-grades" },
       { id: 2, name: "02-simulator" },
       { id: 3, name: "03-target" },
       { id: 4, name: "04-library" },
+      { id: 5, name: "05-podcasts" },
     ];
 const SHEET_NAME = FR ? "contact-sheet-fr.png" : "contact-sheet.png";
 
@@ -129,8 +131,9 @@ async function main() {
     console.log(slide.name, JSON.stringify(info), "->", file);
   }
 
-  // Contact sheet preview (4-up)
+  // Contact sheet preview (all slides in a row)
   const sheetPath = path.join(PREVIEW, "contact-sheet.html");
+  const sheetWidth = 80 + SLIDES.length * 564 + (SLIDES.length - 1) * 32;
   const imgs = SLIDES.map(
     (s) => `<figure><img src="../screenshots/${FR ? "fr/" : ""}${s.name}.png" alt="" /><figcaption>${s.name}</figcaption></figure>`
   ).join("\n");
@@ -139,7 +142,7 @@ async function main() {
     `<!doctype html><html><head><meta charset="utf-8"><style>
       @page { margin: 0; }
       * { box-sizing: border-box; margin: 0; padding: 0; }
-      html, body { width: 2400px; height: 1160px; overflow: hidden; background: #141414; font-family: sans-serif; }
+      html, body { width: ${sheetWidth}px; height: 1160px; overflow: hidden; background: #141414; font-family: sans-serif; }
       .row { display: flex; gap: 32px; padding: 40px; align-items: flex-start; }
       figure { width: 564px; }
       img { display: block; width: 100%; aspect-ratio: 1080 / 1920; border-radius: 12px; }
@@ -147,11 +150,11 @@ async function main() {
     </style></head><body><div class="row">${imgs}</div></body></html>`
   );
   await cdp.send("Emulation.setDeviceMetricsOverride", {
-    width: 2400,
+    width: sheetWidth,
     height: 1160,
     deviceScaleFactor: 1,
     mobile: false,
-    screenWidth: 2400,
+    screenWidth: sheetWidth,
     screenHeight: 1160,
   });
   await cdp.send("Page.navigate", { url: pathToFileURL(sheetPath).href });
@@ -167,7 +170,7 @@ async function main() {
     format: "png",
     fromSurface: true,
     captureBeyondViewport: false,
-    clip: { x: 0, y: 0, width: 2400, height: 1160, scale: 1 },
+    clip: { x: 0, y: 0, width: sheetWidth, height: 1160, scale: 1 },
   });
   fs.writeFileSync(path.join(PREVIEW, SHEET_NAME), Buffer.from(sheetPng.data, "base64"));
   fs.rmSync(sheetPath, { force: true });
