@@ -4,21 +4,24 @@
 <meta charset="utf-8" />
 <title>Go Study! - Happy New Year 2027</title>
 <style>
-@font-face { font-family: "Nunito"; src: url("../../../public/fonts/nunito-400.woff2") format("woff2"); font-weight: 400; font-display: block; }
-@font-face { font-family: "Nunito"; src: url("../../../public/fonts/nunito-600.woff2") format("woff2"); font-weight: 600; font-display: block; }
-@font-face { font-family: "Nunito"; src: url("../../../public/fonts/nunito-700.woff2") format("woff2"); font-weight: 700; font-display: block; }
-@font-face { font-family: "Nunito"; src: url("../../../public/fonts/nunito-800.woff2") format("woff2"); font-weight: 800; font-display: block; }
-@font-face { font-family: "Nunito"; src: url("../../../public/fonts/nunito-900.woff2") format("woff2"); font-weight: 900; font-display: block; }
+@font-face { font-family: "Archivo"; src: url("assets/fonts/archivo-normal-100_900-62_125.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-style: normal; font-display: block; }
+@font-face { font-family: "Archivo"; src: url("assets/fonts/archivo-italic-100_900-62_125.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-style: italic; font-display: block; }
+@font-face { font-family: "Poppins"; src: url("assets/fonts/poppins-normal-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: block; }
+@font-face { font-family: "Poppins"; src: url("assets/fonts/poppins-normal-500-normal.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: block; }
+@font-face { font-family: "Poppins"; src: url("assets/fonts/poppins-normal-600-normal.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: block; }
+@font-face { font-family: "Poppins"; src: url("assets/fonts/poppins-normal-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: block; }
 
 :root {
-  --paper: #f3edda;
-  --paper-deep: #eae1c8;
-  --ink: #2c2a22;
-  --teal: #0c8c79;
-  --teal-bright: #22b39c;
-  --gold: #e4a51b;
-  --yellow: #f5c842;
-  --red: #d21034;
+  --paper: #faf4de;
+  --ink: #4a3428;
+  --ink-deep: #3a2a22;
+  --teal: #1fa48b;
+  --teal-bar: #1eab8d;
+  --teal-text: #2b8c6e;
+  --teal-body: #25927a;
+  --teal-dark: #1f6f55;
+  --gold: #f2b941;
+  --orange: #f8c153;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -31,8 +34,8 @@ html, body {
 }
 
 body {
-  font-family: "Nunito", "Segoe UI", system-ui, sans-serif;
-  color: var(--ink);
+  font-family: "Poppins", "Segoe UI", system-ui, sans-serif;
+  color: var(--ink-deep);
   -webkit-font-smoothing: antialiased;
   text-rendering: geometricPrecision;
 }
@@ -49,18 +52,18 @@ body {
 /* faded Togo flag watermark */
 .flag {
   position: absolute;
-  z-index: 0;
-  left: 640px;
-  top: 4px;
-  width: 900px;
+  z-index: 1;
+  left: 590px;
+  top: -36px;
+  width: 820px;
   height: auto;
   display: block;
-  transform: rotate(-6deg);
-  transform-origin: 60% 40%;
-  opacity: 0.23;
+  transform: rotate(-7deg);
+  transform-origin: 60% 35%;
+  opacity: 0.2;
   filter: saturate(0.92);
-  -webkit-mask-image: radial-gradient(ellipse 72% 78% at 38% 38%, #000 0%, rgba(0, 0, 0, 0.9) 36%, rgba(0, 0, 0, 0.45) 66%, transparent 90%);
-  mask-image: radial-gradient(ellipse 72% 78% at 38% 38%, #000 0%, rgba(0, 0, 0, 0.9) 36%, rgba(0, 0, 0, 0.45) 66%, transparent 90%);
+  -webkit-mask-image: radial-gradient(ellipse 72% 78% at 40% 40%, #000 0%, rgba(0, 0, 0, 0.9) 36%, rgba(0, 0, 0, 0.45) 66%, transparent 90%);
+  mask-image: radial-gradient(ellipse 72% 78% at 40% 40%, #000 0%, rgba(0, 0, 0, 0.9) 36%, rgba(0, 0, 0, 0.45) 66%, transparent 90%);
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
 }
@@ -69,195 +72,302 @@ body {
 .grid {
   position: absolute;
   inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  background-image:
-    linear-gradient(rgba(44, 42, 34, 0.085) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(44, 42, 34, 0.085) 1px, transparent 1px);
-  background-size: 46px 46px;
-}
-.wash {
-  position: absolute;
-  inset: 0;
   z-index: 2;
   pointer-events: none;
-  background:
-    radial-gradient(640px 520px at 52% 98%, rgba(245, 200, 66, 0.32), rgba(245, 200, 66, 0) 70%),
-    radial-gradient(520px 420px at 4% 4%, rgba(12, 140, 121, 0.08), transparent 70%);
+  background-image:
+    linear-gradient(rgba(158, 138, 98, 0.30) 1.5px, transparent 1.5px),
+    linear-gradient(90deg, rgba(158, 138, 98, 0.30) 1.5px, transparent 1.5px);
+  background-size: 120px 120px;
+  background-position: 28px 18px;
 }
 
-/* brand */
+/* soft bokeh glows */
+.glow {
+  position: absolute;
+  z-index: 3;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0) 68%);
+  filter: blur(14px);
+}
+.g1 { right: -50px; top: -50px; width: 320px; height: 320px; opacity: 0.95; }
+.g2 { left: -70px; top: 386px; width: 240px; height: 240px; opacity: 0.75; }
+.g3 { right: 10px; top: 580px; width: 230px; height: 230px; opacity: 0.7; }
+.g4 { left: 240px; top: 690px; width: 180px; height: 180px; opacity: 0.4; }
+
+/* brand lockup */
 .brand {
   position: absolute;
   z-index: 22;
-  left: 46px;
-  top: 36px;
+  left: 62px;
+  top: 50px;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
 }
 .brand-badge {
-  width: 58px;
-  height: 58px;
+  width: 72px;
+  height: 72px;
   border-radius: 50%;
-  background: var(--yellow);
-  border: 3px solid var(--ink);
+  background: #f5c842;
   display: flex;
   align-items: flex-end;
   justify-content: center;
   overflow: hidden;
   flex: none;
+  box-shadow: 0 0 0 3px rgba(74, 52, 40, 0.14);
 }
 .brand-badge img {
   display: block;
-  width: 47px;
+  width: 59px;
   height: auto;
   margin-bottom: -5px;
 }
-.brand-name {
-  font-size: 30px;
-  font-weight: 900;
-  letter-spacing: -0.035em;
-  line-height: 0.92;
-  color: var(--ink);
+.brand-line1 {
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.005em;
+  color: var(--ink-deep);
 }
-.brand-name span { color: var(--teal); }
-.brand-sub {
-  margin-top: 5px;
-  font-size: 10px;
-  font-weight: 900;
-  letter-spacing: 0.205em;
-  text-transform: uppercase;
-  color: rgba(44, 42, 34, 0.62);
+.brand-line2 {
+  margin-top: 2px;
+  font-size: 29px;
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  color: var(--ink-deep);
 }
 
 /* headline */
 .headline {
   position: absolute;
-  z-index: 14;
-  left: 82px;
-  top: 128px;
+  z-index: 16;
+  left: 92px;
+  top: 146px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  font-family: "Archivo", sans-serif;
+  font-stretch: 125%;
   font-weight: 900;
   text-transform: uppercase;
-  white-space: nowrap;
 }
-.h-small {
-  font-size: 56px;
-  line-height: 1;
-  letter-spacing: 0.3em;
-  background-image: repeating-linear-gradient(180deg, var(--ink) 0, var(--ink) 8px, transparent 8px, transparent 13px);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
-}
-.h-row { display: inline-block; }
-.h-newyear {
-  margin-top: 14px;
-  font-size: 172px;
-  line-height: 0.86;
-  letter-spacing: -0.04em;
-}
-.h-year {
-  margin-top: 8px;
-  font-size: 298px;
-  line-height: 0.78;
-  letter-spacing: -0.055em;
-}
-.teal {
-  background: linear-gradient(180deg, #27bba3 0%, #0c8c79 70%, #087464 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
-}
-.gold {
-  background: linear-gradient(180deg, #f7cf4e 0%, #e4a51b 72%, #c98c0c 100%);
+.foil {
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 32%, rgba(38, 20, 10, 0.16) 100%),
+    linear-gradient(100deg, #523a2c 0%, #4a3327 55%, #443026 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   -webkit-text-fill-color: transparent;
 }
 
-/* accent bars */
-.bar-right {
+.h-small {
+  display: inline-block;
+  font-size: 40px;
+  line-height: 0.92;
+  letter-spacing: 0.16em;
+  padding-right: 0.03em;
+}
+.h-small .ltr {
+  display: inline-block;
+}
+.h-small .holo {
+  background: linear-gradient(118deg, #386f9d 0%, #2fa08f 42%, #8b5f8f 78%, #c58a4a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+.h-small .striped {
+  background: repeating-linear-gradient(180deg, #4a3428 0 4.6px, transparent 4.6px 8.6px);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+.h-big1 {
+  margin-top: 12px;
+  font-size: 122px;
+  line-height: 0.84;
+  letter-spacing: -0.004em;
+  white-space: nowrap;
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 32%, rgba(38, 20, 10, 0.16) 100%),
+    linear-gradient(96deg,
+      #4f372a 0%, #4a3327 15.6%,
+      #2b8b87 17.2%, #2e8a85 18.4%, #4a3327 20.2%,
+      #4a3327 43.5%,
+      #c98a2d 46%, #efb046 48.2%, #7c522c 50.4%,
+      #4a3327 52.4%, #463126 68.5%,
+      #2a8b88 70.3%, #36837f 71.8%, #4a3327 73.6%,
+      #443026 100%);
+}
+
+.h-big2 {
+  margin-top: 4px;
+  font-size: 220px;
+  line-height: 0.84;
+  letter-spacing: 0;
+  white-space: nowrap;
+  display: flex;
+  align-items: baseline;
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 32%, rgba(38, 20, 10, 0.16) 100%),
+    linear-gradient(96deg,
+      #4a3327 0%, #4a3327 16.8%,
+      #2b8b87 18.4%, #318884 19.8%, #4a3327 21.4%,
+      #4a3327 64%,
+      #2d8a86 65.6%, #3c827d 66.6%, #b07c33 67.8%, #c98a2d 68.6%, #e9aa41 69.6%, #4a3327 71.4%,
+      #4a3327 85%,
+      #c6872e 87.2%, #efb046 89.4%, #7c522c 91.4%,
+      #4a3327 93.4%, #443026 100%);
+}
+.h-big2 .dig {
+  display: inline-block;
+}
+.pill {
+  display: inline-block;
+  width: 1.46em;
+  height: 0.71em;
+  border: 0.175em solid var(--orange);
+  border-radius: 999px;
+  margin: 0 0.035em 0 0.03em;
+  flex: none;
+  transform: translateY(-0.015em);
+}
+
+/* date block (left) */
+.date-block {
   position: absolute;
   z-index: 18;
-  left: 800px;
-  top: 356px;
-  width: 280px;
-  height: 104px;
-  background: linear-gradient(135deg, #0d8f7b 0%, #0a8070 100%);
-  box-shadow: 0 12px 24px rgba(12, 140, 121, 0.22);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  color: #fff;
-}
-.bar-right .date-main {
-  font-size: 42px;
+  left: 92px;
+  top: 494px;
+  font-family: "Archivo", sans-serif;
+  font-stretch: 125%;
   font-weight: 900;
-  letter-spacing: 0.015em;
-  line-height: 0.9;
   text-transform: uppercase;
+  line-height: 0.95;
+  letter-spacing: 0.005em;
 }
-.bar-right .date-sub {
-  font-size: 15px;
-  font-weight: 900;
-  letter-spacing: 0.22em;
-  line-height: 1;
-  text-transform: uppercase;
-  color: var(--yellow);
+.date-block div { display: block; }
+.d1 {
+  font-size: 38px;
+  background: linear-gradient(90deg, #25a38c 0%, #4fb694 46%, #edb846 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
 }
-.bar-left {
+.d2 {
+  margin-top: 2px;
+  font-size: 44px;
+  background: linear-gradient(90deg, #2f8a70 0%, #5b4a3d 38%, #4a3428 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+.d3 {
+  margin-top: 2px;
+  font-size: 38px;
+  background: linear-gradient(90deg, #f6c454 0%, #e9ab36 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+/* teal bar (right) */
+.teal-bar {
   position: absolute;
-  z-index: 17;
-  left: 0;
-  top: 606px;
-  width: 148px;
-  height: 92px;
-  background: linear-gradient(135deg, #0d8f7b 0%, #0a8070 100%);
+  z-index: 20;
+  left: 716px;
+  top: 490px;
+  width: 400px;
+  height: 86px;
+  background: linear-gradient(100deg, #24b093 0%, #1da688 100%);
+  display: flex;
+  align-items: center;
+  padding-left: 34px;
+  box-shadow: 0 8px 20px rgba(31, 164, 139, 0.16);
+}
+.teal-bar span {
+  font-family: "Archivo", sans-serif;
+  font-stretch: 125%;
+  font-weight: 900;
+  font-style: italic;
+  font-size: 46px;
+  line-height: 1;
+  letter-spacing: 0.015em;
+  text-transform: uppercase;
+  color: #ffffff;
+  transform: translateY(-2px);
+}
+
+/* wish mini block (right, below bar) */
+.wish-block {
+  position: absolute;
+  z-index: 18;
+  right: 44px;
+  top: 632px;
+  text-align: right;
+  font-family: "Archivo", sans-serif;
+  font-stretch: 125%;
+  font-weight: 900;
+  text-transform: uppercase;
+  line-height: 0.95;
+}
+.wb1 {
+  font-size: 22px;
+  letter-spacing: 0.03em;
+  color: #25a38c;
+}
+.wb2 {
+  margin-top: 3px;
+  font-size: 58px;
+  letter-spacing: 0.005em;
+  color: #1fa78e;
+}
+.wb3 {
+  margin-top: 2px;
+  font-size: 38px;
+  letter-spacing: 0.01em;
+  color: #f3ba43;
 }
 
 /* phone hero */
 .phone-glow {
   position: absolute;
   z-index: 4;
-  left: 190px;
-  top: 560px;
-  width: 700px;
-  height: 560px;
+  left: 220px;
+  top: 520px;
+  width: 720px;
+  height: 600px;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(245, 200, 66, 0.55), rgba(245, 200, 66, 0) 100%);
-  filter: blur(16px);
+  background: radial-gradient(closest-side, rgba(245, 200, 66, 0.42), rgba(245, 200, 66, 0) 100%);
+  filter: blur(18px);
   pointer-events: none;
 }
 .phone-wrap {
   position: absolute;
   z-index: 7;
-  left: 360px;
-  top: 566px;
-  width: 360px;
-  height: 760px;
-  transform: rotate(-1.2deg);
-  transform-origin: 50% 30%;
+  left: 392px;
+  top: 506px;
+  width: 382px;
+  height: 828px;
+  filter: drop-shadow(0 26px 38px rgba(92, 68, 28, 0.28)) drop-shadow(0 8px 16px rgba(92, 68, 28, 0.18));
 }
 .phone {
   position: relative;
-  width: 360px;
-  height: 760px;
-  border: 12px solid #14130f;
-  border-radius: 58px 58px 0 0;
-  background: #14130f;
+  width: 382px;
+  height: 828px;
+  border: 11px solid #16130f;
+  border-radius: 56px 56px 0 0;
+  background: #16130f;
   overflow: hidden;
-  box-shadow:
-    0 34px 60px rgba(67, 51, 15, 0.32),
-    0 12px 24px rgba(67, 51, 15, 0.22);
 }
 .phone img {
   display: block;
@@ -270,175 +380,142 @@ body {
 .island {
   position: absolute;
   z-index: 3;
-  top: 14px;
+  top: 12px;
   left: 50%;
   transform: translateX(-50%);
-  width: 94px;
+  width: 98px;
   height: 26px;
   border-radius: 999px;
-  background: #14130f;
+  background: #16130f;
 }
 
-/* wish block */
-.info {
+/* section: best wishes list */
+.sec-title {
   position: absolute;
   z-index: 18;
-  left: 66px;
-  top: 736px;
-  width: 292px;
-}
-.info-title {
-  font-size: 21px;
+  left: 92px;
+  top: 686px;
+  font-family: "Archivo", sans-serif;
+  font-stretch: 125%;
   font-weight: 900;
-  letter-spacing: 0.045em;
-  line-height: 1.12;
+  font-size: 29px;
+  line-height: 1;
+  letter-spacing: 0.025em;
   text-transform: uppercase;
-  color: var(--teal);
+  color: var(--teal-text);
 }
-.info-list {
-  margin-top: 14px;
+.wish-list {
+  position: absolute;
+  z-index: 18;
+  left: 92px;
+  top: 732px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  font-size: 21px;
-  font-weight: 800;
-  line-height: 1.28;
+  gap: 7px;
+  font-size: 23px;
+  font-weight: 600;
+  line-height: 1.25;
   letter-spacing: -0.012em;
-  color: var(--ink);
+  color: #3d2e25;
 }
-.info-list span { display: block; }
-.info-list em {
-  font-style: normal;
-  font-weight: 900;
-  color: var(--teal);
-  margin-right: 5px;
-}
-.info-list strong { color: var(--gold); font-weight: 900; }
 
 /* contact */
 .contact {
   position: absolute;
   z-index: 18;
-  left: 68px;
-  bottom: 44px;
+  left: 92px;
+  top: 934px;
 }
 .contact-k {
-  font-size: 14px;
-  font-weight: 800;
-  letter-spacing: 0.015em;
-  color: var(--teal);
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1.25;
+  color: #2f9a7d;
+  letter-spacing: 0.005em;
 }
 .contact-v {
-  margin-top: 3px;
-  font-size: 19px;
-  font-weight: 900;
-  letter-spacing: -0.01em;
-  color: var(--ink);
-}
-.contact-loc {
-  margin-top: 4px;
-  font-size: 10px;
-  font-weight: 900;
-  letter-spacing: 0.17em;
-  text-transform: uppercase;
-  color: rgba(44, 42, 34, 0.58);
+  margin-top: 2px;
+  font-size: 27px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.005em;
+  color: var(--teal-dark);
 }
 
-/* google play badge bottom right */
+/* google play badge */
 .play-badge {
   position: absolute;
   z-index: 18;
-  right: 44px;
-  bottom: 42px;
-  width: 190px;
+  right: 40px;
+  bottom: 34px;
+  width: 146px;
   height: auto;
   display: block;
-  border-radius: 10px;
-  box-shadow: 0 14px 26px rgba(67, 51, 15, 0.3);
+  border-radius: 8px;
+  box-shadow: 0 10px 20px rgba(60, 46, 20, 0.22);
 }
-
-/* sparkles + confetti, restrained */
-.spark {
-  position: absolute;
-  z-index: 16;
-  display: block;
-  filter: drop-shadow(0 4px 10px rgba(40, 32, 10, 0.16));
-}
-.sp1 { left: 902px; top: 610px; width: 42px; height: 42px; fill: var(--gold); transform: rotate(10deg); }
-.sp2 { left: 846px; top: 690px; width: 20px; height: 20px; fill: var(--teal); transform: rotate(-12deg); }
-.sp3 { left: 226px; top: 616px; width: 30px; height: 30px; fill: var(--teal); transform: rotate(16deg); opacity: 0.9; }
-.sp4 { left: 264px; top: 568px; width: 17px; height: 17px; fill: var(--gold); transform: rotate(-14deg); }
-.dot {
-  position: absolute;
-  z-index: 15;
-  display: block;
-  border-radius: 50%;
-}
-.d1 { left: 782px; top: 774px; width: 14px; height: 14px; background: var(--red); opacity: 0.85; }
-.d2 { left: 962px; top: 742px; width: 16px; height: 16px; background: var(--teal); border-radius: 4px; transform: rotate(24deg); }
-.d3 { left: 978px; top: 902px; width: 12px; height: 12px; background: var(--gold); transform: rotate(-18deg); border-radius: 3px; }
-.d4 { left: 300px; top: 664px; width: 10px; height: 10px; background: var(--gold); }
-.d5 { left: 108px; top: 710px; width: 11px; height: 11px; background: var(--red); border-radius: 3px; transform: rotate(22deg); opacity: 0.8; }
 </style>
 </head>
 <body>
 <div class="canvas">
   <img class="flag" src="assets/togo-flag.svg" alt="" aria-hidden="true" />
   <div class="grid"></div>
-  <div class="wash"></div>
+  <i class="glow g1"></i>
+  <i class="glow g2"></i>
+  <i class="glow g3"></i>
+  <i class="glow g4"></i>
 
   <header class="brand">
     <span class="brand-badge"><img src="assets/mascot.png" alt="Go Study mascot" /></span>
     <div>
-      <div class="brand-name">GO STUDY<span>!</span></div>
-      <div class="brand-sub">Learn &bull; Practice &bull; Succeed</div>
+      <div class="brand-line1">Go Study</div>
+      <div class="brand-line2">Students</div>
     </div>
   </header>
 
   <h1 class="headline">
-    <span class="h-small">Happy</span>
-    <span class="h-row h-newyear"><span>N</span><span class="teal">E</span><span>W</span>&nbsp;<span>Y</span><span class="gold">E</span><span>A</span><span>R</span></span>
-    <span class="h-row h-year"><span>2</span><span class="teal">0</span><span>2</span><span class="gold">7</span></span>
+    <span class="h-small">
+      <span class="ltr foil">H</span><span class="ltr holo">A</span><span class="ltr foil">P</span><span class="ltr foil">P</span><span class="ltr striped">Y</span>
+    </span>
+    <span class="h-big1 foil">New Year</span>
+    <span class="h-big2 foil" role="img" aria-label="2027">
+      <span class="dig">2</span><span class="pill" aria-hidden="true"></span><span class="dig">2</span><span class="dig">7</span>
+    </span>
   </h1>
 
-  <div class="bar-right">
-    <span class="date-main">Fri. 01</span>
-    <span class="date-sub">January 2027</span>
+  <div class="date-block">
+    <div class="d1">Fri.</div>
+    <div class="d2">01</div>
+    <div class="d3">Jan</div>
   </div>
-  <div class="bar-left"></div>
+
+  <div class="teal-bar"><span>Jan 01</span></div>
+
+  <div class="wish-block">
+    <div class="wb1">Wish</div>
+    <div class="wb2">You</div>
+    <div class="wb3">Success</div>
+  </div>
 
   <div class="phone-glow"></div>
   <div class="phone-wrap">
     <div class="phone">
-      <img src="assets/app-home.jpg" alt="Go Study app home screen" />
+      <img src="assets/app-home.jpg" alt="Go Study app screen" />
       <div class="island"></div>
     </div>
   </div>
 
-  <section class="info">
-    <div class="info-title">Wishing all students</div>
-    <div class="info-list">
-      <span><em>-</em>Happy New Year <strong>2027</strong></span>
-      <span><em>-</em>Success in every exam</span>
-      <span><em>-</em>A bright year ahead</span>
-    </div>
-  </section>
-
-  <div class="contact">
-    <div class="contact-k">For more info</div>
-    <div class="contact-v">goostudy.vercel.app</div>
-    <div class="contact-loc">Made in Lom&eacute;, Togo</div>
+  <div class="sec-title">Best Wishes</div>
+  <div class="wish-list">
+    <span>- Happy New Year 2027</span>
+    <span>- Success in every exam</span>
+    <span>- A bright year ahead</span>
   </div>
 
-  <svg class="spark sp1" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c.8 7.2 4 10.4 12 12-8 1.6-11.2 4.8-12 12-.8-7.2-4-10.4-12-12 8-1.6 11.2-4.8 12-12z"/></svg>
-  <svg class="spark sp2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c.8 7.2 4 10.4 12 12-8 1.6-11.2 4.8-12 12-.8-7.2-4-10.4-12-12 8-1.6 11.2-4.8 12-12z"/></svg>
-  <svg class="spark sp3" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c.8 7.2 4 10.4 12 12-8 1.6-11.2 4.8-12 12-.8-7.2-4-10.4-12-12 8-1.6 11.2-4.8 12-12z"/></svg>
-  <svg class="spark sp4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c.8 7.2 4 10.4 12 12-8 1.6-11.2 4.8-12 12-.8-7.2-4-10.4-12-12 8-1.6 11.2-4.8 12-12z"/></svg>
-  <i class="dot d1"></i>
-  <i class="dot d2"></i>
-  <i class="dot d3"></i>
-  <i class="dot d4"></i>
-  <i class="dot d5"></i>
+  <div class="contact">
+    <div class="contact-k">For more Info</div>
+    <div class="contact-v">+228 93 33 03 35</div>
+  </div>
 
   <img class="play-badge" src="assets/google-play-badge.svg" alt="Get it on Google Play" />
 </div>
