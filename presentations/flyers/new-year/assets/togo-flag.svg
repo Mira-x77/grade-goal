@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 810 500" role="img" aria-label="Flag of Togo">
+  <rect width="810" height="500" fill="#006a4e"/>
+  <rect y="100" width="810" height="100" fill="#ffce00"/>
+  <rect y="200" width="810" height="100" fill="#006a4e"/>
+  <rect y="300" width="810" height="100" fill="#ffce00"/>
+  <rect y="400" width="810" height="100" fill="#006a4e"/>
+  <rect width="300" height="300" fill="#d21034"/>
+  <polygon points="150,66 170,122.5 229.9,124 182.3,160.5 199.4,218 150,184 100.6,218 117.7,160.5 70.1,124 130,122.5" fill="#ffffff"/>
+</svg>
